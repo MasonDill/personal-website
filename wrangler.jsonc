@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "personal-website",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-08-19",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+
+  "observability": {
+    "enabled": true
+  },
+
+  // Non-secret values. Secrets (RESEND_API_KEY, HCAPTCHA_SECRET_KEY,
+  // GITHUB_TOKEN) are set with `wrangler secret put` and never live here.
+  "vars": {
+    "CONTACT_FROM_EMAIL": "site@dill.digital",
+    "CONTACT_TO_EMAIL": "mason@dill.digital"
+  }
+}

@@ -3,7 +3,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { Mail, MapPin, Github, Linkedin, Twitter } from 'lucide-react'
 import HCaptcha from '@hcaptcha/react-hcaptcha'
-import captchaConfig from '@/config/captcha.json'
 
 export default function ContactPage() {
   const [formData, setFormData] = useState({
@@ -127,7 +126,7 @@ export default function ContactPage() {
                 </div>
                 <div>
                   <HCaptcha
-                    sitekey={captchaConfig.HCAPTCHA_SITE_KEY}
+                    sitekey={process.env.NEXT_PUBLIC_HCAPTCHA_SITE_KEY ?? ''}
                     onVerify={handleVerify}
                     ref={captchaRef}
                   />

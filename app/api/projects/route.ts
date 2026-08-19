@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server'
 import { Octokit } from 'octokit'
-import githubConfig from '@/config/github.json'
 
 interface GitHubRepo {
   name: string
@@ -15,9 +14,8 @@ export const dynamic = 'force-dynamic'
 
 const PER_PAGE = 30
 
-const octokit = new Octokit({ auth: githubConfig.auth_token })
-
 export async function GET(req: Request) {
+  const octokit = new Octokit({ auth: process.env.GITHUB_TOKEN })
   const { searchParams } = new URL(req.url)
   const page = Number(searchParams.get('page')) || 1
 

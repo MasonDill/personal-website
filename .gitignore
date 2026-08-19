@@ -35,13 +35,15 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# config (real secrets ignored; templates tracked)
-config/*
-!config/*.example.json
+# secrets / env (templates tracked, real values never)
+.env
+.env.local
+.dev.vars
+
+# cloudflare / opennext build output
+.open-next/
+.wrangler/
 
 # logs
 nohup.out
 *.log
-
-# images
-config/slideshow/
