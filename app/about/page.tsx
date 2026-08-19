@@ -37,24 +37,25 @@ export default function About() {
           <CardContent className="p-6">
             <div className="grid gap-6 text-lg">
               <p>
-                I&apos;m a test automation engineer at Anduril Industries, working on drones. I
-                build the systems that verify hardware before it ships: instrument racks, test
-                fixtures, device drivers, and the automated sequences that run on the manufacturing
-                floor. The assemblies I cover include flight controllers, power distribution,
-                battery management, and RF hardware.
+                I&apos;m a test automation engineer at Anduril, working on drones. I build and
+                run the systems that verify hardware before it ships, from early prototypes through
+                production. I moved across the country to work around people who care about what
+                they are building.
               </p>
               <p>
-                I came to test from hardware design. Before this I designed circuit boards and wrote
-                bare-metal firmware for industrial radio control systems. That background is why I
-                work with electrical engineers during design review rather than after it: test
-                points, coverage, and design for testability get settled while the schematic is
-                still cheap to change.
+                My background is in design. I spent several years designing circuit boards and
+                writing bare-metal firmware for industrial radio control systems before I moved into
+                test, and that is still how I approach a problem. It helps more than I expected it
+                to. Knowing how a board went together tells you a lot about where it is going to
+                fail, and it is always cheaper to fix something on the schematic than to work around
+                it on the bench later.
               </p>
               <p>
-                The work I find most interesting sits at the boundary between hardware and software.
-                Board bring-up, hardware-in-the-loop testing, and instrument automation. More
-                broadly I follow embedded systems, computer architecture, RF, and signal processing,
-                and I&apos;m a licensed amateur radio operator.
+                RF, firmware, and electronics are what I keep coming back to, at work and on my own
+                time. Past that I follow embedded systems and computer architecture closely, and I
+                stay interested in telecommunications and signal processing for a lot of the same
+                reasons I like radio work. Unconventional computing is a longer-running curiosity.
+                I also do enough full-stack development to stay useful at it, this site included.
               </p>
               <p>
                 I believe that creating things and mastering skills are the most fulfilling pursuits
@@ -62,7 +63,8 @@ export default function About() {
                 everyone. In all domains, passion surpasses talent.
               </p>
               <p>
-                Away from engineering I play guitar and spend time outdoors.
+                Outside of work I ride my motorcycle, play guitar, and get outdoors as much as I
+                can. California has been good for all of it.
               </p>
             </div>
           </CardContent>
