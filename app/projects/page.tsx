@@ -59,15 +59,15 @@ export default function Projects() {
               <CardDescription>{repo.language}</CardDescription>
             </CardHeader>
             <CardContent className="flex-grow">
-              <p className="text-sm text-gray-600">{repo.description}</p>
+              <p className="text-sm text-muted-foreground">{repo.description}</p>
             </CardContent>
             <CardFooter className="flex justify-between items-center">
               <div className="flex space-x-4">
-                <span className="flex items-center text-sm text-gray-500">
+                <span className="flex items-center text-sm text-muted-foreground">
                   <Star className="w-4 h-4 mr-1" />
                   {repo.stargazers_count}
                 </span>
-                <span className="flex items-center text-sm text-gray-500">
+                <span className="flex items-center text-sm text-muted-foreground">
                   <GitFork className="w-4 h-4 mr-1" />
                   {repo.forks_count}
                 </span>

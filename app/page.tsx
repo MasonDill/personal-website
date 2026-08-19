@@ -3,26 +3,35 @@
 import Link from 'next/link'
 import { useState, useEffect } from 'react'
 
-export default function Home() {
-  const initialPassions = [
-    "programming",
-    "electronic design",
-    "embedded systems",
-    "telecommunications",
-    "systems engineering",
-    "signal processing",
-    "music",
-    "robotics",
-    "open source collaboration",
-    "IoT",
-    "distributed systems",
-    "decentralization",
-    "privacy",
-    "trustworthy systems"
-  ]
+import quotes from '@/public/quotes.json'
 
+const initialPassions = [
+  "programming",
+  "electronic design",
+  "embedded systems",
+  "national defense",
+  "avionics",
+  "telecommunications",
+  "systems engineering",
+  "signal processing",
+  "autonomous systems",
+  "music",
+  "robotics",
+  "open source",
+  "RF",
+  "IoT",
+  "distributed systems",
+  "decentralization",
+  "test automation",
+  "privacy",
+  "trustworthy systems",
+  "America"
+]
+
+export default function Home() {
   const [passions, setPassions] = useState(initialPassions)
   const [currentPassionIndex, setCurrentPassionIndex] = useState(0)
+  const [quote, setQuote] = useState<{ quote: string; source: string } | null>(null)
 
   useEffect(() => {
     // Fisher-Yates shuffle algorithm
@@ -34,8 +43,10 @@ export default function Home() {
       return array;
     }
 
-    // Randomize the passions array
     setPassions(shuffleArray([...initialPassions]))
+
+    // Chosen after mount so server and client markup agree.
+    setQuote(quotes[Math.floor(Math.random() * quotes.length)])
   }, [])
 
   useEffect(() => {
@@ -44,60 +55,47 @@ export default function Home() {
     }, 3000) // Change passion every 3 seconds
 
     return () => clearInterval(intervalId)
-  }, [])
+  }, [passions.length])
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <main className="flex-grow flex flex-col justify-center px-4 sm:px-6 lg:px-8">
-        <div className="text-center">
-          <h1 className="text-4xl font-bold mb-4">Hi, I'm Mason</h1>
-          <p className="text-xl mb-8">
-            I'm passionate about{' '}
-            <span className="text-blue-600 font-semibold">
-              {passions[currentPassionIndex]}
-            </span>
-          </p>
-          <div className="space-y-4 sm:space-y-0 sm:space-x-4">
-            <Link 
-              href="/about" 
-              className="inline-block bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors"
-            >
-              Learn More About Me
-            </Link>
-            <Link 
-              href="/projects" 
-              className="inline-block bg-gray-200 text-gray-800 px-6 py-2 rounded-lg hover:bg-gray-300 transition-colors"
-            >
-              View My Projects
-            </Link>
-          </div>
+    <main className="flex flex-col justify-center px-4 sm:px-6 lg:px-8 py-24 min-h-[70vh]">
+      <div className="text-center">
+        <h1 className="text-4xl font-bold mb-4">Hi, I&apos;m Mason</h1>
+        <p className="text-xl mb-8">
+          I&apos;m passionate about{' '}
+          <span className="text-primary font-semibold">
+            {passions[currentPassionIndex]}
+          </span>
+        </p>
+        <div className="space-y-4 sm:space-y-0 sm:space-x-4">
+          <Link
+            href="/about"
+            className="inline-block bg-primary text-primary-foreground px-6 py-2 rounded-lg hover:bg-primary/90 transition-colors"
+          >
+            Learn More About Me
+          </Link>
+          <Link
+            href="/projects"
+            className="inline-block bg-secondary text-secondary-foreground px-6 py-2 rounded-lg hover:bg-secondary/80 transition-colors"
+          >
+            View My Projects
+          </Link>
         </div>
-      </main>
-      
-      <footer className="py-4">
-        <div className="container mx-auto px-4 text-center">
-          <Link href="contact" className="text-blue-600 hover:underline">Contact Me</Link>
-        </div>
-      </footer>
+      </div>
 
-      <section id="contact" className="hidden">
-        <h2 className="text-2xl font-semibold mb-4">Contact Me</h2>
-        <form className="space-y-4">
-          <div>
-            <label htmlFor="name" className="block mb-1">Name:</label>
-            <input type="text" id="name" name="name" required className="w-full px-3 py-2 border rounded" />
-          </div>
-          <div>
-            <label htmlFor="email" className="block mb-1">Email:</label>
-            <input type="email" id="email" name="email" required className="w-full px-3 py-2 border rounded" />
-          </div>
-          <div>
-            <label htmlFor="message" className="block mb-1">Message:</label>
-            <textarea id="message" name="message" required className="w-full px-3 py-2 border rounded" rows={4}></textarea>
-          </div>
-          <button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Send Message</button>
-        </form>
-      </section>
-    </div>
+      {/* A different one from public/quotes.json on every visit. */}
+      <figure className="max-w-xl mx-auto mt-24 text-center min-h-24">
+        {quote && (
+          <>
+            <blockquote className="text-muted-foreground italic">
+              &ldquo;{quote.quote}&rdquo;
+            </blockquote>
+            <figcaption className="mt-2 text-sm text-muted-foreground">
+              &mdash; {quote.source}
+            </figcaption>
+          </>
+        )}
+      </figure>
+    </main>
   )
 }
