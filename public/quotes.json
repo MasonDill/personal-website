@@ -52,10 +52,6 @@
         "source": "Isaac Asimov"
     },
     {
-        "quote": "If you want to go fast, go alone. If you want to go far, go together.",
-        "source": "African Proverb"
-    },
-    {
         "quote": "Where there is no structure, there is no substance.",
         "source": "Filippo Brunelleschi"
     },
@@ -134,9 +130,5 @@
     {
         "quote": "Any fool can write code that a computer can understand. Good programmers write code that humans can understand.",
         "source": "Martin Fowler"
-    },
-    {
-        "quote": "We have now sunk to a depth at which restatement of the obvious is the first duty of intelligent men. If liberty means anything at all, it means the right to tell people what they do not want to hear. In times of universal deceit, telling the truth will be a revolutionary act.",
-        "source": "Geroge Orwell"
     }
 ]

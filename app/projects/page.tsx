@@ -29,7 +29,10 @@ export default function Projects() {
         throw new Error(`Request failed with status ${response.status}`)
       }
 
-      const { repositories, hasMore: more } = await response.json()
+      const { repositories, hasMore: more } = (await response.json()) as {
+        repositories: Repository[]
+        hasMore: boolean
+      }
 
       setRepos(prevRepos => [...prevRepos, ...repositories])
       setHasMore(more)

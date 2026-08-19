@@ -16,6 +16,7 @@
     "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^0.117.1",
     "@hcaptcha/react-hcaptcha": "^1.11.0",
     "@opennextjs/cloudflare": "1.20.2",
     "@radix-ui/react-label": "^2.1.15",

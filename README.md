@@ -27,6 +27,7 @@ cp .env.example .env.local && cp .env.local .dev.vars
 | `HCAPTCHA_SECRET_KEY` | `/api/contact` | Secret. Verifies tokens against hCaptcha siteverify. |
 | `RESEND_API_KEY` | `/api/contact` | Secret. |
 | `GITHUB_TOKEN` | `/api/projects` | Secret. Needs `public_repo` scope only. |
+| `ANTHROPIC_API_KEY` | `/api/quote-riff` | Secret. Powers the "Claude's take" button. |
 | `CONTACT_FROM_EMAIL` | `/api/contact` | Not secret; set in `wrangler.jsonc`. Must be a Resend-verified sender. |
 | `CONTACT_TO_EMAIL` | `/api/contact` | Not secret; set in `wrangler.jsonc`. |
 

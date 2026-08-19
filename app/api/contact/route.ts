@@ -41,8 +41,15 @@ function escapeHtml(value: string): string {
     .replace(/'/g, '&#39;')
 }
 
+interface ContactPayload {
+  name?: unknown
+  email?: unknown
+  message?: unknown
+  captchaToken?: unknown
+}
+
 export async function POST(req: Request) {
-  const { name, email, message, captchaToken } = await req.json()
+  const { name, email, message, captchaToken } = (await req.json()) as ContactPayload
 
   if (!captchaToken || typeof captchaToken !== 'string') {
     return NextResponse.json({ error: 'Captcha is required' }, { status: 400 })

@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 
 import quotes from '@/public/quotes.json'
 
@@ -31,7 +31,9 @@ const initialPassions = [
 export default function Home() {
   const [passions, setPassions] = useState(initialPassions)
   const [currentPassionIndex, setCurrentPassionIndex] = useState(0)
-  const [quote, setQuote] = useState<{ quote: string; source: string } | null>(null)
+  const [quoteIndex, setQuoteIndex] = useState<number | null>(null)
+  const [riff, setRiff] = useState('')
+  const [riffState, setRiffState] = useState<'idle' | 'loading' | 'done' | 'error'>('idle')
 
   useEffect(() => {
     // Fisher-Yates shuffle algorithm
@@ -46,7 +48,7 @@ export default function Home() {
     setPassions(shuffleArray([...initialPassions]))
 
     // Chosen after mount so server and client markup agree.
-    setQuote(quotes[Math.floor(Math.random() * quotes.length)])
+    setQuoteIndex(Math.floor(Math.random() * quotes.length))
   }, [])
 
   useEffect(() => {
@@ -56,6 +58,44 @@ export default function Home() {
 
     return () => clearInterval(intervalId)
   }, [passions.length])
+
+  const fetchRiff = useCallback(async () => {
+    if (quoteIndex === null) return
+
+    setRiffState('loading')
+    setRiff('')
+
+    try {
+      const response = await fetch(`/api/quote-riff?i=${quoteIndex}`)
+
+      if (!response.ok || !response.body) {
+        throw new Error(`Request failed with status ${response.status}`)
+      }
+
+      const reader = response.body.getReader()
+      const decoder = new TextDecoder()
+      let text = ''
+
+      // Render as it arrives so a cold generation reads as thinking rather
+      // than as a stall.
+      for (;;) {
+        const { done, value } = await reader.read()
+        if (done) break
+        text += decoder.decode(value, { stream: true })
+        setRiff(text)
+      }
+
+      // A stream that fails mid-flight still closes cleanly, so an empty body
+      // is the signal that generation failed -- otherwise the UI would sit on
+      // "Thinking..." forever.
+      setRiffState(text.trim() ? 'done' : 'error')
+    } catch (error) {
+      console.error('Error fetching quote riff:', error)
+      setRiffState('error')
+    }
+  }, [quoteIndex])
+
+  const quote = quoteIndex === null ? null : quotes[quoteIndex]
 
   return (
     <main className="flex flex-col justify-center px-4 sm:px-6 lg:px-8 py-24 min-h-[70vh]">
@@ -84,7 +124,7 @@ export default function Home() {
       </div>
 
       {/* A different one from public/quotes.json on every visit. */}
-      <figure className="max-w-xl mx-auto mt-24 text-center min-h-24">
+      <figure className="max-w-xl mx-auto mt-24 text-center min-h-32">
         {quote && (
           <>
             <blockquote className="text-muted-foreground italic">
@@ -93,6 +133,21 @@ export default function Home() {
             <figcaption className="mt-2 text-sm text-muted-foreground">
               &mdash; {quote.source}
             </figcaption>
+
+            {riffState === 'idle' ? (
+              <button
+                onClick={fetchRiff}
+                className="mt-4 text-sm text-primary hover:underline"
+              >
+                Claude&apos;s take
+              </button>
+            ) : (
+              <p className="mt-4 text-sm text-muted-foreground">
+                {riffState === 'error'
+                  ? 'Nothing to add right now.'
+                  : riff || 'Thinking…'}
+              </p>
+            )}
           </>
         )}
       </figure>
