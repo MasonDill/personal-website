@@ -24,6 +24,18 @@ Rules:
 - Dry beats clever. If nothing genuinely good comes to mind, make a flat factual observation instead of forcing a joke. A boring true remark is better than a strained funny one.
 - Never open with "Ah", "Well", "Of course", "Fun fact", or "Notably".`
 
+// Keyed by content hash rather than array index: removing or reordering a
+// quote would otherwise leave every cached riff after it attached to the
+// wrong quote.
+async function cacheKeyFor(quote: string, source: string) {
+  const data = new TextEncoder().encode(`${source}\u0000${quote}`)
+  const digest = await crypto.subtle.digest('SHA-256', data)
+  const hex = Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('')
+  return `riff:v2:${hex.slice(0, 32)}`
+}
+
 function buildPrompt(quote: string, source: string) {
   return `Quote: "${quote}"\nAttributed to: ${source}`
 }
@@ -37,7 +49,7 @@ export async function GET(req: Request) {
   }
 
   const { quote, source } = quotes[index]
-  const cacheKey = `riff:v1:${index}`
+  const cacheKey = await cacheKeyFor(quote, source)
 
   // Bindings are typed in cloudflare-env.d.ts (regenerate with `pnpm run
   // cf-typegen`). They are absent under `next dev`, so both are optional here.

@@ -142,11 +142,19 @@ export default function Home() {
                 Claude&apos;s take
               </button>
             ) : (
-              <p className="mt-4 text-sm text-muted-foreground">
-                {riffState === 'error'
-                  ? 'Nothing to add right now.'
-                  : riff || 'Thinking…'}
-              </p>
+              <>
+                <p className="mt-4 text-sm text-muted-foreground">
+                  {riffState === 'error'
+                    ? 'Nothing to add right now.'
+                    : riff || 'Thinking…'}
+                </p>
+                {riffState === 'done' && (
+                  <p className="mt-2 text-xs text-muted-foreground/70">
+                    Written by Claude. It makes claims about who said what, and
+                    it has not been fact-checked.
+                  </p>
+                )}
+              </>
             )}
           </>
         )}
