@@ -12,7 +12,7 @@ pnpm dev        # Next dev server
 pnpm build      # next build
 pnpm start      # serve the production build locally
 pnpm preview    # build + run the real Worker locally via workerd
-pnpm deploy     # build + deploy to Cloudflare
+pnpm run deploy # build + deploy to Cloudflare
 pnpm lint
 ```
 
@@ -121,6 +121,12 @@ traps worth knowing:
   stylesheet, or `pnpm preview` for the actual Worker runtime.
 - **After deploying, test the deployed URL**, not localhost. The prerender-404
   and bundled-secrets bugs both passed every local check.
+- **Deploy with `pnpm run deploy`, never `pnpm deploy`.** The latter is a
+  built-in pnpm command and does not run the script. And never call
+  `opennextjs-cloudflare deploy` on its own: it does not build, it ships
+  whatever is already in `.open-next`. `pnpm build` only refreshes `.next`, so
+  deploying that way silently publishes a stale bundle. After deploying,
+  confirm a string you just changed is actually present at the deployed URL.
 
 ## Versions
 

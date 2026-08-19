@@ -67,7 +67,7 @@ and it is the only local command that loads runtime secrets (from `.dev.vars`).
 ## Deploying
 
 ```bash
-pnpm deploy     # opennextjs-cloudflare build && deploy
+pnpm run deploy   # opennextjs-cloudflare build && deploy
 ```
 
 Both `dill.digital` and `www.dill.digital` serve this same Worker via the
