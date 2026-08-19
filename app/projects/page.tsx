@@ -5,10 +5,6 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { ExternalLink, Star, GitFork } from 'lucide-react'
-import { Octokit } from 'octokit'
-import githubConfig from '@/config/github.json'
-
-const octokit = new Octokit({ auth: githubConfig.auth_token })
 
 interface Repository {
   name: string
@@ -27,24 +23,16 @@ export default function Projects() {
 
   const fetchRepos = async (pageNumber: number) => {
     try {
-      const response = await octokit.request('GET /user/repos', {
-        sort: 'updated',
-        page: pageNumber,
-        per_page: 30, // GitHub API default
-        visibility: 'public'
-      })
+      const response = await fetch(`/api/projects?page=${pageNumber}`)
 
-      const repositories = response.data.map((repo: any) => ({
-        name: repo.name,
-        description: repo.description || '',
-        html_url: repo.html_url,
-        stargazers_count: repo.stargazers_count,
-        forks_count: repo.forks_count,
-        language: repo.language,
-      }));
+      if (!response.ok) {
+        throw new Error(`Request failed with status ${response.status}`)
+      }
+
+      const { repositories, hasMore: more } = await response.json()
 
       setRepos(prevRepos => [...prevRepos, ...repositories])
-      setHasMore(repositories.length === 30) // If we get less than 30 repos, we've reached the end
+      setHasMore(more)
     } catch (error) {
       console.error('Error fetching repositories:', error)
     } finally {

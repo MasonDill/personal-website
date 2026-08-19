@@ -35,8 +35,9 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# config
-config/
+# config (real secrets ignored; templates tracked)
+config/*
+!config/*.example.json
 
 # logs
 nohup.out
