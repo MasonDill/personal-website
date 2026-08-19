@@ -1,10 +1,11 @@
 'use client'
 
 import Link from 'next/link'
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 
 import quotes from '@/public/quotes.json'
-import { RIFF_MODEL } from '@/lib/riff'
+import { RIFF_MODEL, SCRY_LABELS } from '@/lib/riff'
 
 const initialPassions = [
   "programming",
@@ -23,34 +24,86 @@ const initialPassions = [
   "IoT",
   "distributed systems",
   "decentralization",
-  "test automation",
   "privacy",
   "trustworthy systems",
   "America"
 ]
 
+// How many recently shown labels are kept out of the front of the next
+// shuffle. Larger spaces repeats further apart; it must stay well under
+// SCRY_LABELS.length or there is nothing left to deal.
+const RECENT_LABEL_MEMORY = 6
+
+// Fisher-Yates.
+function shuffle<T>(array: T[]) {
+  for (let i = array.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [array[i], array[j]] = [array[j], array[i]]
+  }
+  return array
+}
+
 export default function Home() {
   const [passions, setPassions] = useState(initialPassions)
   const [currentPassionIndex, setCurrentPassionIndex] = useState(0)
   const [quoteIndex, setQuoteIndex] = useState<number | null>(null)
+  const [scryLabel, setScryLabel] = useState<string>(SCRY_LABELS[0])
+  // Drawing each label independently at random repeated one back-to-back
+  // often enough to make the set look smaller than it is (a 1-in-35 chance
+  // every step, which a visitor clicking through quotes hits quickly). Deal
+  // from a shuffled deck instead: every label appears once before any repeats.
+  const labelDeck = useRef<string[]>([])
+  const recentLabels = useRef<string[]>([])
+
+  const drawLabel = useCallback(() => {
+    if (labelDeck.current.length === 0) {
+      // Cards are dealt off the end, so the tail is what gets shown first.
+      // A fresh shuffle can deal a label that was near the end of the last
+      // deck, which reads as a repeat even though a full deck separates them
+      // in principle -- the seam is the one case the deck does not cover.
+      // Push anything shown recently out of the tail before dealing.
+      const deck = shuffle<string>([...SCRY_LABELS])
+      const spacing = Math.min(RECENT_LABEL_MEMORY, deck.length - 1)
+      for (let i = deck.length - 1; i >= deck.length - spacing; i--) {
+        // Re-check after each swap: the card traded in from the front may
+        // itself be a recent one, and this slot is not revisited.
+        let attempts = 0
+        while (recentLabels.current.includes(deck[i]) && attempts++ < 20) {
+          const j = Math.floor(Math.random() * (deck.length - spacing));
+          [deck[i], deck[j]] = [deck[j], deck[i]]
+        }
+      }
+      labelDeck.current = deck
+    }
+
+    const label = labelDeck.current.pop() as string
+    recentLabels.current = [label, ...recentLabels.current].slice(
+      0,
+      RECENT_LABEL_MEMORY,
+    )
+    return label
+  }, [])
   const [riff, setRiff] = useState('')
   const [riffState, setRiffState] = useState<'idle' | 'loading' | 'done' | 'error'>('idle')
 
   useEffect(() => {
-    // Fisher-Yates shuffle algorithm
-    const shuffleArray = (array: string[]) => {
-      for (let i = array.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [array[i], array[j]] = [array[j], array[i]];
-      }
-      return array;
-    }
-
-    setPassions(shuffleArray([...initialPassions]))
+    setPassions(shuffle([...initialPassions]))
 
     // Chosen after mount so server and client markup agree.
     setQuoteIndex(Math.floor(Math.random() * quotes.length))
-  }, [])
+    setScryLabel(drawLabel())
+  }, [drawLabel])
+
+  // Stepping to another quote drops the remark that belonged to the previous
+  // one, and draws a fresh invitation to ask for the next.
+  const stepQuote = useCallback((delta: number) => {
+    setQuoteIndex((prev) =>
+      prev === null ? null : (prev + delta + quotes.length) % quotes.length,
+    )
+    setRiff('')
+    setRiffState('idle')
+    setScryLabel(drawLabel())
+  }, [drawLabel])
 
   useEffect(() => {
     const intervalId = setInterval(() => {
@@ -60,14 +113,16 @@ export default function Home() {
     return () => clearInterval(intervalId)
   }, [passions.length])
 
-  const fetchRiff = useCallback(async () => {
+  const fetchRiff = useCallback(async (regenerate = false) => {
     if (quoteIndex === null) return
 
     setRiffState('loading')
     setRiff('')
 
     try {
-      const response = await fetch(`/api/quote-riff?i=${quoteIndex}`)
+      const response = await fetch(
+        `/api/quote-riff?i=${quoteIndex}${regenerate ? '&regenerate=1' : ''}`,
+      )
 
       if (!response.ok || !response.body) {
         throw new Error(`Request failed with status ${response.status}`)
@@ -99,36 +154,53 @@ export default function Home() {
   const quote = quoteIndex === null ? null : quotes[quoteIndex]
 
   return (
-    <main className="flex flex-col justify-center px-4 sm:px-6 lg:px-8 py-24 min-h-[70vh]">
+    <main className="flex flex-col justify-center px-4 sm:px-6 lg:px-8 py-6 [@media(max-height:700px)]:py-3 sm:py-24 sm:min-h-[70vh]">
       <div className="text-center">
-        <h1 className="text-4xl font-bold mb-4">Hi, I&apos;m Mason</h1>
-        <p className="text-xl mb-8">
+        <h1 className="text-3xl sm:text-4xl font-bold mb-3 [@media(max-height:700px)]:mb-2 sm:mb-4">Hi, I&apos;m Mason</h1>
+        {/* The rotating word is the only thing here that changes width, and on a
+            narrow screen the long entries ("systems engineering") wrapped while
+            the short ones did not -- so the whole page below jumped a line up
+            and down every three seconds. Giving the word its own line on mobile
+            makes the block exactly two lines whichever word is showing, and the
+            reserved height holds even if a longer entry is added later. */}
+        <p className="text-lg sm:text-xl mb-6 [@media(max-height:700px)]:mb-3 sm:mb-8 min-h-[3.5rem] sm:min-h-0">
           I&apos;m passionate about{' '}
-          <span className="text-primary font-semibold">
+          <span className="block sm:inline text-primary font-semibold">
             {passions[currentPassionIndex]}
           </span>
         </p>
-        <div className="space-y-4 sm:space-y-0 sm:space-x-4">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center sm:justify-center gap-3 sm:gap-4">
           <Link
             href="/about"
-            className="inline-block bg-primary text-primary-foreground px-6 py-2 rounded-lg hover:bg-primary/90 transition-colors"
+            className="bg-primary text-primary-foreground px-6 py-3 [@media(max-height:700px)]:py-2 sm:py-2 rounded-lg hover:bg-primary/90 transition-colors"
           >
             Learn More About Me
           </Link>
           <Link
             href="/projects"
-            className="inline-block bg-secondary text-secondary-foreground px-6 py-2 rounded-lg hover:bg-secondary/80 transition-colors"
+            className="bg-secondary text-secondary-foreground px-6 py-3 [@media(max-height:700px)]:py-2 sm:py-2 rounded-lg hover:bg-secondary/80 transition-colors"
           >
             View My Projects
           </Link>
         </div>
       </div>
 
-      {/* A different one from public/quotes.json on every visit. */}
-      <figure className="max-w-xl mx-auto mt-24 text-center min-h-32">
-        {quote && (
+      {/* A different one from public/quotes.json on every visit, and the
+          arrows step through the rest of them. */}
+      <div className="w-full max-w-2xl mx-auto mt-8 [@media(max-height:700px)]:mt-3 sm:mt-24 flex items-center gap-0.5 sm:gap-2">
+        <button
+          onClick={() => stepQuote(-1)}
+          disabled={quote === null}
+          aria-label="Previous quote"
+          className="shrink-0 inline-flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-full text-muted-foreground hover:text-foreground hover:bg-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-0"
+        >
+          <ChevronLeft className="h-5 w-5" />
+        </button>
+
+        <figure className="flex-1 min-w-0 text-center min-h-28 sm:min-h-32">
+          {quote && (
           <>
-            <blockquote className="text-muted-foreground italic">
+            <blockquote className="text-sm sm:text-base text-muted-foreground italic">
               &ldquo;{quote.quote}&rdquo;
             </blockquote>
             <figcaption className="mt-2 text-sm text-muted-foreground">
@@ -137,28 +209,47 @@ export default function Home() {
 
             {riffState === 'idle' ? (
               <button
-                onClick={fetchRiff}
-                className="mt-4 text-sm text-primary hover:underline"
+                onClick={() => fetchRiff()}
+                className="mt-4 [@media(max-height:700px)]:mt-3 text-sm text-primary hover:underline"
               >
-                Scry for wisdom
+                {scryLabel}
               </button>
             ) : (
               <>
-                <p className="mt-4 text-sm text-muted-foreground">
+                <p className="mt-4 [@media(max-height:700px)]:mt-3 text-sm text-muted-foreground">
                   {riffState === 'error'
                     ? 'Nothing to add right now.'
                     : riff || 'Thinking…'}
                 </p>
-                {riffState === 'done' && (
-                  <p className="mt-2 text-xs text-muted-foreground/70">
-                    Generated by {RIFF_MODEL}, and not fact-checked.
+                {/* The rerun sits on the attribution line rather than below
+                    it: a line of its own would cost the height the page is
+                    budgeted against. */}
+                {(riffState === 'done' || riffState === 'error') && (
+                  <p className="mt-2 text-sm text-muted-foreground">
+                    {riffState === 'done' && <>&mdash; {RIFF_MODEL} &middot; </>}
+                    <button
+                      onClick={() => fetchRiff(true)}
+                      className="text-primary hover:underline"
+                    >
+                      {riffState === 'done' ? 'Ask again' : 'Try again'}
+                    </button>
                   </p>
                 )}
               </>
             )}
           </>
-        )}
-      </figure>
+          )}
+        </figure>
+
+        <button
+          onClick={() => stepQuote(1)}
+          disabled={quote === null}
+          aria-label="Next quote"
+          className="shrink-0 inline-flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-full text-muted-foreground hover:text-foreground hover:bg-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-0"
+        >
+          <ChevronRight className="h-5 w-5" />
+        </button>
+      </div>
     </main>
   )
 }
