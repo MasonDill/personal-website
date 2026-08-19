@@ -54,6 +54,17 @@ export default function Home() {
   // from a shuffled deck instead: every label appears once before any repeats.
   const labelDeck = useRef<string[]>([])
   const recentLabels = useRef<string[]>([])
+  // A generation takes a second or two, and the quote can change while it is
+  // still streaming. Without these, the reply to the quote you just left
+  // arrives and attaches itself to the one now on screen.
+  const riffRequest = useRef(0)
+  const riffAbort = useRef<AbortController | null>(null)
+
+  const abandonRiff = useCallback(() => {
+    riffRequest.current += 1
+    riffAbort.current?.abort()
+    riffAbort.current = null
+  }, [])
 
   const drawLabel = useCallback(() => {
     if (labelDeck.current.length === 0) {
@@ -100,10 +111,11 @@ export default function Home() {
     setQuoteIndex((prev) =>
       prev === null ? null : (prev + delta + quotes.length) % quotes.length,
     )
+    abandonRiff()
     setRiff('')
     setRiffState('idle')
     setScryLabel(drawLabel())
-  }, [drawLabel])
+  }, [drawLabel, abandonRiff])
 
   useEffect(() => {
     const intervalId = setInterval(() => {
@@ -116,12 +128,21 @@ export default function Home() {
   const fetchRiff = useCallback(async (regenerate = false) => {
     if (quoteIndex === null) return
 
+    // Anything already in flight is now stale, including an earlier click of
+    // this same button.
+    abandonRiff()
+    const controller = new AbortController()
+    riffAbort.current = controller
+    const request = riffRequest.current
+    const isCurrent = () => request === riffRequest.current
+
     setRiffState('loading')
     setRiff('')
 
     try {
       const response = await fetch(
         `/api/quote-riff?i=${quoteIndex}${regenerate ? '&regenerate=1' : ''}`,
+        { signal: controller.signal },
       )
 
       if (!response.ok || !response.body) {
@@ -137,19 +158,24 @@ export default function Home() {
       for (;;) {
         const { done, value } = await reader.read()
         if (done) break
+        if (!isCurrent()) return
         text += decoder.decode(value, { stream: true })
         setRiff(text)
       }
+
+      if (!isCurrent()) return
 
       // A stream that fails mid-flight still closes cleanly, so an empty body
       // is the signal that generation failed -- otherwise the UI would sit on
       // "Thinking..." forever.
       setRiffState(text.trim() ? 'done' : 'error')
     } catch (error) {
+      // An abandoned request is not a failure -- its quote is gone.
+      if (!isCurrent() || controller.signal.aborted) return
       console.error('Error fetching quote riff:', error)
       setRiffState('error')
     }
-  }, [quoteIndex])
+  }, [quoteIndex, abandonRiff])
 
   const quote = quoteIndex === null ? null : quotes[quoteIndex]
 
