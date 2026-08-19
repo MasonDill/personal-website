@@ -186,66 +186,81 @@ export default function Home() {
       </div>
 
       {/* A different one from public/quotes.json on every visit, and the
-          arrows step through the rest of them. */}
-      <div className="w-full max-w-2xl mx-auto mt-8 [@media(max-height:700px)]:mt-3 sm:mt-24 flex items-center gap-0.5 sm:gap-2">
+          arrows step through the rest of them. Asking for a remark splits
+          this into two columns -- quote left, reply right -- so the two read
+          as a exchange between equals rather than a footnote under a
+          quotation. Below md there is no room for that, so they stack. */}
+      <div
+        className={`w-full mx-auto mt-8 [@media(max-height:700px)]:mt-3 sm:mt-24 flex items-start md:items-center gap-0.5 sm:gap-2 transition-[max-width] duration-500 ${
+          riffState === 'idle' ? 'max-w-2xl' : 'max-w-2xl md:max-w-5xl'
+        }`}
+      >
         <button
           onClick={() => stepQuote(-1)}
           disabled={quote === null}
           aria-label="Previous quote"
-          className="shrink-0 inline-flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-full text-muted-foreground hover:text-foreground hover:bg-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-0"
+          className="shrink-0 mt-8 md:mt-0 inline-flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-full text-muted-foreground hover:text-foreground hover:bg-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-0"
         >
           <ChevronLeft className="h-5 w-5" />
         </button>
 
-        <figure className="flex-1 min-w-0 text-center min-h-28 sm:min-h-32">
-          {quote && (
-          <>
-            <blockquote className="text-sm sm:text-base text-muted-foreground italic">
-              &ldquo;{quote.quote}&rdquo;
-            </blockquote>
-            <figcaption className="mt-2 text-sm text-muted-foreground">
-              &mdash; {quote.source}
-            </figcaption>
-
-            {riffState === 'idle' ? (
-              <button
-                onClick={() => fetchRiff()}
-                className="mt-4 [@media(max-height:700px)]:mt-3 text-sm text-primary hover:underline"
-              >
-                {scryLabel}
-              </button>
-            ) : (
+        <div className="flex-1 min-w-0 flex flex-col md:flex-row md:items-start gap-4 md:gap-8">
+          <figure
+            className={`flex-1 min-w-0 min-h-28 sm:min-h-32 ${
+              riffState === 'idle' ? 'text-center' : 'text-center md:text-right'
+            }`}
+          >
+            {quote && (
               <>
-                <p className="mt-4 [@media(max-height:700px)]:mt-3 text-sm text-muted-foreground">
-                  {riffState === 'error'
-                    ? 'Nothing to add right now.'
-                    : riff || 'Thinking…'}
-                </p>
-                {/* The rerun sits on the attribution line rather than below
-                    it: a line of its own would cost the height the page is
-                    budgeted against. */}
-                {(riffState === 'done' || riffState === 'error') && (
-                  <p className="mt-2 text-sm text-muted-foreground">
-                    {riffState === 'done' && <>&mdash; {RIFF_MODEL} &middot; </>}
-                    <button
-                      onClick={() => fetchRiff(true)}
-                      className="text-primary hover:underline"
-                    >
-                      {riffState === 'done' ? 'Ask again' : 'Try again'}
-                    </button>
-                  </p>
+                <blockquote className="text-sm sm:text-base text-muted-foreground italic">
+                  &ldquo;{quote.quote}&rdquo;
+                </blockquote>
+                <figcaption className="mt-2 text-sm text-muted-foreground">
+                  &mdash; {quote.source}
+                </figcaption>
+
+                {riffState === 'idle' && (
+                  <button
+                    onClick={() => fetchRiff()}
+                    className="mt-4 [@media(max-height:700px)]:mt-3 text-sm text-primary hover:underline"
+                  >
+                    {scryLabel}
+                  </button>
                 )}
               </>
             )}
-          </>
+          </figure>
+
+          {/* Same markup as the quote above it, deliberately: a blockquote in
+              the same face and size, an em-dash attribution under it. The
+              reply is the other half of the pair, not an annotation on it. */}
+          {quote && riffState !== 'idle' && (
+            <figure className="flex-1 min-w-0 text-center md:text-left md:border-l md:border-border md:pl-8">
+              <blockquote className="text-sm sm:text-base text-muted-foreground italic">
+                {riffState === 'error'
+                  ? 'Nothing to add right now.'
+                  : riff || 'Thinking…'}
+              </blockquote>
+              {(riffState === 'done' || riffState === 'error') && (
+                <figcaption className="mt-2 text-sm text-muted-foreground">
+                  {riffState === 'done' && <>&mdash; {RIFF_MODEL} &middot; </>}
+                  <button
+                    onClick={() => fetchRiff(true)}
+                    className="text-primary hover:underline"
+                  >
+                    {riffState === 'done' ? 'Ask again' : 'Try again'}
+                  </button>
+                </figcaption>
+              )}
+            </figure>
           )}
-        </figure>
+        </div>
 
         <button
           onClick={() => stepQuote(1)}
           disabled={quote === null}
           aria-label="Next quote"
-          className="shrink-0 inline-flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-full text-muted-foreground hover:text-foreground hover:bg-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-0"
+          className="shrink-0 mt-8 md:mt-0 inline-flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-full text-muted-foreground hover:text-foreground hover:bg-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-0"
         >
           <ChevronRight className="h-5 w-5" />
         </button>
