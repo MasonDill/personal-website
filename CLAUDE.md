@@ -142,6 +142,22 @@ that is the only side that can cost money.
   closes cleanly, so the client treats an empty body as an error. Without it
   the UI sits on "Thinking..." whenever the API call fails.
 
+### Two things that look like bugs and are not
+
+- **KV is eventually consistent.** A write can take up to ~60 seconds to
+  become readable, and reads in a colo that has not caught up return a miss.
+  Requesting the same quote twice in quick succession against production
+  therefore shows `x-riff-cache: miss` both times, which looks exactly like a
+  broken cache. It is not — wait a minute and re-request before investigating.
+  Local `wrangler dev` uses a local KV store with no propagation delay, so this
+  only ever appears in production.
+- **The model does not obey the prompt every time.** At `temperature: 1`,
+  roughly one generation in six ignores a rule outright — usually the ban on
+  attribution commentary. Because the first clean completion is cached, a
+  violating remark becomes that quote's permanent answer. If you spot one on
+  the live site, bump the cache prefix and redeploy to regenerate everything;
+  there is no way to invalidate a single entry through the app.
+
 ### Tuning the prompt
 
 Do not iterate by editing `SYSTEM` and rebuilding the Worker — that is a
@@ -229,4 +245,9 @@ Carried over and not yet done:
 - **`/photos` is an empty state.** Drop files in `public/photos` and list them
   in the array in `app/photos/page.tsx`.
 - **Nothing is pushed.** All work lives on the `workers-migration` branch;
-  `main` has not moved and the GitHub remote has none of it.
+  `main` has not moved and the GitHub remote has none of it. The Worker is
+  deployed and current, so production and `main` disagree.
+- **Spot-check the cached remarks.** Roughly one generation in six violates the
+  prompt and then gets cached permanently for that quote (see above). Worth
+  clicking through the home page occasionally and bumping the cache prefix if
+  a bad one is pinned.
