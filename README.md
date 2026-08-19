@@ -57,8 +57,12 @@ pnpm preview    # build + run the actual Worker locally via workerd
 pnpm lint
 ```
 
-`pnpm preview` is the one that matters before deploying — it runs the real
-Workers runtime, so it catches anything that works in Node but not on Workers.
+`pnpm preview` is the one that matters before deploying. It runs the real
+Workers runtime, so it catches anything that works in Node but not on Workers,
+and it is the only local command that loads runtime secrets (from `.dev.vars`).
+
+`pnpm dev` and `pnpm start` read `.env*`, which holds no secrets by design, so
+`/api/projects` and `/api/contact` fail under them. That is expected.
 
 ## Deploying
 
