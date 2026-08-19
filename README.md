@@ -30,8 +30,13 @@ cp .env.example .env.local && cp .env.local .dev.vars
 | `CONTACT_FROM_EMAIL` | `/api/contact` | Not secret; set in `wrangler.jsonc`. Must be a Resend-verified sender. |
 | `CONTACT_TO_EMAIL` | `/api/contact` | Not secret; set in `wrangler.jsonc`. |
 
-`.env.local` feeds `next dev` and `next build`. `.dev.vars` feeds `wrangler dev`.
-Both are gitignored.
+**`.env.local` is build-time and gets compiled into the deployed Worker.** Put
+nothing secret in it — only `NEXT_PUBLIC_*`. OpenNext writes every value it
+finds there into `.open-next/cloudflare/next-env.mjs`, which ships with the
+bundle.
+
+Runtime secrets belong in `.dev.vars` (local `wrangler dev` only, never bundled)
+and as Workers secrets in production. Both files are gitignored.
 
 In production the three secrets are Workers secrets, set once:
 
