@@ -139,7 +139,7 @@ export default function Home() {
                 onClick={fetchRiff}
                 className="mt-4 text-sm text-primary hover:underline"
               >
-                Claude&apos;s take
+                Sage for wisdom
               </button>
             ) : (
               <>
