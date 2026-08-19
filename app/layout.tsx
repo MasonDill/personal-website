@@ -42,7 +42,7 @@ export default function RootLayout({
     <html lang="en">
       <body className={`${inter.className} min-h-screen flex flex-col`}>
         <SiteNav />
-        <div className="flex-grow">{children}</div>
+        <div className="flex-grow flex flex-col">{children}</div>
         <SiteFooter />
       </body>
     </html>

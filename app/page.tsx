@@ -154,16 +154,22 @@ export default function Home() {
   const quote = quoteIndex === null ? null : quotes[quoteIndex]
 
   return (
-    <main className="flex flex-col justify-center px-4 sm:px-6 lg:px-8 py-6 [@media(max-height:700px)]:py-3 sm:py-24 sm:min-h-[70vh]">
+    <main className="relative flex-1 flex flex-col justify-center px-4 sm:px-6 lg:px-8 py-6 [@media(max-height:700px)]:py-3 sm:py-10">
+      {/* The headline centres on the viewport rather than on the space left
+          over above the quote, which is what kept it in the upper third. On a
+          screen with room for it the quote is lifted out of the flow and
+          pinned to the bottom; anywhere tighter it stays in flow below the
+          hero, where the page is budgeted to fit without scrolling. */}
+      <div className="flex items-center justify-center">
       <div className="text-center">
-        <h1 className="text-3xl sm:text-4xl font-bold mb-3 [@media(max-height:700px)]:mb-2 sm:mb-4">Hi, I&apos;m Mason</h1>
+        <h1 className="text-4xl [@media(max-height:700px)]:text-3xl sm:text-6xl font-bold tracking-tight mb-3 [@media(max-height:700px)]:mb-2 sm:mb-6">Hi, I&apos;m Mason</h1>
         {/* The rotating word is the only thing here that changes width, and on a
             narrow screen the long entries ("systems engineering") wrapped while
             the short ones did not -- so the whole page below jumped a line up
             and down every three seconds. Giving the word its own line on mobile
             makes the block exactly two lines whichever word is showing, and the
             reserved height holds even if a longer entry is added later. */}
-        <p className="text-lg sm:text-xl mb-6 [@media(max-height:700px)]:mb-3 sm:mb-8 min-h-[3.5rem] sm:min-h-0">
+        <p className="text-lg sm:text-2xl mb-6 [@media(max-height:700px)]:mb-3 sm:mb-10 min-h-[3.5rem] sm:min-h-0">
           I&apos;m passionate about{' '}
           <span className="block sm:inline text-primary font-semibold">
             {passions[currentPassionIndex]}
@@ -184,6 +190,7 @@ export default function Home() {
           </Link>
         </div>
       </div>
+      </div>
 
       {/* A different one from public/quotes.json on every visit, and the
           arrows step through the rest of them. Asking for a remark splits
@@ -191,7 +198,7 @@ export default function Home() {
           as a exchange between equals rather than a footnote under a
           quotation. Below md there is no room for that, so they stack. */}
       <div
-        className={`w-full mx-auto mt-8 [@media(max-height:700px)]:mt-3 sm:mt-24 flex items-start md:items-center gap-0.5 sm:gap-2 transition-[max-width] duration-500 ${
+        className={`w-full mx-auto mt-8 [@media(max-height:700px)]:mt-3 sm:mt-24 [@media(min-width:768px)_and_(min-height:700px)]:absolute [@media(min-width:768px)_and_(min-height:700px)]:inset-x-0 [@media(min-width:768px)_and_(min-height:700px)]:bottom-10 [@media(min-width:768px)_and_(min-height:700px)]:mt-0 flex items-start md:items-center gap-0.5 sm:gap-2 transition-[max-width] duration-500 ${
           riffState === 'idle' ? 'max-w-2xl' : 'max-w-2xl md:max-w-5xl'
         }`}
       >
