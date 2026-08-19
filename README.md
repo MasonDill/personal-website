@@ -1,90 +1,78 @@
 # personal-website
 
-Professional website for Mason Dill — self-hosted from a MacBook and exposed via Cloudflare Tunnel.
+Professional website for Mason Dill. Next.js 15 (App Router) deployed to
+Cloudflare Workers via [OpenNext](https://opennext.js.org/cloudflare).
 
-## Why a tunnel
+## Requirements
 
-The host runs on T-Mobile Home Internet, which is behind CGNAT: there is no routable
-public IP and no port forwarding. Inbound connections are impossible. Instead,
-`cloudflared` holds an **outbound** connection to Cloudflare's edge, and Cloudflare
-proxies traffic back down it.
-
-```
-visitor --> Cloudflare edge (TLS terminates here) --> tunnel --> 127.0.0.1:3000
-```
-
-Next.js binds to loopback only, so nothing is reachable on the LAN or the WAN
-except through the tunnel.
-
-## Setup
-
-Requires Node 20 (see `.nvmrc`) and pnpm.
+Node 22+ (see `.nvmrc`; wrangler requires it) and pnpm.
 
 ```bash
 nvm use
 pnpm install
 ```
 
-Copy each config template and fill in real values. `config/` is gitignored apart
-from the `*.example.json` templates, so secrets never get committed.
+## Configuration
+
+All configuration is environment variables. Nothing sensitive lives in the repo.
+Copy the template and fill it in:
 
 ```bash
-for f in config/*.example.json; do cp "$f" "${f/.example/}"; done
+cp .env.example .env.local && cp .env.local .dev.vars
 ```
 
-| File | Contains |
-|---|---|
-| `config/email.json` | SMTP credentials for the contact form |
-| `config/captcha.json` | hCaptcha **site** key (public; ships to the browser) |
-| `config/captcha-secret.json` | hCaptcha **secret** key (server-only — never put this in `captcha.json`) |
-| `config/github.json` | GitHub PAT, `public_repo` scope |
+| Variable | Where it's used | Notes |
+|---|---|---|
+| `NEXT_PUBLIC_HCAPTCHA_SITE_KEY` | contact form widget | Public. Inlined into the client bundle at **build** time. |
+| `HCAPTCHA_SECRET_KEY` | `/api/contact` | Secret. Verifies tokens against hCaptcha siteverify. |
+| `RESEND_API_KEY` | `/api/contact` | Secret. |
+| `GITHUB_TOKEN` | `/api/projects` | Secret. Needs `public_repo` scope only. |
+| `CONTACT_FROM_EMAIL` | `/api/contact` | Not secret; set in `wrangler.jsonc`. Must be a Resend-verified sender. |
+| `CONTACT_TO_EMAIL` | `/api/contact` | Not secret; set in `wrangler.jsonc`. |
 
-> The site and secret keys live in separate files on purpose. `app/contact/page.tsx`
-> is a client component that default-imports `captcha.json`, which bundles the whole
-> file into the browser payload. A secret in that file would be published.
+`.env.local` feeds `next dev` and `next build`. `.dev.vars` feeds `wrangler dev`.
+Both are gitignored.
 
-## Running
+In production the three secrets are Workers secrets, set once:
 
 ```bash
-pnpm build
-pnpm start          # foreground, port 3000
+pnpm exec wrangler secret put RESEND_API_KEY
+pnpm exec wrangler secret put HCAPTCHA_SECRET_KEY
+pnpm exec wrangler secret put GITHUB_TOKEN
 ```
 
-Linting is deliberately not a build gate (`eslint.ignoreDuringBuilds` in
-`next.config.mjs`) so a cosmetic rule can't take the site down. Run it directly:
+> `NEXT_PUBLIC_*` is build-time, not runtime. Changing the site key requires a
+> rebuild and redeploy — setting it as a Workers secret does nothing.
+
+## Development
 
 ```bash
+pnpm dev        # Next dev server, http://localhost:3000
+pnpm preview    # build + run the actual Worker locally via workerd
 pnpm lint
 ```
 
-## Services
+`pnpm preview` is the one that matters before deploying — it runs the real
+Workers runtime, so it catches anything that works in Node but not on Workers.
 
-Two LaunchAgents keep the site up and restart it on failure or reboot-then-login.
-
-```bash
-launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/digital.dill.website.plist
-launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.cloudflare.cloudflared.plist
-```
-
-Common operations:
+## Deploying
 
 ```bash
-launchctl print gui/$(id -u)/digital.dill.website   # status
-launchctl kickstart -k gui/$(id -u)/digital.dill.website   # restart after a rebuild
-launchctl bootout gui/$(id -u)/digital.dill.website        # stop
+pnpm deploy     # opennextjs-cloudflare build && deploy
 ```
 
-Logs are in `~/Library/Logs/personal-website/`.
+## Workers constraints
 
-## Deploying a change
+Two things bit this project and will bite again:
 
-```bash
-git pull && pnpm install && pnpm build
-launchctl kickstart -k gui/$(id -u)/digital.dill.website
-```
+- **No raw TCP sockets**, so SMTP is impossible. Mail goes out over Resend's
+  HTTP API. Do not reintroduce nodemailer or any SMTP library.
+- **No filesystem.** `fs` calls fail at runtime. Anything that needs to
+  enumerate files must do it at build time or use R2.
 
-## Caveats
+## Architecture notes
 
-These are LaunchAgents, not daemons — they start on **login**, not at boot. After a
-reboot the site stays down until someone logs in. Sleep is disabled on AC power, but
-closing the lid still sleeps the machine unless an external display is attached.
+- `/api/projects` proxies the GitHub API server-side. The token must never move
+  into a client component — doing so compiles it into the public JS bundle.
+- `/api/contact` verifies the hCaptcha token **before** sending mail. Without
+  that check the endpoint is an open mail relay.
