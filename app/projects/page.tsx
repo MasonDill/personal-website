@@ -52,19 +52,19 @@ export default function Projects() {
   }
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      <h1 className="text-3xl font-bold mb-8 text-center">My Projects</h1>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div className="max-w-5xl mx-auto px-4 py-8">
+      <h1 className="text-2xl sm:text-3xl font-bold mb-6 sm:mb-8 text-center">My Projects</h1>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
         {repos.map((repo) => (
           <Card key={repo.name} className="flex flex-col">
             <CardHeader>
-              <CardTitle>{repo.name}</CardTitle>
+              <CardTitle className="break-words">{repo.name}</CardTitle>
               <CardDescription>{repo.language}</CardDescription>
             </CardHeader>
             <CardContent className="flex-grow">
               <p className="text-sm text-muted-foreground">{repo.description}</p>
             </CardContent>
-            <CardFooter className="flex justify-between items-center">
+            <CardFooter className="flex flex-wrap justify-between items-center gap-3">
               <div className="flex space-x-4">
                 <span className="flex items-center text-sm text-muted-foreground">
                   <Star className="w-4 h-4 mr-1" />
@@ -86,7 +86,7 @@ export default function Projects() {
         ))}
       </div>
       {loading && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 mt-6">
           {Array(3).fill(0).map((_, index) => (
             <Card key={index} className="flex flex-col">
               <CardHeader>

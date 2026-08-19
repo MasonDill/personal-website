@@ -11,11 +11,11 @@ const photos: { src: string; alt: string }[] = []
 
 export default function Photos() {
   return (
-    <div className="max-w-5xl mx-auto px-4 py-12">
-      <h1 className="text-3xl font-bold mb-8">Photos</h1>
+    <div className="max-w-5xl mx-auto px-4 py-8 sm:py-12">
+      <h1 className="text-2xl sm:text-3xl font-bold mb-6 sm:mb-8">Photos</h1>
 
       {photos.length === 0 ? (
-        <div className="flex flex-col items-center justify-center text-center border border-dashed rounded-lg py-20 px-6">
+        <div className="flex flex-col items-center justify-center text-center border border-dashed rounded-lg py-16 sm:py-20 px-6">
           <Camera className="h-8 w-8 text-muted-foreground mb-4" />
           <p className="text-muted-foreground max-w-md">
             Nothing here yet. I keep meaning to put some photos up.

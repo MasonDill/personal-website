@@ -13,19 +13,19 @@ export const metadata: Metadata = {
 export default function About() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-background to-secondary/20">
-      <div className="max-w-5xl mx-auto px-4 py-12">
+      <div className="max-w-5xl mx-auto px-4 py-8 sm:py-12">
         {/* Header with professional headshot */}
-        <div className="flex flex-col md:flex-row items-center mb-12">
+        <div className="flex flex-col md:flex-row items-center text-center md:text-left mb-8 md:mb-12">
           <Image
             src="/portrait.png"
             alt="Mason Dill"
             width={300}
             height={300}
-            className="rounded-full shadow-lg border-4 border-primary mb-6 md:mb-0 md:mr-8 transition-transform duration-300 hover:scale-105"
+            className="w-40 sm:w-56 md:w-[300px] h-auto rounded-full shadow-lg border-4 border-primary mb-6 md:mb-0 md:mr-8 transition-transform duration-300 hover:scale-105"
           />
           <div>
-            <h1 className="text-4xl font-bold mb-2">Mason Dill</h1>
-            <p className="text-xl text-muted-foreground">
+            <h1 className="text-3xl sm:text-4xl font-bold mb-2">Mason Dill</h1>
+            <p className="text-lg sm:text-xl text-muted-foreground">
               Test Automation Engineer at Anduril Industries
             </p>
             <p className="text-lg text-muted-foreground">Costa Mesa, CA</p>
@@ -33,9 +33,9 @@ export default function About() {
         </div>
 
         {/* Main Content */}
-        <Card className="mb-12">
-          <CardContent className="p-6">
-            <div className="grid gap-6 text-lg">
+        <Card className="mb-8 sm:mb-12">
+          <CardContent className="p-5 sm:p-6">
+            <div className="grid gap-6 text-base sm:text-lg">
               <p>
                 I&apos;m a test automation engineer at Anduril, working on drones. I build and
                 run the systems that verify hardware before it ships, from early prototypes through
@@ -71,9 +71,9 @@ export default function About() {
         </Card>
 
         {/* Projects Section */}
-        <Card className="mb-12 overflow-hidden">
-          <CardContent className="p-6">
-            <h2 className="text-2xl font-bold mb-4">More Projects</h2>
+        <Card className="mb-8 sm:mb-12 overflow-hidden">
+          <CardContent className="p-5 sm:p-6">
+            <h2 className="text-xl sm:text-2xl font-bold mb-4">More Projects</h2>
             <p className="mb-6">
               Personal work, mostly embedded and low-level: emulators, protocols, and firmware for
               hardware I have on the bench.
@@ -88,9 +88,9 @@ export default function About() {
         </Card>
 
         {/* Contact Me Section */}
-        <Card className="bg-primary text-primary-foreground mb-12">
-          <CardContent className="p-6">
-            <h2 className="text-2xl font-bold mb-4">Let&apos;s Connect!</h2>
+        <Card className="bg-primary text-primary-foreground mb-8 sm:mb-12">
+          <CardContent className="p-5 sm:p-6">
+            <h2 className="text-xl sm:text-2xl font-bold mb-4">Let&apos;s Connect!</h2>
             <p className="mb-6">
               I&apos;m always interested in new employment opportunities and eager to connect with
               others who share similar interests. Don&apos;t hesitate to reach out!

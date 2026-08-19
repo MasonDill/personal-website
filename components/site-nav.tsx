@@ -2,7 +2,8 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Github, Mail } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Github, Mail, Menu, X } from 'lucide-react'
 
 const links = [
   { href: '/', label: 'Home' },
@@ -12,18 +13,37 @@ const links = [
   { href: '/contact', label: 'Contact' },
 ]
 
+const isActive = (href: string, pathname: string) =>
+  href === '/' ? pathname === '/' : pathname.startsWith(href)
+
 export function SiteNav() {
   const pathname = usePathname()
+  const [open, setOpen] = useState(false)
+
+  // Navigating with the menu open leaves it covering the page it just opened.
+  useEffect(() => {
+    setOpen(false)
+  }, [pathname])
+
+  useEffect(() => {
+    if (!open) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [open])
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <nav className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between gap-4">
+      <nav className="relative max-w-5xl mx-auto px-4 h-14 flex items-center justify-between gap-4">
         <Link href="/" className="font-semibold tracking-tight shrink-0">
           Mason Dill
         </Link>
-        <ul className="flex items-center gap-4 sm:gap-6 text-sm overflow-x-auto">
+
+        <ul className="hidden md:flex items-center gap-6 text-sm">
           {links.map((link) => {
-            const active = link.href === '/' ? pathname === '/' : pathname.startsWith(link.href)
+            const active = isActive(link.href, pathname)
             return (
               <li key={link.href}>
                 <Link
@@ -41,6 +61,45 @@ export function SiteNav() {
             )
           })}
         </ul>
+
+        <button
+          type="button"
+          onClick={() => setOpen((value) => !value)}
+          aria-expanded={open}
+          aria-controls="mobile-menu"
+          aria-label={open ? 'Close menu' : 'Open menu'}
+          className="md:hidden -mr-2 inline-flex h-10 w-10 items-center justify-center rounded-md text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+        </button>
+
+        {/* Absolute so opening the menu overlays the page instead of shoving it down. */}
+        <div
+          id="mobile-menu"
+          hidden={!open}
+          className="md:hidden absolute inset-x-0 top-full border-b bg-background shadow-lg"
+        >
+          <ul className="px-2 py-2">
+            {links.map((link) => {
+              const active = isActive(link.href, pathname)
+              return (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    aria-current={active ? 'page' : undefined}
+                    className={
+                      active
+                        ? 'block rounded-md px-4 py-3 text-base font-medium text-foreground bg-accent'
+                        : 'block rounded-md px-4 py-3 text-base text-muted-foreground hover:text-foreground hover:bg-accent transition-colors'
+                    }
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              )
+            })}
+          </ul>
+        </div>
       </nav>
     </header>
   )
@@ -48,10 +107,10 @@ export function SiteNav() {
 
 export function SiteFooter() {
   return (
-    <footer className="border-t mt-16">
-      <div className="max-w-5xl mx-auto px-4 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
+    <footer className="border-t mt-8 [@media(max-height:700px)]:mt-3 sm:mt-16">
+      <div className="max-w-5xl mx-auto px-4 py-5 [@media(max-height:700px)]:py-3 sm:py-8 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 text-sm text-muted-foreground">
         <p>© {new Date().getFullYear()} Mason Dill</p>
-        <div className="flex items-center gap-5">
+        <div className="flex items-center gap-4 sm:gap-5">
           <a
             href="https://github.com/MasonDill"
             target="_blank"
