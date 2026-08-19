@@ -10,6 +10,16 @@
     "binding": "ASSETS"
   },
 
+  // Both hostnames serve this same Worker. They are not decoupled: no
+  // redirect, no separate deployment, identical content on each.
+  // Keep the workers.dev URL alive as a verification target and fallback.
+  "workers_dev": true,
+
+  "routes": [
+    { "pattern": "dill.digital/*", "zone_name": "dill.digital" },
+    { "pattern": "www.dill.digital/*", "zone_name": "dill.digital" }
+  ],
+
   "observability": {
     "enabled": true
   },

@@ -66,6 +66,30 @@ Workers runtime, so it catches anything that works in Node but not on Workers.
 pnpm deploy     # opennextjs-cloudflare build && deploy
 ```
 
+Both `dill.digital` and `www.dill.digital` serve this same Worker via the
+routes in `wrangler.jsonc`. They are not decoupled -- no redirect, identical
+content on each.
+
+### Known wart: the DNS records
+
+The apex and `www` records are still CNAMEs left over from the old cloudflared
+tunnel, which no longer exists. They are harmless because the Worker routes
+match `/*` and intercept at the edge before any origin lookup, but they are
+dangling.
+
+The tidy fix is to delete both records in the Cloudflare dashboard and switch
+`wrangler.jsonc` from `routes` to custom domains:
+
+```jsonc
+"routes": [
+  { "pattern": "dill.digital", "custom_domain": true },
+  { "pattern": "www.dill.digital", "custom_domain": true }
+]
+```
+
+Wrangler then manages the DNS itself. This cannot be done from the CLI while
+the old records exist -- Cloudflare rejects it with error 100117.
+
 ## Workers constraints
 
 Two things bit this project and will bite again:
