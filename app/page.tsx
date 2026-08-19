@@ -180,13 +180,13 @@ export default function Home() {
   const quote = quoteIndex === null ? null : quotes[quoteIndex]
 
   return (
-    <main className="relative flex-1 flex flex-col justify-center px-4 sm:px-6 lg:px-8 py-6 [@media(max-height:700px)]:py-3 sm:py-10">
+    <main className="relative flex-1 flex flex-col justify-start md:justify-center px-4 sm:px-6 lg:px-8 py-6 [@media(max-height:700px)]:py-3 sm:py-10">
       {/* The headline centres on the viewport rather than on the space left
           over above the quote, which is what kept it in the upper third. On a
           screen with room for it the quote is lifted out of the flow and
           pinned to the bottom; anywhere tighter it stays in flow below the
           hero, where the page is budgeted to fit without scrolling. */}
-      <div className="flex items-center justify-center">
+      <div className="flex items-center justify-center mt-[9dvh] [@media(max-height:700px)]:mt-0 md:mt-0">
       <div className="text-center">
         <h1 className="text-4xl [@media(max-height:700px)]:text-3xl sm:text-6xl font-bold tracking-tight mb-3 [@media(max-height:700px)]:mb-2 sm:mb-6">Hi, I&apos;m Mason</h1>
         {/* The rotating word is the only thing here that changes width, and on a

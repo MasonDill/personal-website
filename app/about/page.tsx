@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function About() {
   return (
-    <div className="min-h-screen bg-gradient-to-b from-background to-secondary/20">
+    <div className="min-h-screen min-h-dvh bg-gradient-to-b from-background to-secondary/20">
       <div className="max-w-5xl mx-auto px-4 py-8 sm:py-12">
         {/* Header with professional headshot */}
         <div className="flex flex-col md:flex-row items-center text-center md:text-left mb-8 md:mb-12">
