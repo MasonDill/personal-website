@@ -107,8 +107,8 @@ export function SiteNav() {
 
 export function SiteFooter() {
   return (
-    <footer className="border-t mt-8 [@media(max-height:700px)]:mt-3 sm:mt-16">
-      <div className="max-w-5xl mx-auto px-4 py-5 [@media(max-height:700px)]:py-3 sm:py-8 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 text-sm text-muted-foreground">
+    <footer className="border-t mt-4 [@media(max-height:700px)]:mt-3 sm:mt-16">
+      <div className="max-w-5xl mx-auto px-4 py-4 [@media(max-height:700px)]:py-3 sm:py-8 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 text-sm text-muted-foreground">
         <p>© {new Date().getFullYear()} Mason Dill</p>
         <div className="flex items-center gap-4 sm:gap-5">
           <a
