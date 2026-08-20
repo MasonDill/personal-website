@@ -62,10 +62,6 @@ export default function About() {
                 in life. Learning is a lifelong journey, and knowledge should be accessible to
                 everyone. In all domains, passion surpasses talent.
               </p>
-              <p>
-                Outside of work I ride my motorcycle, play guitar, and get outdoors as much as I
-                can. California has been good for all of it.
-              </p>
             </div>
           </CardContent>
         </Card>
