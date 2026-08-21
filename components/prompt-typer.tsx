@@ -2,39 +2,70 @@
 
 import { useEffect, useState } from 'react'
 
+import type { Era } from '@/lib/era'
+import { SHELL } from '@/lib/era'
+
 // Things half-started and thought better of. They are chrome, not prose: the
-// point is the hesitation, not any particular line. Order does not matter --
-// they are dealt from a shuffled deck below.
-const DRAFTS = [
-  'dir /w',
-  'cd ~/projects',
-  'cls',
-  'ls ideas/',
-  'ver',
-  'make clean',
-  'edit autoexec.bat',
-  'git checkout -b',
-  'mem /c',
-  'vim notes.txt',
-  'chkdsk',
-  'claude',
-  'tree',
-  'opencode',
-  'cat plans.txt',
-  'codex',
-  'ping dill.digital',
-  'curl dill.digital',
-  'nslookup dill.digital',
-  'tracert dill.digital',
-  'telnet dill.digital 80',
-  'whois dill.digital',
-  'ftp dill.digital',
-  'ipconfig /all',
-  'whoami',
-  'grep -r "why" .',
-  'format c:',
-  'win',
-]
+// point is the hesitation, not any particular line. Each era gets the shell it
+// would actually have had, and the same jobs turn up in all three -- list a
+// directory, print a file, open an editor, reach for the network -- spelled
+// the way that era spelled them. Order does not matter; they are dealt from a
+// shuffled deck below.
+const DRAFTS: Record<Era, string[]> = {
+  early: [
+    'ls',
+    'cat plans.txt',
+    'ed notes.txt',
+    'man sh',
+    'who',
+    'finger mason',
+    'mail',
+    'pwd',
+    'chmod 755 .',
+    'df',
+    'grep -r "why" .',
+    'telnet dill.digital 80',
+    'ftp dill.digital',
+    'ping dill.digital',
+  ],
+  retro: [
+    'dir /w',
+    'type plans.txt',
+    'edit autoexec.bat',
+    'cls',
+    'ver',
+    'mem /c',
+    'chkdsk',
+    'tree',
+    'format c:',
+    'win',
+    'ping dill.digital',
+    'tracert dill.digital',
+    'telnet dill.digital 80',
+    'ftp dill.digital',
+    'nslookup dill.digital',
+  ],
+  modern: [
+    'ls -la',
+    'bat plans.txt',
+    'nvim notes.md',
+    'git switch -c',
+    'rg "why"',
+    'brew upgrade',
+    'open -a Safari',
+    'pbcopy < notes.md',
+    'htop',
+    'df -h',
+    'curl -sI dill.digital',
+    'dig dill.digital',
+    'ssh mason@dill.digital',
+    'ping -c 3 dill.digital',
+  ],
+}
+
+// Identical in every era on purpose. They are the easter egg, and an easter
+// egg that changes with the decade is not the same joke.
+const CONSTANTS = ['claude', 'opencode', 'codex']
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 const between = (a: number, b: number) => a + Math.random() * (b - a)
@@ -48,7 +79,7 @@ function shuffle(deck: string[]) {
   return deck
 }
 
-export function PromptTyper() {
+export function PromptTyper({ era }: { era: Era }) {
   const [text, setText] = useState('')
   // A real terminal stops blinking while it is being typed into. Holding the
   // caret steady during a burst is most of what sells this as someone at a
@@ -59,13 +90,14 @@ export function PromptTyper() {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
     let cancelled = false
+    const lines = [...DRAFTS[era], ...CONSTANTS]
 
     // Dealt from a shuffled deck rather than drawn at random each time, the
     // way the scry labels are: every line appears once before any repeats, and
     // no two consecutive attempts are the same.
     const deck: string[] = []
     const draw = () => {
-      if (deck.length === 0) deck.push(...shuffle([...DRAFTS]))
+      if (deck.length === 0) deck.push(...shuffle([...lines]))
       return deck.pop() as string
     }
 
@@ -103,11 +135,11 @@ export function PromptTyper() {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [era])
 
   return (
     <p className="prompt" aria-hidden="true">
-      C:\&gt; {text}
+      {SHELL[era].prompt} {text}
       <span className={busy ? 'caret caret-steady' : 'caret'} />
     </p>
   )

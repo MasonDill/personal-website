@@ -92,19 +92,161 @@
   }
 }
 
-/* ---- /about: the beige box ------------------------------------------
-   The page is the machine it opens by talking about. One vocabulary, taken
-   from a 1995 desktop: a plastic case with a bevelled edge, a title bar, a
-   CRT inset into it, and amber phosphor on the glass. Sections are separated
-   by a shell prompt rather than by whitespace, emphasis is the terminal's own
-   (bright phosphor, or inverse video for the one object being named), and the
-   only motion is the tube warming up and a cursor waiting at the end.
+/* ---- /about: three eras ---------------------------------------------
+   The page is dated, and the slider changes the date. One set of structural
+   classes -- panel, console, prompt, mark -- rendered three ways: a 1994 page
+   as a browser of the time would have drawn it, the beige box of 1997, and
+   today. Markup never changes between them, only which era class is on the
+   root, so a paragraph cannot say something in one era that it does not say
+   in another. The three window buttons are the clearest case: chrome in 1997,
+   traffic lights today, absent in 1994.
 
-   The palette is fixed rather than theme-scoped on purpose: this is an object
-   sitting on the page, not chrome that follows it. A beige box is beige in
-   the dark. */
+   Colours here are fixed rather than theme-scoped. Each era is a picture of a
+   machine from a particular year, not chrome that follows the site. */
 @layer components {
-  .beige {
+  .era-page {
+    transition:
+      background-color 400ms ease,
+      color 400ms ease;
+  }
+
+  .panel-controls {
+    display: flex;
+    gap: 3px;
+  }
+
+  .console {
+    position: relative;
+  }
+
+  /* Shared across eras; takes each one's text colour. */
+  .caret::after {
+    content: '';
+    display: inline-block;
+    width: 0.55em;
+    height: 1.05em;
+    margin-left: 0.18em;
+    vertical-align: -0.17em;
+    background: currentColor;
+    animation: caret-blink 1.06s steps(1) infinite;
+  }
+
+  .caret-steady::after {
+    animation: none;
+  }
+
+  @keyframes caret-blink {
+    0%,
+    50% {
+      opacity: 1;
+    }
+    50.01%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  /* ============ 1969 ============
+     A glass teletype: green phosphor on near-black, everything monospace,
+     nothing drawn that could not be drawn with characters. No window chrome,
+     because there were no windows -- rules and headings did the dividing. */
+  .era-early {
+    --p: #43ff7a;
+    --p-dim: #1f8f45;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  .era-early .era-page {
+    background-color: #050a06;
+    background-image: repeating-linear-gradient(
+      180deg,
+      rgb(0 0 0 / 0.35) 0 1px,
+      transparent 1px 3px
+    );
+    color: var(--p);
+    text-shadow: 0 0 6px rgb(67 255 122 / 0.35);
+  }
+
+  .era-early .panel {
+    margin-bottom: 2rem;
+    background: transparent;
+    border: 1px solid var(--p-dim);
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .era-early .panel-head {
+    padding: 0.35rem 0.7rem;
+    border-bottom: 1px dashed var(--p-dim);
+    color: var(--p);
+    font-size: 0.72rem;
+    letter-spacing: 0.16em;
+  }
+
+  .era-early .panel-controls {
+    display: none;
+  }
+
+  .era-early .panel-body {
+    padding: 1rem;
+  }
+
+  .era-early .console {
+    padding: 1.1rem 1rem 1.35rem;
+    background: transparent;
+    color: var(--p);
+  }
+
+  .era-early .prompt {
+    color: var(--p-dim);
+  }
+
+  /* Inverse video, which is the only emphasis a terminal of the period had. */
+  .era-early .mark {
+    padding: 0 0.3em;
+    background: var(--p);
+    color: #050a06;
+    text-shadow: none;
+  }
+
+  /* No colour on the glass, so the photograph arrives as phosphor too. */
+  .era-early .portrait-frame {
+    border: 1px solid var(--p-dim);
+  }
+
+  .era-early .portrait-frame img {
+    filter: grayscale(1) contrast(1.15) sepia(1) hue-rotate(72deg) saturate(3.2) brightness(0.92);
+  }
+
+  .era-early .field-label {
+    color: var(--p-dim);
+  }
+
+  .era-early .field-rule {
+    height: 0;
+    margin: 0.7rem 0;
+    border: 0;
+    border-top: 1px dashed var(--p-dim);
+  }
+
+  .era-early .action {
+    display: inline;
+    padding: 0;
+    background: none;
+    border: 0;
+    color: var(--p);
+    font-family: inherit;
+    text-decoration: underline;
+  }
+
+  .era-early .action svg {
+    display: none;
+  }
+
+  /* ============ 1994 ============
+     Beige plastic, a title bar, and a CRT inset into it with the bevel
+     running the other way. */
+  .era-retro {
     --case: #cec6b2;
     --case-hi: #f1ece0;
     --case-lo: #8a8371;
@@ -114,18 +256,29 @@
     --phosphor-dim: #b8802f;
   }
 
-  /* Plastic. Light from the top-left, as every bevel of the period was. */
-  .case {
+  .era-retro .era-page {
+    background-color: #0b7576;
+    background-image: radial-gradient(
+      120% 120% at 50% 0%,
+      rgb(255 255 255 / 0.06),
+      transparent 60%
+    );
+    color: var(--case-ink);
+  }
+
+  .era-retro .panel {
+    margin-bottom: 2rem;
     background: var(--case);
     border-top: 2px solid var(--case-hi);
     border-left: 2px solid var(--case-hi);
     border-right: 2px solid var(--case-lo);
     border-bottom: 2px solid var(--case-lo);
     border-radius: 5px;
-    box-shadow: 0 12px 28px hsl(var(--foreground) / 0.22);
+    box-shadow: 0 12px 28px rgb(0 0 0 / 0.28);
+    color: var(--case-ink);
   }
 
-  .titlebar {
+  .era-retro .panel-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -139,12 +292,7 @@
     letter-spacing: 0.08em;
   }
 
-  .titlebar-buttons {
-    display: flex;
-    gap: 3px;
-  }
-
-  .titlebar-buttons span {
+  .era-retro .panel-controls span {
     display: grid;
     place-items: center;
     width: 1.05rem;
@@ -159,9 +307,13 @@
     line-height: 1;
   }
 
-  /* The glass, sunk into the case: the bevel runs the other way. */
-  .screen {
-    position: relative;
+  .era-retro .panel-body {
+    margin: 4px;
+    padding: 1rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  .era-retro .console {
     margin: 4px;
     padding: 1.15rem 1rem 1.4rem;
     background: var(--screen);
@@ -176,8 +328,7 @@
     animation: screen-on 950ms cubic-bezier(0.2, 0.9, 0.2, 1);
   }
 
-  /* Scanlines, and a vignette so the corners fall off like a tube. */
-  .screen::after {
+  .era-retro .console::after {
     content: '';
     position: absolute;
     inset: 0;
@@ -206,60 +357,18 @@
     }
   }
 
-  .prompt {
+  .era-retro .prompt {
     color: var(--phosphor-dim);
-    font-size: 0.8rem;
-    letter-spacing: 0.03em;
   }
 
-  /* The page's only emphasis, used exactly once: inverse video, the way a
-     terminal marks a selected line. Adding a second treatment, or a second
-     use of this one, is what made the earlier drafts read as decoration. */
-  .inv {
+  .era-retro .mark {
     padding: 0 0.3em;
     background: var(--phosphor);
     color: var(--screen);
     text-shadow: none;
   }
 
-  /* Held steady while a burst is being typed. */
-  .caret-steady::after {
-    animation: none;
-  }
-
-  .caret::after {
-    content: '';
-    display: inline-block;
-    width: 0.58em;
-    height: 1.05em;
-    margin-left: 0.18em;
-    vertical-align: -0.17em;
-    background: var(--phosphor);
-    box-shadow: 0 0 8px rgb(255 182 72 / 0.55);
-    animation: caret-blink 1.06s steps(1) infinite;
-  }
-
-  @keyframes caret-blink {
-    0%,
-    50% {
-      opacity: 1;
-    }
-    50.01%,
-    100% {
-      opacity: 0;
-    }
-  }
-
-  /* The desktop the windows sit on. Fixed like the rest of the palette --
-     it belongs to the machine, not to the site's theme. */
-  .desktop {
-    background:
-      radial-gradient(120% 120% at 50% 0%, rgb(255 255 255 / 0.06), transparent 60%),
-      #0b7576;
-  }
-
-  /* A picture sunk into the case, the way a viewer of the period framed one. */
-  .frame-inset {
+  .era-retro .portrait-frame {
     padding: 3px;
     background: var(--screen);
     border-top: 2px solid var(--case-lo);
@@ -268,8 +377,11 @@
     border-bottom: 2px solid var(--case-hi);
   }
 
-  /* A properties sheet: dim label, value beside it, groove between sections. */
-  .win-rule {
+  .era-retro .field-label {
+    color: color-mix(in srgb, var(--case-ink) 58%, var(--case));
+  }
+
+  .era-retro .field-rule {
     height: 0;
     margin: 0.75rem 0;
     border: 0;
@@ -277,12 +389,7 @@
     border-bottom: 1px solid var(--case-hi);
   }
 
-  .win-label {
-    color: color-mix(in srgb, var(--case-ink) 58%, var(--case));
-  }
-
-  /* Dialog boxes for the two panels below, same plastic. */
-  .win-btn {
+  .era-retro .action {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
@@ -298,27 +405,173 @@
     letter-spacing: 0.04em;
   }
 
-  .win-btn:active {
-    border-top-color: var(--case-lo);
-    border-left-color: var(--case-lo);
-    border-right-color: var(--case-hi);
-    border-bottom-color: var(--case-hi);
+  .era-retro .action:active {
+    border-color: var(--case-lo) var(--case-hi) var(--case-hi) var(--case-lo);
     transform: translate(1px, 1px);
   }
 
-  .win-body {
-    padding: 1rem;
-    margin: 4px;
-    color: var(--case-ink);
+  /* ============ today ============
+     A Mac: system font, generous radii, hairline borders, soft shadow, and
+     the three lights in the corner read as what they are on this platform.
+     The console stays dark, because terminals are. */
+  .era-modern .era-page {
+    background-color: hsl(var(--background));
+    background-image: linear-gradient(
+      to bottom,
+      hsl(var(--background)),
+      hsl(var(--secondary) / 0.2)
+    );
+    color: hsl(var(--foreground));
+  }
+
+  .era-modern {
+    font-family:
+      -apple-system, BlinkMacSystemFont, SF Pro Text, Inter, system-ui, sans-serif;
+  }
+
+  .era-modern .panel {
+    margin-bottom: 1.75rem;
+    background: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
+    border-radius: 12px;
+    box-shadow:
+      0 1px 1px hsl(var(--foreground) / 0.04),
+      0 8px 24px hsl(var(--foreground) / 0.06);
+    overflow: hidden;
+  }
+
+  .era-modern .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.6rem 0.9rem;
+    border-bottom: 1px solid hsl(var(--border));
+    color: hsl(var(--muted-foreground));
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+  }
+
+  /* The same three spans, read as traffic lights. */
+  .era-modern .panel-controls span {
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 9999px;
+    font-size: 0;
+  }
+
+  .era-modern .panel-controls span:nth-child(1) {
+    background: #f0685f;
+  }
+
+  .era-modern .panel-controls span:nth-child(2) {
+    background: #f5bf4f;
+  }
+
+  .era-modern .panel-controls span:nth-child(3) {
+    background: #62c554;
+  }
+
+  .era-modern .panel-body {
+    padding: 1.25rem;
+  }
+
+  .era-modern .console {
+    margin: 0.75rem;
+    padding: 1.25rem 1.15rem 1.5rem;
+    background: #1c1c1e;
+    border: 1px solid #2c2c2e;
+    border-radius: 10px;
+    color: #d7dee9;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   }
 
+  .era-modern .prompt {
+    color: #6ea8fe;
+  }
+
+  .era-modern .mark {
+    padding: 0 0.28em;
+    background: rgb(110 168 254 / 0.2);
+    border-radius: 3px;
+    color: #eaf1ff;
+  }
+
+  .era-modern .portrait-frame {
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .era-modern .field-label {
+    color: hsl(var(--muted-foreground));
+  }
+
+  .era-modern .field-rule {
+    height: 0;
+    margin: 0.85rem 0;
+    border: 0;
+    border-top: 1px solid hsl(var(--border));
+  }
+
+  .era-modern .action {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.55rem 1.1rem;
+    background: hsl(var(--primary));
+    border-radius: var(--radius);
+    color: hsl(var(--primary-foreground));
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+
+  .era-modern .action:hover {
+    background: hsl(var(--primary) / 0.9);
+  }
+
+  /* ---- the slider ---- */
+  .era-switch input[type='range'] {
+    width: 8rem;
+    cursor: pointer;
+  }
+
+  .era-early .era-switch input[type='range'] {
+    accent-color: var(--p);
+  }
+
+  .era-retro .era-switch input[type='range'] {
+    accent-color: #23306a;
+  }
+
+  .era-modern .era-switch input[type='range'] {
+    accent-color: hsl(var(--primary));
+  }
+
+  /* Phosphor, not the black this was when 1969 was a grey page: black on
+     #050a06 is invisible, which hid the era's own name from it. */
+  .era-early .era-switch {
+    color: var(--p);
+    font-family: inherit;
+  }
+
+  .era-retro .era-switch {
+    color: #eaf3f3;
+  }
+
+  .era-modern .era-switch {
+    color: hsl(var(--muted-foreground));
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    .screen {
+    .era-retro .console {
       animation: none;
     }
     .caret::after {
       animation: none;
+    }
+    .era-page {
+      transition: none;
     }
   }
 }
