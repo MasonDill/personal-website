@@ -4,8 +4,23 @@ import type { ReactNode } from 'react'
 import type { Metadata } from 'next'
 import { ArrowRight, Code } from 'lucide-react'
 
+import { PromptTyper } from '@/components/prompt-typer'
+
 export const metadata: Metadata = {
   title: 'About',
+}
+
+function TitleBar({ name }: { name: string }) {
+  return (
+    <div className="titlebar">
+      <span>{name}</span>
+      <span className="titlebar-buttons" aria-hidden="true">
+        <span>_</span>
+        <span>□</span>
+        <span>✕</span>
+      </span>
+    </div>
+  )
 }
 
 // A section of the file, announced by the shell rather than by whitespace.
@@ -21,36 +36,43 @@ function Listing({ file, children }: { file: string; children: ReactNode }) {
 
 export default function About() {
   return (
-    <div className="beige min-h-screen min-h-dvh bg-gradient-to-b from-background to-secondary/20">
+    <div className="beige desktop min-h-screen min-h-dvh">
       <div className="max-w-5xl mx-auto px-4 py-8 sm:py-12">
-        {/* Header with professional headshot */}
-        <div className="flex flex-col md:flex-row items-center text-center md:text-left mb-8 md:mb-12">
-          <Image
-            src="/portrait.png"
-            alt="Mason Dill"
-            width={300}
-            height={300}
-            className="w-40 sm:w-56 md:w-[300px] h-auto rounded-full shadow-lg border-4 border-primary mb-6 md:mb-0 md:mr-8 transition-transform duration-300 hover:scale-105"
-          />
-          <div>
-            <h1 className="text-3xl sm:text-4xl font-bold mb-2">Mason Dill</h1>
-            <p className="text-lg sm:text-xl text-muted-foreground">
-              Test Automation Engineer at Anduril Industries
-            </p>
-            <p className="text-lg text-muted-foreground">Costa Mesa, CA</p>
+        {/* Header: the portrait in a viewer, the details in a properties sheet */}
+        <div className="flex flex-col md:flex-row gap-4 md:gap-6 mb-8 md:mb-12">
+          <div className="case md:w-[268px] md:shrink-0">
+            <TitleBar name="MASON.BMP" />
+            <div className="p-1">
+              <div className="frame-inset">
+                <Image
+                  src="/portrait.png"
+                  alt="Mason Dill"
+                  width={300}
+                  height={300}
+                  className="block w-full h-auto"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="case flex-1">
+            <TitleBar name="PROPERTIES" />
+            <div className="win-body">
+              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Mason Dill</h1>
+              <hr className="win-rule" />
+              <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-xs sm:text-sm leading-relaxed">
+                <dt className="win-label">Title</dt>
+                <dd>Test Automation Engineer at Anduril Industries</dd>
+                <dt className="win-label">Location</dt>
+                <dd>Costa Mesa, CA</dd>
+              </dl>
+            </div>
           </div>
         </div>
 
         {/* Main Content */}
         <div className="case mb-8 sm:mb-12">
-          <div className="titlebar">
-            <span>ABOUT.TXT</span>
-            <span className="titlebar-buttons" aria-hidden="true">
-              <span>_</span>
-              <span>□</span>
-              <span>✕</span>
-            </span>
-          </div>
+          <TitleBar name="ABOUT.TXT" />
           <div className="screen">
             <div className="grid gap-6 max-w-[70ch] text-[0.95rem] sm:text-[1.02rem] leading-[1.75]">
               <Listing file="about.txt">
@@ -91,23 +113,14 @@ export default function About() {
                 in life. Learning is a lifelong journey, and knowledge should be accessible to
                 everyone. In all domains, passion surpasses talent.
               </Listing>
-              <p className="prompt caret" aria-hidden="true">
-                C:\&gt;
-              </p>
+              <PromptTyper />
             </div>
           </div>
         </div>
 
         {/* Projects Section */}
         <div className="case mb-8 sm:mb-12">
-          <div className="titlebar">
-            <span>PROJECTS</span>
-            <span className="titlebar-buttons" aria-hidden="true">
-              <span>_</span>
-              <span>□</span>
-              <span>✕</span>
-            </span>
-          </div>
+          <TitleBar name="PROJECTS" />
           <div className="win-body">
             <h2 className="text-base sm:text-lg font-bold mb-3">More Projects</h2>
             <p className="mb-5 text-sm sm:text-[0.95rem] leading-relaxed max-w-[64ch]">
@@ -123,14 +136,7 @@ export default function About() {
 
         {/* Contact Me Section */}
         <div className="case mb-8 sm:mb-12">
-          <div className="titlebar">
-            <span>CONNECT</span>
-            <span className="titlebar-buttons" aria-hidden="true">
-              <span>_</span>
-              <span>□</span>
-              <span>✕</span>
-            </span>
-          </div>
+          <TitleBar name="CONNECT" />
           <div className="win-body">
             <h2 className="text-base sm:text-lg font-bold mb-3">Let&apos;s Connect!</h2>
             <p className="mb-5 text-sm sm:text-[0.95rem] leading-relaxed max-w-[64ch]">

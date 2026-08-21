@@ -222,6 +222,11 @@
     text-shadow: none;
   }
 
+  /* Held steady while a burst is being typed. */
+  .caret-steady::after {
+    animation: none;
+  }
+
   .caret::after {
     content: '';
     display: inline-block;
@@ -243,6 +248,37 @@
     100% {
       opacity: 0;
     }
+  }
+
+  /* The desktop the windows sit on. Fixed like the rest of the palette --
+     it belongs to the machine, not to the site's theme. */
+  .desktop {
+    background:
+      radial-gradient(120% 120% at 50% 0%, rgb(255 255 255 / 0.06), transparent 60%),
+      #0b7576;
+  }
+
+  /* A picture sunk into the case, the way a viewer of the period framed one. */
+  .frame-inset {
+    padding: 3px;
+    background: var(--screen);
+    border-top: 2px solid var(--case-lo);
+    border-left: 2px solid var(--case-lo);
+    border-right: 2px solid var(--case-hi);
+    border-bottom: 2px solid var(--case-hi);
+  }
+
+  /* A properties sheet: dim label, value beside it, groove between sections. */
+  .win-rule {
+    height: 0;
+    margin: 0.75rem 0;
+    border: 0;
+    border-top: 1px solid var(--case-lo);
+    border-bottom: 1px solid var(--case-hi);
+  }
+
+  .win-label {
+    color: color-mix(in srgb, var(--case-ink) 58%, var(--case));
   }
 
   /* Dialog boxes for the two panels below, same plastic. */
