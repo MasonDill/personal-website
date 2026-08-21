@@ -37,25 +37,37 @@ export default function About() {
           <CardContent className="p-5 sm:p-6">
             <div className="grid gap-6 text-base sm:text-lg">
               <p>
-                I&apos;m a test automation engineer at Anduril, working on drones. I build and
-                run the systems that verify hardware before it ships, from early prototypes through
-                production. I moved across the country to work around people who care about what
-                they are building.
+                I decided early on that the computer was the most interesting thing in the house.
+                The &lsquo;boring&rsquo; beige box. I had no idea how it worked, which was most of the appeal. It did exactly what you
+                asked, as long as you asked in exactly the right way. That seemed like a puzzle
+                worth a childhood.
               </p>
               <p>
-                My background is in design. I spent several years designing circuit boards and
-                writing bare-metal firmware for industrial radio control systems before I moved into
-                test, and that is still how I approach a problem. It helps more than I expected it
-                to. Knowing how a board went together tells you a lot about where it is going to
-                fail, and it is always cheaper to fix something on the schematic than to work around
-                it on the bench later.
+                Hi, I&apos;m Mason, a test automation engineer at Anduril, building and running the
+                systems that verify drone hardware before it ships. The same rigs usually start much earlier than the line does, on
+                a bench somewhere, bringing up the first prototype of a board nobody has powered on
+                yet. I am passionate about what I build, which prompted me to move across the
+                country to work alongside likeminded people.
               </p>
               <p>
-                RF, firmware, and electronics are what I keep coming back to, at work and on my own
-                time. Past that I follow embedded systems and computer architecture closely, and I
-                stay interested in telecommunications and signal processing for a lot of the same
-                reasons I like radio work. Unconventional computing is a longer-running curiosity.
-                I also do enough full-stack development to stay useful at it, this site included.
+                Most of what I know, I learned by designing things. Before test engineering, I
+                spent several years laying out circuit boards and writing firmware for industrial
+                radio control systems. That history shapes how I approach test now. If you know how
+                a board came together, you know where it is likely to come apart. It also makes me
+                eager to find problems while they are still cheap, on the schematic rather than on
+                the bench, where a mistake costs a mouse click instead of a respin.
+              </p>
+              <p>
+                Whether at work or on my own time, I find myself always coming back to RF, firmware,
+                and electronics. However, my interests also encompass embedded systems, computer
+                architecture, telecommunications, signal processing, and unconventional computing. I
+                also spend some time practicing full stack development to stay on top of my
+                skills, this site included.
+              </p>
+              <p>
+                Away from a bench I&apos;m usually outside. I grew up in the Scouts and never quite
+                lost the habit. I play guitar, not especially well, but often enough that it&apos;s
+                going somewhere. Taking something apart is still how I learn it, electronic or not.
               </p>
               <p>
                 I believe that creating things and mastering skills are the most fulfilling pursuits
