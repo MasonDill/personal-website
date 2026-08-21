@@ -2,7 +2,7 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { ArrowRight, Code } from 'lucide-react'
 
 import { PromptTyper } from '@/components/prompt-typer'
@@ -37,48 +37,18 @@ function Listing({ era, file, children }: { era: Era; file: string; children: Re
   )
 }
 
-// How long each era is held during the opening run.
-const TOUR_STEP_MS = 950
-
 export function AboutPage() {
-  // Starts at the oldest, which is also what the server renders, so the markup
-  // it sent and the markup React expects agree without a guess about storage.
-  const [era, setEra] = useState<Era>('early')
-  // Set the moment the visitor touches the slider. The opening run is an
-  // advertisement for a control they have now found on their own, so it gets
-  // out of the way rather than fighting them for it.
-  const taken = useRef(false)
+  // The newest era is both the server-rendered default and where a first-time
+  // visitor lands: it is the one that matches the rest of the site, so nothing
+  // about the page announces itself. The slider is left to be found.
+  const [era, setEra] = useState<Era>('modern')
 
   useEffect(() => {
     const saved = window.localStorage.getItem(STORAGE_KEY)
-    // Where the run ends: whatever they last chose, or the newest era. Their
-    // choice is the destination rather than a reason to skip the run -- the
-    // sweep is how anyone learns the slider is there, and it has to survive
-    // arriving from another page.
-    const saidIndex = saved ? ERAS.indexOf(saved as Era) : -1
-    const target = saidIndex >= 0 ? saidIndex : ERAS.length - 1
-
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setEra(ERAS[target])
-      return
-    }
-
-    // Walk the slider from oldest up to that era so it is obvious the page can
-    // be dated, and that the thing in the corner is what does it.
-    const timers = ERAS.slice(1, target + 1).map((next, i) =>
-      window.setTimeout(
-        () => {
-          if (!taken.current) setEra(next)
-        },
-        TOUR_STEP_MS * (i + 1),
-      ),
-    )
-
-    return () => timers.forEach(clearTimeout)
+    if (saved && (ERAS as string[]).includes(saved)) setEra(saved as Era)
   }, [])
 
   const travel = (next: Era) => {
-    taken.current = true
     setEra(next)
     window.localStorage.setItem(STORAGE_KEY, next)
   }
