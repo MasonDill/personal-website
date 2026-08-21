@@ -266,9 +266,77 @@ headless browser at 360x640, 375x667 and 390x844, set the longest quote and a
 two-line remark, and check `document.documentElement.scrollHeight` still equals
 `window.innerHeight`.
 
-The rotating "passionate about" word is on its own line on mobile for the same
-family of reasons: inline, the long entries wrapped and the short ones did not,
-so the page below jumped 28px every three seconds. Keep its height fixed.
+The hero region is `flex-1` and centres itself in whatever the quote block
+leaves. That is deliberate and load-bearing: when the reply opens, the quote
+grows, the hero region shrinks by exactly as much, and the headline rises. The
+page accommodates the generated text without getting taller. Pinning the hero
+with a fixed margin instead brings back both the top-heavy phone layout and the
+scrolling.
+
+The reply opens by transitioning a grid row from `0fr` to `1fr`, not by
+mounting the figure. Height is not a transitionable length, so mounting it
+makes the headline jump instead of rise.
+
+### The rotating "passionate about" word
+
+Four separate fixes hold that one line together. Undoing any of them brings
+back a specific bug:
+
+- **It has its own line below `md`.** Inline, the long entries wrapped and the
+  short ones did not, so the page below jumped 28px every three seconds. Keep
+  its height fixed.
+- **The hero block is `w-full`.** As a flex item it would otherwise be
+  shrink-to-fit, so its width would track the widest line inside it -- the
+  rotating word -- and every change of word would resize the block and
+  re-centre it, sliding the headline around.
+- **The reel's width is measured and set in pixels**, then transitioned, so the
+  line re-centres smoothly rather than snapping. An element sized by its
+  content cannot transition its width at all.
+- **The sizer that width is measured from is `inline-block`.** As a block it
+  takes its parent's width, and `scrollWidth` only exceeds that on overflow --
+  so a longer word measured correctly and a shorter one reported the box's
+  current width, and the reel could only ever grow.
+
+The spin is one animation, not a scroll followed by a settle: the rows travel,
+carry past the row they are aiming for, and are pulled back through it twice,
+with squash and stretch on the same clock. `SPIN_MS` in `app/page.tsx` must
+match the duration on `.reel-spin` in `globals.css`, because the reel is
+collapsed back to a single row when it elapses and trimming early cuts the
+animation off mid-flight.
+
+## The about page is dated
+
+`/about` renders in one of three eras -- 1969 Unix, 1994 Windows, today's macOS
+-- chosen by a slider (bottom edge on a phone, top corner from `md`). The page
+opens in the newest era, which is the one that matches the rest of the site, and
+the slider is left to be discovered; a choice is remembered in `localStorage`.
+There was an opening animation that walked through the eras and it was removed:
+without knowing what it is, it reads as the page glitching.
+
+The markup never changes between eras, only which class sits on the root, so a
+paragraph cannot say something in one era it does not say in another. The three
+window buttons are the clearest case: chrome in 1994, traffic lights today,
+absent in 1969. `lib/era.ts` holds everything that differs -- prompt, the
+command that opens each section, labels.
+
+Rules that are load-bearing here:
+
+- **The era class names are written out in `ERA_CLASS`, and `./lib` is in
+  tailwind's `content`.** Tailwind strips rules in `@layer components` whose
+  class never appears literally in the source, and a template literal like
+  `era-${era}` is invisible to that scan. It silently deleted the standalone
+  `.era-retro` block holding the beige palette while the compound rules
+  survived, so the page came out half-styled rather than unstyled -- which is
+  much harder to spot.
+- **Background colour and image are set separately in every era.** The modern
+  gradient ends translucent, so a `background-color` left over from another era
+  shows through the bottom of the page.
+- **Each era's palette is fixed, not theme-scoped.** They are pictures of
+  machines from particular years, not chrome that follows the site.
+- **The prose is identical in all three.** Verify it after touching that page:
+  strip the tags and diff the text against the previous commit.
+- `claude`, `opencode` and `codex` appear in every era's command deck
+  unchanged. An easter egg that changes with the decade is not the same joke.
 
 ## Verifying changes
 
@@ -281,6 +349,16 @@ traps worth knowing:
   stylesheet, or `pnpm preview` for the actual Worker runtime.
 - **After deploying, test the deployed URL**, not localhost. The prerender-404
   and bundled-secrets bugs both passed every local check.
+- **The HTML can lag a deploy by about a minute.** Immediately after a deploy
+  the edge may still serve the previous build's HTML, referencing the previous
+  stylesheet hash, while the new assets are already up. Compare the `css`
+  filename in the served HTML against `.next/static/css/` before concluding the
+  deploy shipped stale.
+- **A backgrounded tab pauses CSS transitions and throttles timers.** Measuring
+  a transitioned property there returns the value it started from and never
+  advances, which looks exactly like a rule that is not applying. This cost an
+  afternoon chasing a page background that was correct all along. Disable the
+  transition before measuring, or measure a property that is not animated.
 - **Deploy with `pnpm run deploy`, never `pnpm deploy`.** The latter is a
   built-in pnpm command and does not run the script. And never call
   `opennextjs-cloudflare deploy` on its own: it does not build, it ships
@@ -306,6 +384,11 @@ honoring:
 - Write like an engineer, not a blogger.
 - The paragraph on mastering skills, lifelong learning, and passion surpassing
   talent is the owner's own writing. Leave it alone.
+- The about page prose is settled and was arrived at slowly. Restyling that
+  page must not reword it: diff the rendered text against the previous commit
+  afterwards, not just the markup.
+- Do not invent detail to fill a layout. A properties row wanting a third field
+  is not a reason to write one.
 
 ## Outstanding
 
@@ -324,9 +407,10 @@ Carried over and not yet done:
   section above).
 - **`/photos` is an empty state.** Drop files in `public/photos` and list them
   in the array in `app/photos/page.tsx`.
-- **Nothing is pushed.** All work lives on the `workers-migration` branch;
-  `main` has not moved and the GitHub remote has none of it. The Worker is
-  deployed and current, so production and `main` disagree.
+- **Nothing is pushed.** All work lives on the `workers-migration` branch,
+  now 39 commits ahead of `main`, and the GitHub remote has none of it. The
+  Worker is deployed and current, so production and `main` disagree by the
+  whole branch. Verified still true at the time of writing.
 - **Spot-check the cached remarks.** Roughly one generation in six violates the
   prompt and then gets cached permanently for that quote (see above). Worth
   clicking through the home page occasionally and bumping the cache prefix if
