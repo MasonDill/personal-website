@@ -245,13 +245,16 @@ export default function Home() {
   const quote = quoteIndex === null ? null : quotes[quoteIndex]
 
   return (
-    <main className="relative flex-1 flex flex-col justify-start md:justify-center px-4 sm:px-6 lg:px-8 py-4 [@media(max-height:700px)]:py-3 sm:py-10">
-      {/* The headline centres on the viewport rather than on the space left
-          over above the quote, which is what kept it in the upper third. On a
-          screen with room for it the quote is lifted out of the flow and
-          pinned to the bottom; anywhere tighter it stays in flow below the
-          hero, where the page is budgeted to fit without scrolling. */}
-      <div className="flex items-center justify-center mt-[4dvh] [@media(max-height:700px)]:mt-0 md:mt-0">
+    <main className="relative flex-1 flex flex-col px-4 sm:px-6 lg:px-8 py-4 [@media(max-height:700px)]:py-3 sm:py-10">
+      {/* The hero takes every row the quote does not, and centres itself in
+          it. That is what puts the headline in the middle of a phone screen
+          instead of against the top, and it is also what makes the reply
+          work: when the reply opens the quote grows, this region shrinks by
+          exactly that much, and the headline rises to suit. The page never
+          gets taller, so it never starts scrolling. On a screen with room for
+          it the quote is lifted out of the flow and pinned to the bottom
+          instead, and this region is simply the whole page. */}
+      <div className="flex-1 flex items-center justify-center min-h-0">
       {/* w-full is load-bearing. As a flex item this block would otherwise be
           shrink-to-fit, so its width would track the widest line inside it --
           which is the rotating word. Every change of word would resize the
@@ -332,7 +335,7 @@ export default function Home() {
           as a exchange between equals rather than a footnote under a
           quotation. Below md there is no room for that, so they stack. */}
       <div
-        className={`w-full mx-auto mt-6 [@media(max-height:700px)]:mt-3 sm:mt-24 [@media(min-width:768px)_and_(min-height:700px)]:absolute [@media(min-width:768px)_and_(min-height:700px)]:inset-x-0 [@media(min-width:768px)_and_(min-height:700px)]:bottom-10 [@media(min-width:768px)_and_(min-height:700px)]:mt-0 flex items-start md:items-center gap-0.5 sm:gap-2 transition-[max-width] duration-500 ${
+        className={`w-full mx-auto mt-4 [@media(max-height:700px)]:mt-2 sm:mt-6 [@media(min-width:768px)_and_(min-height:700px)]:absolute [@media(min-width:768px)_and_(min-height:700px)]:inset-x-0 [@media(min-width:768px)_and_(min-height:700px)]:bottom-10 [@media(min-width:768px)_and_(min-height:700px)]:mt-0 flex items-start md:items-center gap-0.5 sm:gap-2 transition-[max-width] duration-500 ${
           riffState === 'idle' ? 'max-w-2xl' : 'max-w-2xl md:max-w-5xl'
         }`}
       >
@@ -375,8 +378,14 @@ export default function Home() {
           {/* Same markup as the quote above it, deliberately: a blockquote in
               the same face and size, an em-dash attribution under it. The
               reply is the other half of the pair, not an annotation on it. */}
+          <div
+            className={`grid flex-1 min-w-0 transition-[grid-template-rows] duration-500 ease-out ${
+              quote && riffState !== 'idle' ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
+            }`}
+          >
+            <div className="overflow-hidden">
           {quote && riffState !== 'idle' && (
-            <figure className="flex-1 min-w-0 text-center md:text-left md:border-l md:border-border md:pl-8">
+            <figure className="min-w-0 text-center md:text-left md:border-l md:border-border md:pl-8">
               <blockquote className="text-sm sm:text-base text-muted-foreground italic">
                 {riffState === 'error'
                   ? 'Nothing to add right now.'
@@ -395,6 +404,8 @@ export default function Home() {
               )}
             </figure>
           )}
+            </div>
+          </div>
         </div>
 
         <button
