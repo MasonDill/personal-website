@@ -162,7 +162,7 @@ export default function ContactPage() {
                 </div>
                 <div className="flex items-center">
                   <MapPin className="h-6 w-6 text-primary mr-2 shrink-0" />
-                  <span className="text-foreground">Pittsburgh, PA</span>
+                  <span className="text-foreground">Costa Mesa, CA</span>
                 </div>
               </div>
               <div className="mt-8">
