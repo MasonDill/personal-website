@@ -3,7 +3,8 @@
 import { useEffect, useState } from 'react'
 
 // Things half-started and thought better of. They are chrome, not prose: the
-// point is the hesitation, not any particular line.
+// point is the hesitation, not any particular line. Order does not matter --
+// they are dealt from a shuffled deck below.
 const DRAFTS = [
   'dir /w',
   'cd ~/projects',
@@ -22,6 +23,13 @@ const DRAFTS = [
   'cat plans.txt',
   'codex',
   'ping dill.digital',
+  'curl dill.digital',
+  'nslookup dill.digital',
+  'tracert dill.digital',
+  'telnet dill.digital 80',
+  'whois dill.digital',
+  'ftp dill.digital',
+  'ipconfig /all',
   'whoami',
   'grep -r "why" .',
   'format c:',
