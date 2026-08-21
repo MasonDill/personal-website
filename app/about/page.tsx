@@ -83,7 +83,7 @@ export default function About() {
               </Listing>
               <Listing file="work.txt">
                 Hi, I&apos;m Mason, a test automation engineer at Anduril, building and running the
-                systems that verify drone hardware before it ships. The same rigs usually start much
+                systems that verify drone hardware works before it ships. The same rigs usually start much
                 earlier than the line does, on a bench somewhere, bringing up the first prototype of{' '}
                 a board nobody has powered on yet. I am passionate about what I build, which prompted me to move across the country to work alongside
                 likeminded people.

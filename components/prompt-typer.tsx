@@ -11,6 +11,7 @@ const DRAFTS = [
   'git checkout -b',
   'vim notes.txt',
   'whoami',
+  'claude',
   'cat plans.txt',
   'grep -r "why" .',
 ]
