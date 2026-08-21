@@ -86,9 +86,11 @@ export function AboutPage() {
   return (
     <div className={`era ${ERA_CLASS[era]}`}>
       <div className="era-page min-h-screen min-h-dvh">
-        <div className="max-w-5xl mx-auto px-4 py-8 sm:py-12">
-          {/* The slider. Oldest on the left. */}
-          <div className="era-switch flex items-center justify-end gap-3 mb-5 text-xs">
+        <div className="max-w-5xl mx-auto px-4 py-8 sm:py-12 pb-28 md:pb-12">
+          {/* The slider. Oldest on the left. On a phone it leaves the flow and
+              sits on the bottom edge, so it stays reachable and stays visible
+              while the page is being read; from md it returns to the corner. */}
+          <div className="era-switch era-switch-bar fixed inset-x-0 bottom-0 z-40 flex items-center justify-center gap-3 px-4 py-3 text-xs md:static md:mb-5 md:justify-end md:px-0 md:py-0">
             <label htmlFor="era" className="sr-only">
               Travel through time
             </label>

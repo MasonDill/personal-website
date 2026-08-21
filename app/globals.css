@@ -531,6 +531,33 @@
   }
 
   /* ---- the slider ---- */
+
+  /* On a phone the switch is pinned to the bottom edge, so it needs a surface
+     of its own to stay legible over whatever it is covering. Each era brings
+     its own. Above md it is back in the flow and none of this applies. */
+  @media (max-width: 767px) {
+    .era-switch-bar {
+      padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
+    }
+
+    .era-early .era-switch-bar {
+      background: rgb(5 10 6 / 0.94);
+      border-top: 1px solid var(--p-dim);
+    }
+
+    .era-retro .era-switch-bar {
+      background: var(--case);
+      border-top: 2px solid var(--case-hi);
+    }
+
+    .era-modern .era-switch-bar {
+      background: hsl(var(--background) / 0.88);
+      border-top: 1px solid hsl(var(--border));
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+    }
+  }
+
   .era-switch input[type='range'] {
     width: 8rem;
     cursor: pointer;
