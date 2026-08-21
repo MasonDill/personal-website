@@ -5,19 +5,40 @@ import { useEffect, useState } from 'react'
 // Things half-started and thought better of. They are chrome, not prose: the
 // point is the hesitation, not any particular line.
 const DRAFTS = [
+  'dir /w',
   'cd ~/projects',
+  'cls',
   'ls ideas/',
+  'ver',
   'make clean',
+  'edit autoexec.bat',
   'git checkout -b',
+  'mem /c',
   'vim notes.txt',
-  'whoami',
+  'chkdsk',
   'claude',
+  'tree',
+  'opencode',
   'cat plans.txt',
+  'codex',
+  'ping dill.digital',
+  'whoami',
   'grep -r "why" .',
+  'format c:',
+  'win',
 ]
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 const between = (a: number, b: number) => a + Math.random() * (b - a)
+
+// Fisher-Yates.
+function shuffle(deck: string[]) {
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[deck[i], deck[j]] = [deck[j], deck[i]]
+  }
+  return deck
+}
 
 export function PromptTyper() {
   const [text, setText] = useState('')
@@ -31,12 +52,20 @@ export function PromptTyper() {
 
     let cancelled = false
 
+    // Dealt from a shuffled deck rather than drawn at random each time, the
+    // way the scry labels are: every line appears once before any repeats, and
+    // no two consecutive attempts are the same.
+    const deck: string[] = []
+    const draw = () => {
+      if (deck.length === 0) deck.push(...shuffle([...DRAFTS]))
+      return deck.pop() as string
+    }
+
     const run = async () => {
       await sleep(1400)
-      let n = Math.floor(Math.random() * DRAFTS.length)
 
       while (!cancelled) {
-        const line = DRAFTS[n % DRAFTS.length]
+        const line = draw()
 
         setBusy(true)
         for (let i = 1; i <= line.length; i++) {
@@ -59,7 +88,6 @@ export function PromptTyper() {
 
         setBusy(false)
         await sleep(between(600, 1400))
-        n++
       }
     }
 
