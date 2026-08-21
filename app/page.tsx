@@ -1,7 +1,8 @@
 'use client'
 
 import Link from 'next/link'
-import { useState, useEffect, useCallback, useRef } from 'react'
+import { useState, useEffect, useLayoutEffect, useCallback, useRef } from 'react'
+import type { CSSProperties } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 
 import quotes from '@/public/quotes.json'
@@ -34,6 +35,12 @@ const initialPassions = [
 // SCRY_LABELS.length or there is nothing left to deal.
 const RECENT_LABEL_MEMORY = 6
 
+// Must match the transition duration on .reel-spin in globals.css: the reel is
+// collapsed back to one row when this elapses, and trimming it early would cut
+// the spin off mid-flight.
+const SPIN_MS = 1400
+
+
 // Fisher-Yates.
 function shuffle<T>(array: T[]) {
   for (let i = array.length - 1; i > 0; i--) {
@@ -44,8 +51,20 @@ function shuffle<T>(array: T[]) {
 }
 
 export default function Home() {
-  const [passions, setPassions] = useState(initialPassions)
-  const [currentPassionIndex, setCurrentPassionIndex] = useState(0)
+  // The reel holds the words currently stacked in the spinner. It grows by a
+  // handful on each spin and is collapsed back to the settled word once the
+  // transition ends, so it cannot climb without bound over a long visit.
+  const [reel, setReel] = useState<string[]>([initialPassions[0]])
+  const [reelIndex, setReelIndex] = useState(0)
+  const [spinning, setSpinning] = useState(false)
+  // Order is reshuffled per visit (below), so the reel reads from here rather
+  // than from the source list.
+  const passionOrder = useRef<string[]>(initialPassions)
+  const passionCursor = useRef(0)
+  const settleTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const reelRef = useRef<HTMLSpanElement>(null)
+  const sizerRef = useRef<HTMLSpanElement>(null)
+  const [reelWidth, setReelWidth] = useState<number | null>(null)
   const [quoteIndex, setQuoteIndex] = useState<number | null>(null)
   const [scryLabel, setScryLabel] = useState<string>(SCRY_LABELS[0])
   // Drawing each label independently at random repeated one back-to-back
@@ -98,7 +117,10 @@ export default function Home() {
   const [riffState, setRiffState] = useState<'idle' | 'loading' | 'done' | 'error'>('idle')
 
   useEffect(() => {
-    setPassions(shuffle([...initialPassions]))
+    // Reshuffle so a visitor does not always meet the same opening words. The
+    // cursor rewinds to -1 so the first spin lands on the new order's head.
+    passionOrder.current = shuffle([...initialPassions])
+    passionCursor.current = -1
 
     // Chosen after mount so server and client markup agree.
     setQuoteIndex(Math.floor(Math.random() * quotes.length))
@@ -118,12 +140,55 @@ export default function Home() {
   }, [drawLabel, abandonRiff])
 
   useEffect(() => {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
     const intervalId = setInterval(() => {
-      setCurrentPassionIndex((prevIndex) => (prevIndex + 1) % passions.length)
+      // A varying number of rows per spin keeps consecutive spins from
+      // looking like the same canned animation replayed.
+      const steps = reduce ? 1 : 8 + Math.floor(Math.random() * 6)
+      const incoming: string[] = []
+      for (let i = 0; i < steps; i++) {
+        passionCursor.current = (passionCursor.current + 1) % passionOrder.current.length
+        incoming.push(passionOrder.current[passionCursor.current])
+      }
+
+      setReel((prev) => [...prev, ...incoming])
+      setReelIndex((prev) => prev + steps)
+      setSpinning(!reduce)
+
+      // Drop the spent rows once the throw has finished. The animation class
+      // comes off in the same commit as the offset resets to zero, and the row
+      // it settled on becomes the only row, so the swap is invisible.
+      settleTimer.current = setTimeout(
+        () => {
+          setSpinning(false)
+          setReel([passionOrder.current[passionCursor.current]])
+          setReelIndex(0)
+        },
+        reduce ? 0 : SPIN_MS,
+      )
     }, 3000) // Change passion every 3 seconds
 
-    return () => clearInterval(intervalId)
-  }, [passions.length])
+    return () => {
+      clearInterval(intervalId)
+      if (settleTimer.current) clearTimeout(settleTimer.current)
+    }
+  }, [])
+
+  // Where the reel is headed: the last row appended is the word it settles on.
+  const settledPassion = reel[reelIndex] ?? reel[reel.length - 1]
+
+  // Width has to be a number for the transition to run at all -- an element
+  // sized by its content jumps instead. Measured before paint so the first
+  // frame of the spin already has the new target.
+  //
+  // The sizer must be shrink-to-fit for this to work in both directions. As a
+  // block it takes its parent's width, and scrollWidth only exceeds that when
+  // the text overflows -- so a longer word measured correctly and a shorter one
+  // reported the box's current width instead, and the reel could only ever grow.
+  useLayoutEffect(() => {
+    if (sizerRef.current) setReelWidth(sizerRef.current.offsetWidth + 1)
+  }, [settledPassion])
 
   const fetchRiff = useCallback(async (regenerate = false) => {
     if (quoteIndex === null) return
@@ -187,18 +252,61 @@ export default function Home() {
           pinned to the bottom; anywhere tighter it stays in flow below the
           hero, where the page is budgeted to fit without scrolling. */}
       <div className="flex items-center justify-center mt-[4dvh] [@media(max-height:700px)]:mt-0 md:mt-0">
-      <div className="text-center">
+      {/* w-full is load-bearing. As a flex item this block would otherwise be
+          shrink-to-fit, so its width would track the widest line inside it --
+          which is the rotating word. Every change of word would resize the
+          block and justify-center would re-centre it, sliding the headline and
+          the label around. Filling the row instead makes the block's width a
+          constant, which is what the split inside the paragraph below relies
+          on to hold the label still. */}
+      <div className="text-center w-full">
         <h1 className="text-4xl [@media(max-height:700px)]:text-3xl sm:text-6xl font-bold tracking-tight mb-3 [@media(max-height:700px)]:mb-2 sm:mb-6">Hi, I&apos;m Mason</h1>
-        {/* The rotating word is the only thing here that changes width, and on a
-            narrow screen the long entries ("systems engineering") wrapped while
-            the short ones did not -- so the whole page below jumped a line up
-            and down every three seconds. Giving the word its own line on mobile
-            makes the block exactly two lines whichever word is showing, and the
-            reserved height holds even if a longer entry is added later. */}
-        <p className="text-lg sm:text-2xl mb-6 [@media(max-height:700px)]:mb-3 sm:mb-10 min-h-[3.5rem] sm:min-h-0">
+        {/* Below md the word keeps its own line: the long entries ("systems
+            engineering") wrapped while the short ones did not, so the page
+            below jumped a line every three seconds, and there is not room for
+            both on one line anyway.
+
+            From md up they share a line and the line centres as a whole, which
+            means the label either side of it has to move when the word changes
+            width. Snapping is what looked wrong, not the movement, so the reel
+            is given an explicit width and that width is transitioned on the
+            same curve as the spin. The label glides to its new position while
+            the word is still arriving, and the two settle together. The width
+            comes from measuring the sizer below, which is nowrap and so keeps
+            reporting its content width even while its box is constrained. */}
+        <p className="text-lg sm:text-2xl mb-6 [@media(max-height:700px)]:mb-3 sm:mb-10 min-h-[3.5rem] md:min-h-0">
           I&apos;m passionate about{' '}
-          <span className="block sm:inline text-primary font-semibold">
-            {passions[currentPassionIndex]}
+          <span
+            ref={reelRef}
+            style={{ '--w': reelWidth === null ? undefined : `${reelWidth}px` } as CSSProperties}
+            className={`reel relative block overflow-hidden text-primary font-semibold md:inline-block md:align-bottom ${
+              spinning ? 'reel-land' : ''
+            }`}
+          >
+            {/* Both the height of the window and, once measured, its width.
+                inline-block, not block: see the measurement note above. */}
+            <span
+              ref={sizerRef}
+              aria-hidden="true"
+              className="reel-row invisible inline-block whitespace-nowrap align-top"
+            >
+              {settledPassion}
+            </span>
+            <span
+              aria-hidden="true"
+              className={`reel-track absolute inset-x-0 top-0 ${spinning ? 'reel-spin' : ''}`}
+              style={{ '--i': reelIndex } as CSSProperties}
+            >
+              {reel.map((passion, i) => (
+                <span
+                  key={`${passion}-${i}`}
+                  className="reel-row block whitespace-nowrap text-center md:text-left"
+                >
+                  {passion}
+                </span>
+              ))}
+            </span>
+            <span className="sr-only">{settledPassion}</span>
           </span>
         </p>
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center sm:justify-center gap-3 sm:gap-4">

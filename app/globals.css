@@ -33,6 +33,11 @@
     --ring: 221.2 83.2% 53.3%;
 
     --radius: 0.5rem;
+
+    /* Fill and ink for the component outline on /about. Theme-scoped rather
+       than hardcoded so the box stays legible in both. */
+    --part-fill: 44 48% 88%;
+    --part-ink: 32 25% 26%;
   }
 
   @media (prefers-color-scheme: dark) {
@@ -64,6 +69,9 @@
       --border: 217.2 32.6% 17.5%;
       --input: 217.2 32.6% 17.5%;
       --ring: 224.3 76.3% 48%;
+
+      --part-fill: 40 22% 20%;
+      --part-ink: 44 40% 82%;
     }
   }
 }
@@ -81,5 +89,314 @@
 @layer utilities {
   .text-balance {
     text-wrap: balance;
+  }
+}
+
+/* ---- /about: the beige box ------------------------------------------
+   The page is the machine it opens by talking about. One vocabulary, taken
+   from a 1995 desktop: a plastic case with a bevelled edge, a title bar, a
+   CRT inset into it, and amber phosphor on the glass. Sections are separated
+   by a shell prompt rather than by whitespace, emphasis is the terminal's own
+   (bright phosphor, or inverse video for the one object being named), and the
+   only motion is the tube warming up and a cursor waiting at the end.
+
+   The palette is fixed rather than theme-scoped on purpose: this is an object
+   sitting on the page, not chrome that follows it. A beige box is beige in
+   the dark. */
+@layer components {
+  .beige {
+    --case: #cec6b2;
+    --case-hi: #f1ece0;
+    --case-lo: #8a8371;
+    --case-ink: #2b2721;
+    --screen: #15110c;
+    --phosphor: #ffb648;
+    --phosphor-dim: #b8802f;
+  }
+
+  /* Plastic. Light from the top-left, as every bevel of the period was. */
+  .case {
+    background: var(--case);
+    border-top: 2px solid var(--case-hi);
+    border-left: 2px solid var(--case-hi);
+    border-right: 2px solid var(--case-lo);
+    border-bottom: 2px solid var(--case-lo);
+    border-radius: 5px;
+    box-shadow: 0 12px 28px hsl(var(--foreground) / 0.22);
+  }
+
+  .titlebar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin: 4px 4px 0;
+    padding: 0.3rem 0.35rem 0.3rem 0.55rem;
+    background: linear-gradient(90deg, #23306a 0%, #4463b4 60%, #6f8ed6 100%);
+    color: #fff;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+  }
+
+  .titlebar-buttons {
+    display: flex;
+    gap: 3px;
+  }
+
+  .titlebar-buttons span {
+    display: grid;
+    place-items: center;
+    width: 1.05rem;
+    height: 0.95rem;
+    background: var(--case);
+    border-top: 1px solid var(--case-hi);
+    border-left: 1px solid var(--case-hi);
+    border-right: 1px solid var(--case-lo);
+    border-bottom: 1px solid var(--case-lo);
+    color: var(--case-ink);
+    font-size: 0.6rem;
+    line-height: 1;
+  }
+
+  /* The glass, sunk into the case: the bevel runs the other way. */
+  .screen {
+    position: relative;
+    margin: 4px;
+    padding: 1.15rem 1rem 1.4rem;
+    background: var(--screen);
+    border-top: 2px solid var(--case-lo);
+    border-left: 2px solid var(--case-lo);
+    border-right: 2px solid var(--case-hi);
+    border-bottom: 2px solid var(--case-hi);
+    color: var(--phosphor);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    text-shadow: 0 0 7px rgb(255 182 72 / 0.32);
+    overflow: hidden;
+    animation: screen-on 950ms cubic-bezier(0.2, 0.9, 0.2, 1);
+  }
+
+  /* Scanlines, and a vignette so the corners fall off like a tube. */
+  .screen::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      repeating-linear-gradient(180deg, rgb(0 0 0 / 0.17) 0 1px, transparent 1px 3px),
+      radial-gradient(125% 105% at 50% 50%, transparent 52%, rgb(0 0 0 / 0.5) 100%);
+  }
+
+  @keyframes screen-on {
+    0% {
+      transform: scaleY(0.005);
+      filter: brightness(3.4);
+    }
+    14% {
+      transform: scaleY(0.02);
+      filter: brightness(3);
+    }
+    32% {
+      transform: scaleY(1);
+      filter: brightness(2.1);
+    }
+    100% {
+      transform: scaleY(1);
+      filter: none;
+    }
+  }
+
+  .prompt {
+    color: var(--phosphor-dim);
+    font-size: 0.8rem;
+    letter-spacing: 0.03em;
+  }
+
+  /* The page's only emphasis, used exactly once: inverse video, the way a
+     terminal marks a selected line. Adding a second treatment, or a second
+     use of this one, is what made the earlier drafts read as decoration. */
+  .inv {
+    padding: 0 0.3em;
+    background: var(--phosphor);
+    color: var(--screen);
+    text-shadow: none;
+  }
+
+  .caret::after {
+    content: '';
+    display: inline-block;
+    width: 0.58em;
+    height: 1.05em;
+    margin-left: 0.18em;
+    vertical-align: -0.17em;
+    background: var(--phosphor);
+    box-shadow: 0 0 8px rgb(255 182 72 / 0.55);
+    animation: caret-blink 1.06s steps(1) infinite;
+  }
+
+  @keyframes caret-blink {
+    0%,
+    50% {
+      opacity: 1;
+    }
+    50.01%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  /* Dialog boxes for the two panels below, same plastic. */
+  .win-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.45rem 1rem;
+    background: var(--case);
+    border-top: 2px solid var(--case-hi);
+    border-left: 2px solid var(--case-hi);
+    border-right: 2px solid var(--case-lo);
+    border-bottom: 2px solid var(--case-lo);
+    color: var(--case-ink);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.82rem;
+    letter-spacing: 0.04em;
+  }
+
+  .win-btn:active {
+    border-top-color: var(--case-lo);
+    border-left-color: var(--case-lo);
+    border-right-color: var(--case-hi);
+    border-bottom-color: var(--case-hi);
+    transform: translate(1px, 1px);
+  }
+
+  .win-body {
+    padding: 1rem;
+    margin: 4px;
+    color: var(--case-ink);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .screen {
+      animation: none;
+    }
+    .caret::after {
+      animation: none;
+    }
+  }
+}
+
+/* ---- home: the "passionate about" reel ------------------------------ */
+@layer components {
+  /* The row height is pinned to Tailwind's line-height for the paragraph it
+     sits in (text-lg, then text-2xl at sm), so the reel occupies exactly one
+     line box and the home page's one-screen height budget is unchanged. */
+  .reel {
+    --row: 1.75rem;
+    height: var(--row);
+  }
+
+  .reel-row {
+    height: var(--row);
+    line-height: var(--row);
+  }
+
+  .reel-track {
+    transform: translateY(calc(var(--i, 0) * var(--row) * -1));
+  }
+
+  /* One throw, not a scroll followed by a wobble. The rows travel fast and
+     decelerate, carry past the row they are aiming for, and are pulled back
+     through it twice with the overshoot cut to about a third each time. The
+     landing is the end of the same motion rather than a second animation
+     starting after the first has stopped, which is what made the old one read
+     as a stall followed by a shiver.
+
+     The track always starts from row zero -- the reel is collapsed back to the
+     settled word after every spin -- so the keyframes only need to know where
+     they are going, which is --i. The base .reel-track rule already puts the
+     element at that offset, so when the animation ends it lands exactly there
+     with nothing to hand over. */
+  .reel-spin {
+    animation: reel-throw 1400ms both;
+  }
+
+  @keyframes reel-throw {
+    0% {
+      transform: translateY(0);
+      animation-timing-function: cubic-bezier(0.16, 0.62, 0.24, 0.98);
+    }
+    64% {
+      transform: translateY(calc((var(--i, 0) - 0.05) * var(--row) * -1));
+      animation-timing-function: ease-out;
+    }
+    77% {
+      transform: translateY(calc((var(--i, 0) + 0.24) * var(--row) * -1));
+      animation-timing-function: ease-in-out;
+    }
+    88% {
+      transform: translateY(calc((var(--i, 0) - 0.085) * var(--row) * -1));
+      animation-timing-function: ease-in-out;
+    }
+    95% {
+      transform: translateY(calc((var(--i, 0) + 0.03) * var(--row) * -1));
+      animation-timing-function: ease-in-out;
+    }
+    100% {
+      transform: translateY(calc(var(--i, 0) * var(--row) * -1));
+    }
+  }
+
+  /* Squash and stretch on the window, on the same clock as the throw. Drawn
+     out along the direction of travel while the rows are moving, compressed
+     against the baseline where they are pulled up short, then recovering. */
+  .reel-land {
+    transform-origin: 50% 100%;
+    animation: reel-land 1400ms both;
+  }
+
+  @keyframes reel-land {
+    0%,
+    58% {
+      transform: scale(0.986, 1.028);
+      animation-timing-function: ease-in-out;
+    }
+    77% {
+      transform: scale(1.028, 0.945);
+      animation-timing-function: ease-in-out;
+    }
+    88% {
+      transform: scale(0.995, 1.014);
+      animation-timing-function: ease-in-out;
+    }
+    100% {
+      transform: scale(1, 1);
+    }
+  }
+
+  @media (min-width: 640px) {
+    .reel {
+      --row: 2rem;
+    }
+  }
+
+  /* Only once the word shares a line with the label does its width matter to
+     anything. Below md the reel is a full-width block and --w is ignored. */
+  @media (min-width: 768px) {
+    .reel {
+      width: var(--w, auto);
+      transition: width 1400ms cubic-bezier(0.1, 0.78, 0.16, 1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reel-spin,
+    .reel-land {
+      animation: none;
+    }
+    .reel {
+      transition: none;
+    }
   }
 }
