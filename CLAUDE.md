@@ -402,6 +402,13 @@ drawn only at `min-width: 768px` and `min-height: 700px`, the same gate the
 quote uses to lift itself out of the flow, because a title bar and a frame are
 height a phone does not have.
 
+**1994's rotating passion is always a combo box.** The resting `.reel` has a
+white inset field and a separate arrow well; opening the list is an animation
+of an already-recognisable control, not bare coloured text suddenly acquiring
+a border. Its horizontal padding is outside the measured `--w` content width,
+and the animated list compensates for that padding so its open box does not
+become narrower than the closed field.
+
 **The quote is out of flow at that gate, so the hero region does not know it is
 there.** That was harmless while the hero was three lines of text. A window is
 tall enough to reach it, and the reply grows the quote *upward* from its pinned

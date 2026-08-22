@@ -2731,6 +2731,48 @@
 
   /* ---- 1994: the word is picked from a list ------------------------ */
 
+  /* Even at rest this is a combo box, not coloured text waiting to become
+     one. The measured --w remains the content width; padding reserves the
+     field inset and its arrow well without corrupting that measurement. */
+  .era-retro .reel {
+    height: calc(var(--row) + 4px);
+    padding: 0 1.45rem 0 0.35rem;
+    overflow: hidden;
+    background: #fff;
+    border: 2px inset var(--case-hi);
+    color: #111;
+    text-align: left;
+  }
+
+  .era-retro .reel::after {
+    content: '▼';
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: grid;
+    place-items: center;
+    width: 1.2rem;
+    height: var(--row);
+    background: var(--case);
+    border-left: 1px solid var(--case-lo);
+    color: #111;
+    font-size: 0.55rem;
+    line-height: 1;
+  }
+
+  .era-retro .reel-track {
+    top: 2px;
+    right: 1.45rem;
+    left: 0.35rem;
+  }
+
+  @media (max-width: 767px) {
+    .era-retro .reel {
+      width: fit-content;
+      margin-inline: auto;
+    }
+  }
+
   /* The list is the track itself, given a height and clipped to it. That
      matters: the track is absolutely positioned, so a list five rows deep
      costs the paragraph no height at all, and the home page's one-screen
@@ -2750,7 +2792,7 @@
     --rows: 5;
     right: auto;
     width: max-content;
-    min-width: 100%;
+    min-width: calc(100% + 1.8rem);
     overflow: hidden;
     background: #fff;
     /* A real border rather than an inset shadow: the selection bar is
