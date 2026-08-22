@@ -769,19 +769,70 @@
     content: '›';
   }
 
-  /* On a phone the arrows show in every era. In a wide header the track alone
-     plainly is a control; squeezed between a wordmark and a menu button it
-     needs to look like something you operate, and they double as tap targets
-     for a thumb. Only their paint changes -- they have always occupied their
-     boxes, so the rule that nothing in the switch changes size between eras
-     still holds and the drag cannot oscillate.
-     
-     This has to sit after the rule that hides them: both are two classes deep,
-     so nothing but order decides it, and the first attempt at this was written
-     above and silently lost. */
+  /* ---- the phone's control ---- */
+
+  /* Two segments instead of a slider, and never both: a phone is offered only
+     the eras that adapt to it, and choosing between two of anything is a
+     toggle rather than something to drag. Nothing here applies from md up, so
+     the header a desktop sees is exactly what it was. */
+  .era-pick {
+    display: none;
+  }
+
   @media (max-width: 767px) {
-    .era-modern .era-step {
-      visibility: visible;
+    /* Two classes deep to beat the `flex` utility sitting on the element --
+       Tailwind emits its utilities after this file, so a bare .era-switch
+       would lose. */
+    .era .era-switch {
+      display: none;
+    }
+
+    .era-pick {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .era-pick-option {
+      min-height: 2rem;
+      padding: 0.3rem 0.6rem;
+      font-size: 0.78rem;
+      line-height: 1;
+    }
+
+    .era-early .era-pick-option {
+      color: var(--p-dim);
+      font-family: inherit;
+    }
+
+    .era-early .era-pick-option[aria-pressed='true'] {
+      color: var(--p);
+    }
+
+    .era-early .era-pick-option[aria-pressed='true']::before {
+      content: '[';
+    }
+
+    .era-early .era-pick-option[aria-pressed='true']::after {
+      content: ']';
+    }
+
+    .era-modern .era-pick {
+      padding: 2px;
+      background: hsl(var(--secondary) / 0.5);
+      border: 1px solid hsl(var(--border));
+      border-radius: 999px;
+    }
+
+    .era-modern .era-pick-option {
+      border-radius: 999px;
+      color: hsl(var(--muted-foreground));
+    }
+
+    .era-modern .era-pick-option[aria-pressed='true'] {
+      background: hsl(var(--background));
+      color: hsl(var(--foreground));
+      font-weight: 500;
     }
   }
 
@@ -966,6 +1017,51 @@
 
   .repo-more {
     margin-top: 1.1rem;
+  }
+
+  /* A directory listing is a wide-screen shape. On a phone the mode column
+     eats a third of the width and every entry wraps into a ragged block --
+     measured at 390px, six consecutive rows came out 46, 26, 96, 142, 94 and
+     214 tall, which is not a list you can scan. Below md the early era
+     borrows the newest one's shape and keeps its own palette: name, then
+     description, then a line of facts. The prompt above it stays, because
+     that is the era's signature and it costs one line.
+
+     Nothing here applies from md up, so the listing a desktop sees is
+     untouched. */
+  @media (max-width: 767px) {
+    .era-early .page .repo-mode {
+      display: none;
+    }
+
+    .era-early .page .repo-list {
+      gap: 0;
+    }
+
+    .era-early .page .repo {
+      gap: 0.3rem 0.9rem;
+      padding: 0.85rem 0;
+      border-bottom: 1px dashed var(--p-dim);
+    }
+
+    .era-early .page .repo-name {
+      order: 1;
+      flex: 1 0 100%;
+    }
+
+    .era-early .page .repo-desc {
+      order: 2;
+      flex: 1 0 100%;
+      margin: 0.15rem 0 0.3rem;
+    }
+
+    .era-early .page .repo-lang {
+      order: 3;
+    }
+
+    .era-early .page .repo-stat {
+      order: 4;
+    }
   }
 
   /* ---- fields, buttons and the rest of the furniture ---- */

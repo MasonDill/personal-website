@@ -28,10 +28,31 @@ import { useEra } from '@/components/era-provider'
  * and an arrow is chrome, not prose.
  */
 export function EraSwitch({ id, className = '' }: { id: string; className?: string }) {
-  const { era, travel } = useEra()
+  const { era, eras, travel } = useEra()
   const index = ERAS.indexOf(era)
 
   return (
+    <>
+      {/* A phone gets neither the slider nor the scrollbar 1994 draws it as:
+          both want a pointer and a wide header, and with only two eras to
+          choose from on a small screen a slider is the wrong instrument
+          anyway. Two plain segments, sized for a thumb. Which control shows
+          is decided in CSS, but only one of them is ever laid out, so the
+          header is unchanged from md up. */}
+      <div className="era-pick" role="group" aria-label="Era">
+        {eras.map((option) => (
+          <button
+            key={option}
+            type="button"
+            className="era-pick-option"
+            aria-pressed={option === era}
+            onClick={() => travel(option)}
+          >
+            {SHELL[option].year}
+          </button>
+        ))}
+      </div>
+
     <div className={`era-switch flex items-center justify-center gap-2 text-xs ${className}`}>
       <label htmlFor={id} className="sr-only">
         Travel through time
@@ -65,5 +86,6 @@ export function EraSwitch({ id, className = '' }: { id: string; className?: stri
         <span className="sr-only">Later era</span>
       </button>
     </div>
+    </>
   )
 }

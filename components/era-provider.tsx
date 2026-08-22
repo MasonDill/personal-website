@@ -9,11 +9,21 @@ import { ERAS, ERA_CLASS, type Era } from '@/lib/era'
 // and left comes back to the site as it actually is.
 const STORAGE_KEY = 'site-era'
 
-type EraContextValue = { era: Era; travel: (next: Era) => void }
+// 1994 is a desktop era. Its whole point is window chrome -- title bars,
+// bevels, an Explorer with columns -- and none of that survives a 390px
+// screen. Rather than ship a version of it that misrepresents it, a phone is
+// offered the two eras that do adapt.
+const COMPACT_ERAS: Era[] = ['early', 'modern']
+
+type EraContextValue = { era: Era; eras: Era[]; travel: (next: Era) => void }
 
 // Defaulting to modern rather than throwing on a missing provider keeps the
 // era optional for anything rendered outside it.
-const EraContext = createContext<EraContextValue>({ era: 'modern', travel: () => {} })
+const EraContext = createContext<EraContextValue>({
+  era: 'modern',
+  eras: ERAS,
+  travel: () => {},
+})
 
 export const useEra = () => useContext(EraContext)
 
@@ -26,20 +36,38 @@ export const useEra = () => useContext(EraContext)
  * switch is left to be found.
  */
 export function EraProvider({ children }: { children: ReactNode }) {
-  const [era, setEra] = useState<Era>('modern')
+  const [chosen, setChosen] = useState<Era>('modern')
+  const [compact, setCompact] = useState(false)
 
   useEffect(() => {
     const saved = window.localStorage.getItem(STORAGE_KEY)
-    if (saved && (ERAS as string[]).includes(saved)) setEra(saved as Era)
+    if (saved && (ERAS as string[]).includes(saved)) setChosen(saved as Era)
   }, [])
 
+  // Matches the md breakpoint the rest of the site turns on. Starts false so
+  // the server's markup and the first client render agree; the effect corrects
+  // it before paint matters.
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 767px)')
+    const apply = () => setCompact(mq.matches)
+    apply()
+    mq.addEventListener('change', apply)
+    return () => mq.removeEventListener('change', apply)
+  }, [])
+
+  const eras = compact ? COMPACT_ERAS : ERAS
+  // What is rendered, which is not always what was chosen: a phone falls back
+  // rather than showing an era it cannot do justice to. The choice itself is
+  // left alone in storage, so a desktop still finds 1994 where it was left.
+  const era = eras.includes(chosen) ? chosen : 'modern'
+
   const travel = (next: Era) => {
-    setEra(next)
+    setChosen(next)
     window.localStorage.setItem(STORAGE_KEY, next)
   }
 
   return (
-    <EraContext.Provider value={{ era, travel }}>
+    <EraContext.Provider value={{ era, eras, travel }}>
       {/* Two elements, not one: every era rule is a descendant selector on
           .era-page, so the class carrying the era cannot be the element
           carrying the surface. */}
