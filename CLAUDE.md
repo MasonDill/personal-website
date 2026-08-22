@@ -304,14 +304,31 @@ match the duration on `.reel-spin` in `globals.css`, because the reel is
 collapsed back to a single row when it elapses and trimming early cuts the
 animation off mid-flight.
 
-## The about page is dated
+## The site is dated
 
-`/about` renders in one of three eras -- 1969 Unix, 1994 Windows, today's macOS
--- chosen by a switch (bottom edge on a phone, top corner from `md`). The page
-opens in the newest era, which is the one that matches the rest of the site, and
-the switch is left to be discovered; a choice is remembered in `localStorage`.
+Every page renders in one of three eras -- 1969 Unix, 1994 Windows, today's
+macOS -- chosen by a switch that lives in the site header from `md` and on the
+bottom edge of a phone. The era is held by `EraProvider` in
+`components/era-provider.tsx`, mounted in `app/layout.tsx` so that it wraps the
+nav and the footer as well as the page: it is the site that is dated, not one
+route.
+
+The site opens in the newest era. That is deliberate and is the answer to
+"what does dill.digital look like" -- the modern era is the site as it is
+actually written, so arriving at the domain gives no sign that the rest of this
+exists, and the switch is left to be found. A choice is remembered in
+`localStorage` under `site-era`. The key was renamed from `about-era` when the
+switch stopped being the about page's, and the old key is deliberately not
+read, so anyone who set the site to 1969 once and left comes back to the site
+as it is.
+
 There was an opening animation that walked through the eras and it was removed:
 without knowing what it is, it reads as the page glitching.
+
+`components/era-chrome.tsx` holds the pieces every page builds from -- `Head`
+for a panel's title bar, `CommandLine` for the command that opens a page.
+`CommandLine` resolves the era itself rather than taking it as a prop, because
+`/photos` exports `metadata` and so has to stay a server component.
 
 The switch is one `<input type="range">` in every era -- the arrows either side
 step it, they are not a second control -- drawn as the thing that era gave you
@@ -326,7 +343,24 @@ The markup never changes between eras, only which class sits on the root, so a
 paragraph cannot say something in one era it does not say in another. The three
 window buttons are the clearest case: chrome in 1994, traffic lights today,
 absent in 1969. `lib/era.ts` holds everything that differs -- prompt, the
-command that opens each section, labels.
+command that opens each page, the extension a script would carry, labels.
+
+That rule is what shapes the pages rather than the styling. `/projects` renders
+one set of elements per repository and lays them out as a row in a directory
+listing in 1969 and 1994 and as a card today; the only thing any era hides is
+the mode column (`drwxr-xr-x`), which is chrome. `/contact` renders one form
+whose fields are a ruled line, an inset box or a bordered control depending on
+the era. If a change means adding an element that only one era shows, check
+first that it is chrome and not something the other eras would then be failing
+to say.
+
+The panel head on `/about` reads `ABOUT.sh | sh` -- the file, then what is
+reading it. The extension tracks the era's shell (`sh`, `bat`, `zsh`), so it
+comes from `SHELL[era].ext` rather than being written into the page.
+
+The nav and footer rules are two classes deep (`.era-early .site-nav`) because
+they have to beat the Tailwind utility already on the element. Tailwind emits
+utilities after components, so specificity, not order, is what decides it.
 
 Rules that are load-bearing here:
 
@@ -357,6 +391,24 @@ Rules that are load-bearing here:
   the whole rule -- so each is written out separately and reads `--track-*` /
   `--thumb-*` set once per era. Adding an era is a block of variables; editing
   a value in only one of the four rules is the mistake to watch for.
+- **The switch is mounted twice, and it has to be.** The phone instance is a
+  bar fixed to the bottom edge; the `md` instance is an item in the site
+  header. The header carries `backdrop-blur`, and a filtered element is the
+  containing block for its `position: fixed` descendants -- so a bar rendered
+  inside the header and pinned to `bottom: 0` pins itself to the bottom of the
+  header, which is exactly where it appeared. The phone instance is therefore
+  mounted in `app/layout.tsx`, outside the header. Two instances means two
+  ids, since a `<label for>` points at exactly one input.
+- **The fixed bar's height is charged to `.era-page`, not to each page.** It is
+  `padding-bottom` below `md` in one place, so the home page is covered too --
+  and the home page is the one that matters, because its budget is a single
+  screen and the bar has to come out of that budget rather than sit on top of
+  the footer.
+- **The rotating word on the home page re-measures when the era changes.** It
+  is sized in measured pixels and every era sets a different font, so without
+  `era` in that effect's dependencies the word is clipped by the width the
+  previous era's font was measured at. 1969 is monospace and much wider, so it
+  is where this shows.
 - **Nothing in the switch may change size or position between eras.** It is a
   control that restyles itself from its own value, so any geometry that moves
   when the era changes feeds back into the value and oscillates. Held at a

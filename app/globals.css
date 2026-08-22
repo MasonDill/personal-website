@@ -549,32 +549,18 @@
     background: hsl(var(--primary) / 0.9);
   }
 
-  /* ---- the slider ---- */
+  /* ---- the switch ---- */
 
-  /* On a phone the switch is pinned to the bottom edge, so it needs a surface
-     of its own to stay legible over whatever it is covering. Each era brings
-     its own. Above md it is back in the flow and none of this applies. */
-  @media (max-width: 767px) {
-    .era-switch-bar {
-      padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
-    }
+  /* Its row in the phone menu takes the era's own divider. The bar that used
+     to be fixed to the bottom edge is gone, and with it the surfaces it needed
+     to stay legible over the page it covered: it cost 52px of every screen and
+     the home page is budgeted to exactly one. */
+  .era-early .era-switch-row {
+    border-color: var(--p-dim);
+  }
 
-    .era-early .era-switch-bar {
-      background: rgb(5 10 6 / 0.94);
-      border-top: 1px solid var(--p-dim);
-    }
-
-    .era-retro .era-switch-bar {
-      background: var(--case);
-      border-top: 2px solid var(--case-hi);
-    }
-
-    .era-modern .era-switch-bar {
-      background: hsl(var(--background) / 0.88);
-      border-top: 1px solid hsl(var(--border));
-      -webkit-backdrop-filter: blur(10px);
-      backdrop-filter: blur(10px);
-    }
+  .era-retro .era-switch-row {
+    border-color: var(--case-lo);
   }
 
   /* One range input, drawn three ways. The vendor pseudo-elements cannot be
@@ -794,6 +780,401 @@
 
   .era-modern .era-switch {
     color: hsl(var(--muted-foreground));
+  }
+
+  /* ---- the site around the page ---- */
+
+  /* The nav and the footer sit inside the era now, so they cannot go on using
+     the site's own tokens in 1969 and 1994. Every rule here is two classes
+     deep, which is what it takes to beat the Tailwind utility already sitting
+     on the element -- utilities are emitted after components, so specificity
+     rather than order is what decides it. */
+  .era-early .site-nav {
+    background: rgb(5 10 6 / 0.92);
+    border-bottom: 1px dashed var(--p-dim);
+  }
+
+  .era-early .site-brand,
+  .era-early .site-nav-link.is-active {
+    background: transparent;
+    color: var(--p);
+  }
+
+  .era-early .site-nav-link {
+    color: var(--p-dim);
+  }
+
+  .era-early .site-nav-link:hover {
+    color: var(--p);
+  }
+
+  .era-early .era-menu {
+    background: #050a06;
+    border-bottom: 1px dashed var(--p-dim);
+  }
+
+  .era-early .era-menu-button {
+    color: var(--p);
+  }
+
+  .era-early .site-footer {
+    border-top: 1px dashed var(--p-dim);
+    color: var(--p-dim);
+  }
+
+  .era-early .site-footer-link:hover {
+    color: var(--p);
+  }
+
+  .era-retro .site-nav {
+    background: var(--case);
+    border-bottom: 2px solid var(--case-lo);
+  }
+
+  .era-retro .site-brand,
+  .era-retro .site-nav-link {
+    color: var(--case-ink);
+  }
+
+  .era-retro .site-nav-link.is-active {
+    background: #23306a;
+    color: #fff;
+  }
+
+  .era-retro .era-menu {
+    background: var(--case);
+    border-bottom: 2px solid var(--case-lo);
+  }
+
+  .era-retro .era-menu-button {
+    color: var(--case-ink);
+  }
+
+  .era-retro .site-footer {
+    background: var(--case);
+    border-top: 2px solid var(--case-hi);
+    color: var(--case-ink);
+  }
+
+  .era-retro .site-footer-link:hover {
+    color: #23306a;
+  }
+
+  /* The file, then what is reading it. */
+  .panel-head-shell {
+    opacity: 0.7;
+  }
+
+  /* ---- a directory of repositories ---- */
+
+  /* A repository is a row in a listing in 1969 and 1994 and a card today, from
+     the same markup: the listing eras lay the row out as a wrapping line, and
+     today lays the same children out as a block. Only .repo-mode differs in
+     what it says, and it is chrome -- no era states a fact another one omits. */
+  .repo-list {
+    display: grid;
+    gap: 0.4rem;
+    margin-top: 0.9rem;
+  }
+
+  .repo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.9rem;
+  }
+
+  .repo-mode {
+    display: none;
+    opacity: 0.55;
+  }
+
+  .era-early .repo-mode,
+  .era-retro .repo-mode {
+    display: inline;
+  }
+
+  .repo-name {
+    font-weight: 600;
+  }
+
+  .repo-name:hover {
+    text-decoration: underline;
+  }
+
+  .repo-lang,
+  .repo-stat {
+    font-size: 0.85em;
+    opacity: 0.7;
+  }
+
+  .repo-stat {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .repo-desc {
+    flex: 1 0 100%;
+    margin-top: 0.1rem;
+    opacity: 0.8;
+  }
+
+  .repo-open {
+    font-size: 0.85em;
+  }
+
+  /* The name is already a link to the same place, so in a listing the second
+     one is a duplicate rather than a second fact -- and repeated down thirty
+     rows it is the loudest thing on the page. A card needs an explicit action
+     at the bottom of it; a line in a directory does not. */
+  .era-early .repo-open,
+  .era-retro .repo-open {
+    display: none;
+  }
+
+  .repo-status {
+    margin-top: 0.9rem;
+    opacity: 0.7;
+  }
+
+  .repo-more {
+    margin-top: 1.1rem;
+  }
+
+  /* Today the same children are a card, and the list is a grid of them. The
+     card is a lift off the console rather than a light surface: this era's
+     console is dark too, because terminals are. */
+  .era-modern .repo-list {
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    gap: 0.75rem;
+  }
+
+  .era-modern .repo {
+    align-content: start;
+    padding: 0.9rem 1rem;
+    background: rgb(255 255 255 / 0.04);
+    border: 1px solid #2c2c2e;
+    border-radius: 10px;
+  }
+
+  .era-modern .repo-name,
+  .era-modern .repo-lang {
+    flex: 1 0 100%;
+  }
+
+  .era-modern .repo-open {
+    margin-top: 0.6rem;
+  }
+
+  /* ---- fields, buttons and the rest of the furniture ---- */
+
+  .form-stack {
+    display: grid;
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+
+  .field {
+    display: grid;
+    gap: 0.3rem;
+  }
+
+  .field-input {
+    width: 100%;
+    padding: 0.5rem 0.65rem;
+    background: rgb(255 255 255 / 0.06);
+    border: 1px solid #3a3a3c;
+    border-radius: 6px;
+    color: inherit;
+    font: inherit;
+  }
+
+  .field-input:focus {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 1px;
+  }
+
+  /* 1969: a field is a ruled line, because a form on a teletype was a label
+     and somewhere to type. */
+  .era-early .field-input {
+    padding: 0.15rem 0;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px dashed var(--p-dim);
+    border-radius: 0;
+    color: var(--p);
+  }
+
+  .era-early .field-input:focus {
+    outline: 0;
+    border-bottom-color: var(--p);
+    border-bottom-style: solid;
+  }
+
+  /* 1994: inset, which is the bevel running the other way from a button. */
+  .era-retro .field-input {
+    background: #fff;
+    border-top: 2px solid var(--case-lo);
+    border-left: 2px solid var(--case-lo);
+    border-right: 2px solid var(--case-hi);
+    border-bottom: 2px solid var(--case-hi);
+    border-radius: 0;
+    color: #111;
+  }
+
+  .era-retro .field-input:focus {
+    outline: 1px dotted #111;
+    outline-offset: -3px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font: inherit;
+  }
+
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  /* 1969 had no buttons. It had a word you typed, so the control is drawn as
+     one -- bracketed, which is how a prompt offers a choice. */
+  .era-early .btn {
+    padding: 0.15rem 0;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    color: var(--p);
+    text-decoration: underline;
+  }
+
+  .era-early .btn::before {
+    content: '[ ';
+  }
+
+  .era-early .btn::after {
+    content: ' ]';
+  }
+
+  .era-retro .btn {
+    padding: 0.35rem 1.1rem;
+    background: var(--case);
+    border-top: 2px solid var(--case-hi);
+    border-left: 2px solid var(--case-hi);
+    border-right: 2px solid var(--case-lo);
+    border-bottom: 2px solid var(--case-lo);
+    border-radius: 0;
+    color: var(--case-ink);
+  }
+
+  .era-retro .btn:active:not(:disabled) {
+    border-color: var(--case-lo) var(--case-hi) var(--case-hi) var(--case-lo);
+  }
+
+  /* Only today stretches a submit button across the form it belongs to. A
+     dialog button in 1994, and a typed word in 1969, are their own width. */
+  .era-early .btn,
+  .era-retro .btn {
+    justify-self: start;
+  }
+
+  .era-retro .btn-quiet {
+    background: #d8d2c2;
+  }
+
+  .form-note {
+    margin-top: 0.9rem;
+  }
+
+  .form-note.is-good {
+    color: #4ade80;
+  }
+
+  .form-note.is-bad {
+    color: #f87171;
+  }
+
+  .era-early .form-note.is-good,
+  .era-early .form-note.is-bad {
+    color: var(--p);
+  }
+
+  .era-retro .form-note.is-good {
+    color: #0a640a;
+  }
+
+  .era-retro .form-note.is-bad {
+    color: #8b0000;
+  }
+
+  .icon-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    opacity: 0.75;
+  }
+
+  .icon-link:hover {
+    opacity: 1;
+  }
+
+  .empty {
+    margin-top: 0.9rem;
+  }
+
+  .empty-note {
+    margin: 0.6rem 0 0.9rem;
+    opacity: 0.8;
+  }
+
+  /* ---- the home page ---- */
+
+  /* The home page keeps its layout: it is budgeted to one screen and that
+     budget is measured in lines, so the era takes only its colours. */
+  .era-early .quote,
+  .era-early .quote blockquote,
+  .era-early .quote figcaption {
+    color: var(--p-dim);
+  }
+
+  .era-early .scry,
+  .era-early .reel {
+    color: var(--p);
+  }
+
+  /* 1969 is the only era that sets a monospace face on the quote, and on the
+     narrowest phone the worst case -- the longest quote in quotes.json plus a
+     two-line reply -- came out 4px past the fold because of it. Tightening the
+     line here rather than the spacing around it keeps the budget without
+     touching a layout the other two eras share. Selectors reach the elements
+     directly: text-sm sits on them, and inheritance loses to a direct rule. */
+  @media (max-width: 767px) {
+    .era-early .quote blockquote,
+    .era-early .quote figcaption {
+      line-height: 1.35;
+    }
+  }
+
+  .era-retro .quote,
+  .era-retro .quote blockquote,
+  .era-retro .quote figcaption {
+    color: #d8f0f0;
+  }
+
+  .era-retro .scry,
+  .era-retro .reel {
+    color: #ffe9a8;
+  }
+
+  .era-early .quote,
+  .era-retro .quote {
+    border-color: currentColor;
   }
 
   @media (prefers-reduced-motion: reduce) {

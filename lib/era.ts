@@ -1,11 +1,11 @@
-// The about page is dated, and the slider changes the date. Everything that
-// differs between the three -- the shell at the prompt, the command that opens
-// each section, the label on the slider -- is collected here so a new era is
-// one entry rather than a search through the page.
+// The site is dated, and the switch in the header changes the date. Everything
+// that differs between the three -- the shell at the prompt, the command that
+// opens each page, the extension a script would carry -- is collected here so
+// a new era is one entry rather than a search through the app.
 
 export type Era = 'early' | 'retro' | 'modern'
 
-// Slider order: oldest on the left.
+// Switch order: oldest on the left.
 export const ERAS: Era[] = ['early', 'retro', 'modern']
 
 // Written out in full because Tailwind strips rules in @layer components whose
@@ -19,18 +19,61 @@ export const ERA_CLASS: Record<Era, string> = {
   modern: 'era-modern',
 }
 
-// `shell` is what the switch is labelled with, in preference to the operating
-// system: it is the thing that actually prints the prompt above, so the label
-// names what you are looking at rather than the era it belongs to. `label` is
-// left for the screen-reader announcement, where "Unix" carries more than "sh".
+// Everything that differs between the eras. `shell` names the thing that
+// prints the prompt, and it is what the about panel's head is labelled with;
+// `ext` is the extension a script for that shell would carry, so the head can
+// read ABOUT.sh rather than ABOUT.TXT. `label` is left for the screen-reader
+// announcement on the switch, where "Unix" carries more than "sh".
 export const SHELL: Record<
   Era,
-  { prompt: string; read: string; shell: string; label: string; year: string }
+  {
+    prompt: string
+    read: string
+    shell: string
+    ext: string
+    label: string
+    year: string
+  }
 > = {
   // A glass teletype on the network that became the internet.
-  early: { prompt: '$', read: 'cat', shell: 'sh', label: 'Unix', year: '1969' },
-  // The beige box. type is DOS's cat.
-  retro: { prompt: 'C:\\>', read: 'type', shell: 'COMMAND.COM', label: 'Windows', year: '1994' },
+  early: { prompt: '$', read: 'cat', shell: 'sh', ext: 'sh', label: 'Unix', year: '1969' },
+  // The beige box. type is DOS's cat, and a script is a .bat.
+  retro: {
+    prompt: 'C:\\>',
+    read: 'type',
+    shell: 'COMMAND.COM',
+    ext: 'bat',
+    label: 'Windows',
+    year: '1994',
+  },
   // zsh, which is what a Mac hands you, sitting on the host this is served from.
-  modern: { prompt: 'mason@dill.digital ~ %', read: 'cat', shell: 'zsh', label: 'macOS', year: 'now' },
+  modern: {
+    prompt: 'mason@dill.digital ~ %',
+    read: 'cat',
+    shell: 'zsh',
+    ext: 'zsh',
+    label: 'macOS',
+    year: 'now',
+  },
+}
+
+// The command that opens each page, so a page can announce itself the way its
+// era would have. Kept here rather than in the pages for the same reason the
+// prompts are: an era is one entry, not a search through the app.
+export const COMMANDS: Record<Era, { projects: string; photos: string; contact: string }> = {
+  early: {
+    projects: 'ls -l ~/src',
+    photos: 'ls -l ~/photos',
+    contact: 'mail mason@dill.digital',
+  },
+  retro: {
+    projects: 'dir C:\\SRC',
+    photos: 'dir C:\\PHOTOS',
+    contact: 'mail mason@dill.digital',
+  },
+  modern: {
+    projects: 'ls -l ~/src',
+    photos: 'ls -l ~/photos',
+    contact: 'mail mason@dill.digital',
+  },
 }

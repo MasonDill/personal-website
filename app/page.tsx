@@ -5,6 +5,7 @@ import { useState, useEffect, useLayoutEffect, useCallback, useRef } from 'react
 import type { CSSProperties } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 
+import { useEra } from '@/components/era-provider'
 import quotes from '@/public/quotes.json'
 import { RIFF_MODEL, SCRY_LABELS } from '@/lib/riff'
 
@@ -51,6 +52,10 @@ function shuffle<T>(array: T[]) {
 }
 
 export default function Home() {
+  // Each era sets its own font, and the reel is sized in pixels, so a change
+  // of era has to re-measure or the word is clipped by the width the previous
+  // era's font was measured at.
+  const { era } = useEra()
   // The reel holds the words currently stacked in the spinner. It grows by a
   // handful on each spin and is collapsed back to the settled word once the
   // transition ends, so it cannot climb without bound over a long visit.
@@ -188,7 +193,7 @@ export default function Home() {
   // reported the box's current width instead, and the reel could only ever grow.
   useLayoutEffect(() => {
     if (sizerRef.current) setReelWidth(sizerRef.current.offsetWidth + 1)
-  }, [settledPassion])
+  }, [settledPassion, era])
 
   const fetchRiff = useCallback(async (regenerate = false) => {
     if (quoteIndex === null) return
@@ -315,13 +320,13 @@ export default function Home() {
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center sm:justify-center gap-3 sm:gap-4">
           <Link
             href="/about"
-            className="bg-primary text-primary-foreground px-6 py-3 [@media(max-height:700px)]:py-2 sm:py-2 rounded-lg hover:bg-primary/90 transition-colors"
+            className="btn px-6 py-3 [@media(max-height:700px)]:py-2 sm:py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
           >
             Learn More About Me
           </Link>
           <Link
             href="/projects"
-            className="bg-secondary text-secondary-foreground px-6 py-3 [@media(max-height:700px)]:py-2 sm:py-2 rounded-lg hover:bg-secondary/80 transition-colors"
+            className="btn btn-quiet px-6 py-3 [@media(max-height:700px)]:py-2 sm:py-2 rounded-lg bg-secondary text-secondary-foreground hover:bg-secondary/80 transition-colors"
           >
             View My Projects
           </Link>
@@ -359,7 +364,7 @@ export default function Home() {
           }`}
         >
           <figure
-            className={`flex-1 min-w-0 min-h-24 sm:min-h-32 ${
+            className={`quote flex-1 min-w-0 min-h-24 sm:min-h-32 ${
               riffState === 'idle' ? 'text-center' : 'text-center md:text-right'
             }`}
           >
@@ -375,7 +380,7 @@ export default function Home() {
                 {riffState === 'idle' && (
                   <button
                     onClick={() => fetchRiff()}
-                    className="mt-4 [@media(max-height:700px)]:mt-3 text-sm text-primary hover:underline"
+                    className="scry mt-4 [@media(max-height:700px)]:mt-3 text-sm text-primary hover:underline"
                   >
                     {scryLabel}
                   </button>
@@ -396,7 +401,7 @@ export default function Home() {
           >
             <div className="overflow-hidden">
           {quote && riffState !== 'idle' && (
-            <figure className="min-w-0 text-center md:text-left md:border-l md:border-border md:pl-8">
+            <figure className="quote min-w-0 text-center md:text-left md:border-l md:border-border md:pl-8">
               <blockquote className="text-sm sm:text-base text-muted-foreground italic">
                 {riffState === 'error'
                   ? 'Nothing to add right now.'
@@ -407,7 +412,7 @@ export default function Home() {
                   {riffState === 'done' && <>&mdash; {RIFF_MODEL} &middot; </>}
                   <button
                     onClick={() => fetchRiff(true)}
-                    className="text-primary hover:underline"
+                    className="scry text-primary hover:underline"
                   >
                     {riffState === 'done' ? 'Ask again' : 'Try again'}
                   </button>

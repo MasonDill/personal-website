@@ -1,10 +1,9 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Skeleton } from "@/components/ui/skeleton"
 import { ExternalLink, Star, GitFork } from 'lucide-react'
+
+import { CommandLine, Head } from '@/components/era-chrome'
 
 interface Repository {
   name: string
@@ -52,63 +51,71 @@ export default function Projects() {
   }
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-8">
-      <h1 className="text-2xl sm:text-3xl font-bold mb-6 sm:mb-8 text-center">My Projects</h1>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-        {repos.map((repo) => (
-          <Card key={repo.name} className="flex flex-col">
-            <CardHeader>
-              <CardTitle className="break-words">{repo.name}</CardTitle>
-              <CardDescription>{repo.language}</CardDescription>
-            </CardHeader>
-            <CardContent className="flex-grow">
-              <p className="text-sm text-muted-foreground">{repo.description}</p>
-            </CardContent>
-            <CardFooter className="flex flex-wrap justify-between items-center gap-3">
-              <div className="flex space-x-4">
-                <span className="flex items-center text-sm text-muted-foreground">
-                  <Star className="w-4 h-4 mr-1" />
+    <div className="max-w-5xl mx-auto px-4 py-8 sm:py-12">
+      <div className="panel">
+        <Head name="PROJECTS" />
+        <div className="console">
+          <CommandLine command="projects" />
+
+          {/* One markup, two shapes. A repository is a row in a directory
+              listing in 1969 and 1994 and a card today, and which one you get
+              is entirely a matter of how .repo is laid out -- so nothing is
+              said in one era that is not said in the others. The mode column
+              is the only piece that is chrome rather than content, and it is
+              the only piece any era hides. */}
+          <ul className="repo-list">
+            {repos.map((repo) => (
+              <li key={repo.name} className="repo">
+                <span className="repo-mode" aria-hidden="true">
+                  drwxr-xr-x
+                </span>
+                <a
+                  href={repo.html_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="repo-name"
+                >
+                  {repo.name}
+                </a>
+                <span className="repo-lang">{repo.language}</span>
+                <span className="repo-stat">
+                  <Star className="w-3.5 h-3.5" aria-hidden="true" />
                   {repo.stargazers_count}
                 </span>
-                <span className="flex items-center text-sm text-muted-foreground">
-                  <GitFork className="w-4 h-4 mr-1" />
+                <span className="repo-stat">
+                  <GitFork className="w-3.5 h-3.5" aria-hidden="true" />
                   {repo.forks_count}
                 </span>
-              </div>
-              <Button variant="outline" size="sm" asChild>
-                <a href={repo.html_url} target="_blank" rel="noopener noreferrer" className="flex items-center">
+                <p className="repo-desc">{repo.description}</p>
+                <a
+                  href={repo.html_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="repo-open action"
+                >
                   View on GitHub
-                  <ExternalLink className="w-4 h-4 ml-2" />
+                  <ExternalLink className="w-4 h-4" />
                 </a>
-              </Button>
-            </CardFooter>
-          </Card>
-        ))}
+              </li>
+            ))}
+          </ul>
+
+          {/* A shell does not draw a skeleton, it just has not printed yet. */}
+          {loading && (
+            <p className="repo-status caret" aria-live="polite">
+              reading
+            </p>
+          )}
+
+          {hasMore && !loading && (
+            <p className="repo-more">
+              <button type="button" onClick={loadMore} className="action">
+                Load more
+              </button>
+            </p>
+          )}
+        </div>
       </div>
-      {loading && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 mt-6">
-          {Array(3).fill(0).map((_, index) => (
-            <Card key={index} className="flex flex-col">
-              <CardHeader>
-                <Skeleton className="h-6 w-3/4 mb-2" />
-                <Skeleton className="h-4 w-full" />
-              </CardHeader>
-              <CardContent className="flex-grow">
-                <Skeleton className="h-4 w-full mb-2" />
-                <Skeleton className="h-4 w-5/6" />
-              </CardContent>
-              <CardFooter>
-                <Skeleton className="h-8 w-full" />
-              </CardFooter>
-            </Card>
-          ))}
-        </div>
-      )}
-      {hasMore && !loading && (
-        <div className="flex justify-center mt-8">
-          <Button onClick={loadMore}>Load More</Button>
-        </div>
-      )}
     </div>
   )
 }

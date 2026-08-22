@@ -2,6 +2,7 @@ import './globals.css'
 import type { Metadata } from 'next'
 import { Inter } from 'next/font/google'
 
+import { EraProvider } from '@/components/era-provider'
 import { SiteNav, SiteFooter } from '@/components/site-nav'
 
 const inter = Inter({ subsets: ['latin'] })
@@ -41,9 +42,13 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${inter.className} min-h-screen min-h-dvh flex flex-col`}>
-        <SiteNav />
-        <div className="flex-grow flex flex-col">{children}</div>
-        <SiteFooter />
+        {/* The era wraps the nav and the footer as well as the page, because
+            it is the site that is dated, not one route. */}
+        <EraProvider>
+          <SiteNav />
+          <div className="flex-grow flex flex-col">{children}</div>
+          <SiteFooter />
+        </EraProvider>
       </body>
     </html>
   )
