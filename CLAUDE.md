@@ -539,6 +539,11 @@ Rules that are load-bearing here:
   buttons, and the copyright sits in an inset status area at the far edge.
   Below 430px the link labels hide but their accessible names remain, so the
   bar fits without adding a line to the home page's height budget.
+- **Phosphor's footer is a terminal status strip.** It shows a glowing
+  `tty0 · online` field, bracketed text links and the copyright on one row.
+  At 430px and below the status contracts to its lit square, the links become
+  `[git]` and `[mail]`, and the owner's repeated name hides so the strip never
+  adds a line to the home page's height budget.
 - **One instance, in the header, at every width.** It has been three things:
   a bar fixed to the bottom edge on a phone (which cost 52px of a screen the
   home page has budgeted to one, and which pinned itself to the bottom of the

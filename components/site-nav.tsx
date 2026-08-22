@@ -125,13 +125,20 @@ export function SiteFooter() {
           Start
         </Link>
 
-        <p className="site-footer-copy">© {new Date().getFullYear()} Mason Dill</p>
+        <span className="phosphor-status" aria-hidden="true">
+          <i /> tty0 · online
+        </span>
+
+        <p className="site-footer-copy">
+          © {new Date().getFullYear()} <span className="footer-owner">Mason Dill</span>
+        </p>
         <div className="site-footer-links flex items-center gap-4 sm:gap-5">
           <a
             href="https://github.com/MasonDill"
             target="_blank"
             rel="noopener noreferrer"
             aria-label="GitHub"
+            data-short="git"
             className="site-footer-link inline-flex items-center gap-1.5 hover:text-foreground transition-colors"
           >
             <Github className="h-4 w-4" aria-hidden="true" />
@@ -140,6 +147,7 @@ export function SiteFooter() {
           <a
             href="mailto:mason@dill.digital"
             aria-label="Email Mason Dill"
+            data-short="mail"
             className="site-footer-link inline-flex items-center gap-1.5 hover:text-foreground transition-colors"
           >
             <Mail className="h-4 w-4" aria-hidden="true" />
