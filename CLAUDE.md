@@ -322,18 +322,9 @@ being the about page's, and the old key is deliberately not read.
 There was an opening animation that walked through the eras and it was removed:
 without knowing what it is, it reads as the page glitching.
 
-Three experimental pages deliberately let the experience change with the era:
-`/signals` is a tuner with three hidden transmissions, `/toybox` is a small
-12-by-7 mark-making surface, and `/time-machine` is a three-decision story.
-Their state is intentionally ephemeral; changing era changes the material or
-story, and reloading starts over. They use the shared `Head` and `CommandLine`
-chrome, with their commands defined in `lib/era.ts` like the other pages.
-
-Eight destinations no longer fit beside the era switch at every desktop
-breakpoint. The full link row therefore begins at `xl`; below it the hamburger
-menu is used while the era switch remains exposed in the header. Mobile menu
-links must carry `site-nav-link` and active links `is-active`, because the Teal
-contrast rules target those hooks rather than Tailwind's muted text utilities.
+Mobile menu links must carry `site-nav-link` and active links `is-active`,
+because the Teal contrast rules target those hooks rather than Tailwind's muted
+text utilities.
 
 `components/era-chrome.tsx` holds the pieces every page builds from -- `Head`
 for a panel's title bar, `CommandLine` for the command that opens a page.
