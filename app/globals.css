@@ -787,6 +787,20 @@
   .era-early .era-step[data-step='next']::before {
     content: '>';
     text-shadow: 0 0 5px rgb(67 255 122 / 0.55);
+    animation: phosphor-endpoint 1.6s steps(1, end) infinite;
+  }
+
+  @keyframes phosphor-endpoint {
+    0%,
+    87.4% {
+      filter: none;
+      transform: scale(1);
+    }
+    87.5%,
+    100% {
+      filter: drop-shadow(0 0 5px rgb(67 255 122 / 0.9));
+      transform: scale(1.3);
+    }
   }
 
   /* Only the type size changes -- the box is fixed above, so a larger glyph
@@ -2485,6 +2499,9 @@
   @media (prefers-reduced-motion: reduce) {
     .era-early .era-track-invite::before {
       content: '-------_';
+      animation: none;
+    }
+    .era-early .era-step[data-step='next']::before {
       animation: none;
     }
     .era-modern .era-step,

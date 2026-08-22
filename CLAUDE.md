@@ -572,7 +572,9 @@ Rules that are load-bearing here:
   behind the transparent range track advances `_` through eight character
   cells from `_ - - - - - - -` to `- - - - - - - _`; a separate, permanently
   visible `>` remains the click target at the right endpoint. The real input
-  stays on top so its block cursor and pointer geometry still work. Do not
+  stays on top so its block cursor and pointer geometry still work. The `>`
+  pulses only during the final eighth of the same 1.6-second clock, exactly
+  while the underscore occupies the last cell; the button box never moves. Do not
   replace this with a gradient pulse or move the endpoint itself. The fixed
   theme-name box carries an extra half-rem leading margin in every era, so the
   endpoint does not look like it points at the word `Phosphor`; keep that margin
