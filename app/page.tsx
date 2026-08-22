@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useState, useEffect, useLayoutEffect, useCallback, useRef } from 'react'
 import type { CSSProperties } from 'react'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { Camera, ChevronLeft, ChevronRight, FolderClosed, Mail, User } from 'lucide-react'
 
 import { useEra } from '@/components/era-provider'
 import type { Era } from '@/lib/era'
@@ -304,12 +304,34 @@ export default function Home() {
   }
 
   return (
-    <main className="relative isolate flex-1 flex flex-col px-4 sm:px-6 lg:px-8 py-4 [@media(max-height:700px)]:py-3 sm:py-10">
+    <main className="home-main relative isolate flex-1 flex flex-col px-4 sm:px-6 lg:px-8 py-4 [@media(max-height:700px)]:py-3 sm:py-10">
       {/* 1969 alone draws this: a trace running behind the page on a
           graticule, which is what the decade's instruments actually showed.
           Absolutely positioned, so it costs the one-screen budget nothing. */}
+      {/* Shortcuts on the desktop. They go the same places the header does --
+          a desktop's icons duplicate its Start menu, which is the joke -- so
+          no era is left saying less than another when only 1994 draws them. */}
+      <div className="desktop-icons">
+        <Link href="/about" className="desktop-icon">
+          <User className="desktop-glyph" aria-hidden="true" />
+          <span>About Me</span>
+        </Link>
+        <Link href="/projects" className="desktop-icon">
+          <FolderClosed className="desktop-glyph" aria-hidden="true" />
+          <span>Projects</span>
+        </Link>
+        <Link href="/photos" className="desktop-icon">
+          <Camera className="desktop-glyph" aria-hidden="true" />
+          <span>Photos</span>
+        </Link>
+        <Link href="/contact" className="desktop-icon">
+          <Mail className="desktop-glyph" aria-hidden="true" />
+          <span>Contact</span>
+        </Link>
+      </div>
+
       <div className="scope" aria-hidden="true">
-        <svg className="scope-svg" viewBox="0 0 100 40" preserveAspectRatio="none">
+        <svg className="scope-svg" viewBox="0 0 200 40" preserveAspectRatio="none">
           <path className="scope-trace" d="M0,20 Q5,6 10,20 Q15,34 20,20 Q25,6 30,20 Q35,34 40,20 Q45,6 50,20 Q55,34 60,20 Q65,6 70,20 Q75,34 80,20 Q85,6 90,20 Q95,34 100,20 Q105,6 110,20 Q115,34 120,20 Q125,6 130,20 Q135,34 140,20 Q145,6 150,20 Q155,34 160,20 Q165,6 170,20 Q175,34 180,20 Q185,6 190,20 Q195,34 200,20" />
         </svg>
       </div>
@@ -329,7 +351,16 @@ export default function Home() {
           the label around. Filling the row instead makes the block's width a
           constant, which is what the split inside the paragraph below relies
           on to hold the label still. */}
-      <div className="text-center w-full">
+      <div className="hero-window text-center w-full">
+        {/* 1994 draws this as the window's title bar; nothing else does. */}
+        <div className="hero-titlebar" aria-hidden="true">
+          <span>WELCOME.EXE</span>
+          <span className="panel-controls">
+            <span>_</span>
+            <span>□</span>
+            <span>✕</span>
+          </span>
+        </div>
         <h1 className="text-4xl [@media(max-height:700px)]:text-3xl sm:text-6xl font-bold tracking-tight mb-3 [@media(max-height:700px)]:mb-2 sm:mb-6">Hi, I&apos;m Mason</h1>
         {/* Below md the word keeps its own line: the long entries ("systems
             engineering") wrapped while the short ones did not, so the page

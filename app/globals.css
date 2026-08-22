@@ -1149,8 +1149,14 @@
       repeating-linear-gradient(180deg, rgb(31 143 69 / 0.16) 0 1px, transparent 1px 3.5rem);
   }
 
-  /* Twice the width of what shows, so sliding it by exactly one period puts
-     an identical curve where the last one was and the loop has no seam. */
+  /* Twice the width of what shows, so sliding it by exactly one period puts an
+     identical curve where the last one was and the loop has no seam.
+
+     The arithmetic is load-bearing and was wrong once: the viewBox spans the
+     whole 200-unit path and the element is 200% wide, so one 20-unit period is
+     10% of the element -- which is what the keyframe slides. With the viewBox
+     at 100 units it was half a period, and the wave jumped crest to trough
+     every six seconds. Change either number and this one has to follow. */
   .era-early .scope-svg {
     position: absolute;
     top: 50%;
@@ -1247,6 +1253,105 @@
 
   .era-early .icon-label::after {
     content: ']';
+  }
+
+  /* ---- 1994: a desktop with a window open on it ---- */
+
+  /* Both of these are drawn by 1994 alone, and only where there is room for
+     them: the home page is budgeted to a single screen, and a title bar plus
+     a frame is height it does not have on a phone. The gate is the same one
+     the quote uses to lift itself out of the flow. */
+  .desktop-icons,
+  .hero-titlebar {
+    display: none;
+  }
+
+  @media (min-width: 768px) and (min-height: 700px) {
+    .era-retro .desktop-icons {
+      position: absolute;
+      top: 1.25rem;
+      left: 1.25rem;
+      z-index: 1;
+      display: grid;
+      gap: 1.1rem;
+      justify-items: center;
+      width: 5.5rem;
+    }
+
+    .era-retro .desktop-icon {
+      display: grid;
+      gap: 0.3rem;
+      justify-items: center;
+      width: 100%;
+      color: #fff;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.68rem;
+      line-height: 1.2;
+      text-align: center;
+      /* A desktop label is white on whatever the wallpaper happens to be, and
+         it is the shadow that keeps it readable rather than a box. */
+      text-shadow: 1px 1px 0 rgb(0 0 0 / 0.55);
+    }
+
+    .era-retro .desktop-icon span {
+      padding: 0 0.2rem;
+    }
+
+    .era-retro .desktop-icon:hover span {
+      background: #23306a;
+    }
+
+    .era-retro .desktop-glyph {
+      width: 1.9rem;
+      height: 1.9rem;
+      padding: 0.28rem;
+      background: var(--case);
+      border-top: 2px solid var(--case-hi);
+      border-left: 2px solid var(--case-hi);
+      border-right: 2px solid var(--case-lo);
+      border-bottom: 2px solid var(--case-lo);
+      color: #23306a;
+    }
+
+    /* The hero was the only thing in this era standing loose on the desktop --
+       every other page is a window -- which is exactly why it read as bare. */
+    /* The quote is out of flow at this breakpoint, so the hero region does not
+       know it is there. That was harmless while the hero was three lines of
+       text; a window is tall enough to reach it, and with the reply open --
+       which grows the quote upward from its pinned position -- they collided.
+       Reserve the band the quote actually uses and the window centres above
+       it. Scoped to this era because no other one has a window to fit. */
+    .era-retro .home-main {
+      padding-bottom: 11rem;
+    }
+
+    .era-retro .hero-window {
+      max-width: 44rem;
+      margin: 0 auto;
+      padding: 0 0 1.5rem;
+      background: var(--case);
+      border-top: 2px solid var(--case-hi);
+      border-left: 2px solid var(--case-hi);
+      border-right: 2px solid var(--case-lo);
+      border-bottom: 2px solid var(--case-lo);
+      border-radius: 5px;
+      box-shadow: 0 12px 28px rgb(0 0 0 / 0.28);
+      color: var(--case-ink);
+    }
+
+    .era-retro .hero-titlebar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin: 4px 4px 1.35rem;
+      padding: 0.3rem 0.35rem 0.3rem 0.55rem;
+      background: linear-gradient(90deg, #23306a 0%, #4463b4 60%, #6f8ed6 100%);
+      color: #fff;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+    }
   }
 
   /* ---- 1994: the file browser ---- */

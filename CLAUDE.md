@@ -364,12 +364,35 @@ the thing the whole conceit is built on.
 from the GitHub API (`size`, `updated_at`), not decoration. A column wanting a
 value the API does not return is a reason to drop the column, not invent one.
 
+**1994's home page is a desktop with a window standing on it.** The hero was
+the only thing in that era not in a window -- every other page is one -- which
+is exactly why it read as bare teal. The window and the desktop shortcuts are
+drawn only at `min-width: 768px` and `min-height: 700px`, the same gate the
+quote uses to lift itself out of the flow, because a title bar and a frame are
+height a phone does not have.
+
+**The quote is out of flow at that gate, so the hero region does not know it is
+there.** That was harmless while the hero was three lines of text. A window is
+tall enough to reach it, and the reply grows the quote *upward* from its pinned
+position, so they collided at 768x720 and 1280x760 while both looked fine at
+1440x900. `.era-retro .home-main` reserves the band the quote uses. Anything
+that makes the 1994 hero taller has to be re-measured against it, with the
+reply open, at several heights -- not just a large window.
+
 **1969's home page has a trace running behind it** on a graticule -- the era's
 other half, since everything else in it is a machine that prints characters and
 this is the one that draws a voltage. It is absolutely positioned behind the
 content and costs the one-screen budget nothing. `main` carries `isolate` so
 the trace's negative z-index stays inside it rather than sinking behind the
 era's own background.
+
+**The trace's loop arithmetic is load-bearing.** The path spans 200 units, the
+viewBox spans the same 200, and the element is 200% wide, so one 20-unit period
+is exactly 10% of the element -- which is what the keyframe slides. With the
+viewBox left at 100 units that slide was half a period and the wave visibly
+jumped crest to trough every six seconds. Change any of those numbers and the
+others have to follow; the test is that a screenshot at `currentTime = 0` and
+one at the duration are pixel-identical.
 
 **The quote can be dragged sideways as well as stepped with the arrows.**
 Pointer events, so a mouse drag and a swipe are one path; `touch-action: pan-y`
