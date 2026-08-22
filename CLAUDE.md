@@ -502,6 +502,13 @@ Rules that are load-bearing here:
   the whole rule -- so each is written out separately and reads `--track-*` /
   `--thumb-*` set once per era. Adding an era is a block of variables; editing
   a value in only one of the four rules is the mistake to watch for.
+- **The phone instance is labelled and the desktop one is not.** In the header
+  the switch sits on its own and reads as a control. In the menu it is one row
+  under five links, and in the newest era -- where the arrows are hidden -- it
+  was a bare line with a dot on it, which reads as a divider: the report was
+  "there is no way to change the era on mobile", and the control was there and
+  working the whole time. It now says `Era` and shows its arrows. Left to be
+  discovered is one thing; left unrecognisable is another.
 - **The switch is mounted twice, and it has to be.** The phone instance is a
   bar fixed to the bottom edge; the `md` instance is an item in the site
   header. The header carries `backdrop-blur`, and a filtered element is the

@@ -106,8 +106,14 @@ export function SiteNav() {
           {/* On a phone the switch belongs in the menu, which is where the
               rest of the site-wide navigation already is. It was a bar fixed
               to the bottom edge and could not stay: the bar costs 52px of
-              every screen, and the home page is budgeted to exactly one. */}
-          <div className="era-switch-row border-t px-4 py-3">
+              every screen, and the home page is budgeted to exactly one.
+
+              It is named here, and only here. In the header it sits on its own
+              and reads as a control; in a list of five links it was a bare
+              line with a dot on it, which reads as a divider. Left to be
+              discovered is one thing, left unrecognisable is another. */}
+          <div className="era-switch-row border-t px-4 py-3 flex items-center justify-between gap-4">
+            <span className="era-switch-label">Era</span>
             <EraSwitch id="era-bar" />
           </div>
         </div>

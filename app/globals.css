@@ -576,6 +576,31 @@
     border-color: var(--case-lo);
   }
 
+  .era-switch-label {
+    font-size: 0.95rem;
+  }
+
+  .era-early .era-switch-label {
+    color: var(--p-dim);
+  }
+
+  .era-retro .era-switch-label {
+    color: var(--case-ink);
+  }
+
+  .era-modern .era-switch-label {
+    color: hsl(var(--muted-foreground));
+  }
+
+  /* Today's switch hides its arrows, which is right in the header where the
+     track is plainly a control on its own. In the menu it is one row among
+     five links and needs to look like something you operate, so they come
+     back. Only their paint: they have always occupied their boxes, so the
+     rule that nothing in the switch changes size between eras still holds. */
+  .era-modern .era-switch-row .era-step {
+    visibility: visible;
+  }
+
   /* One range input, drawn three ways. The vendor pseudo-elements cannot be
      combined into one selector list -- an engine that does not know one of
      them drops the whole rule -- so the geometry and colour are held in custom
@@ -767,9 +792,20 @@
 
   /* Hidden rather than removed: display:none would collapse the two arrow
      boxes, and with the bar right-aligned the input would slide sideways under
-     a pointer that was mid-drag -- the same oscillation as a resized thumb. */
+     a pointer that was mid-drag -- the same oscillation as a resized thumb.
+     They still carry a glyph, because the phone menu turns them back on and
+     visibility is all that is switched there. */
   .era-modern .era-step {
     visibility: hidden;
+    font-size: 1rem;
+  }
+
+  .era-modern .era-step[data-step='prev']::before {
+    content: '‹';
+  }
+
+  .era-modern .era-step[data-step='next']::before {
+    content: '›';
   }
 
   /* Fixed width lives on the element; this only has to stop the name reflowing
