@@ -796,6 +796,55 @@
     color: hsl(var(--foreground));
   }
 
+  /* A first-visit invitation, not a tour: it points out that the control is
+     three complete interfaces, then gets out of the way for good. */
+  .era-hint {
+    position: absolute;
+    top: calc(100% + 0.9rem);
+    right: 0;
+    z-index: 60;
+    width: max-content;
+    max-width: min(16rem, calc(100vw - 2rem));
+    padding: 0.65rem 2rem 0.65rem 0.8rem;
+    background: hsl(var(--popover));
+    border: 1px solid hsl(var(--border));
+    border-radius: 0.55rem;
+    box-shadow: 0 10px 30px rgb(0 0 0 / 0.18);
+    color: hsl(var(--popover-foreground));
+    font-size: 0.78rem;
+    line-height: 1.35;
+  }
+
+  .era-hint::before {
+    content: '';
+    position: absolute;
+    right: 5.2rem;
+    bottom: 100%;
+    width: 0.65rem;
+    height: 0.65rem;
+    background: hsl(var(--popover));
+    border-top: 1px solid hsl(var(--border));
+    border-left: 1px solid hsl(var(--border));
+    transform: translateY(50%) rotate(45deg);
+  }
+
+  .era-hint button {
+    position: absolute;
+    top: 0.25rem;
+    right: 0.35rem;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 0.3rem;
+    color: hsl(var(--muted-foreground));
+    font-size: 1rem;
+    line-height: 1;
+  }
+
+  .era-hint button:hover {
+    background: hsl(var(--accent));
+    color: hsl(var(--foreground));
+  }
+
   /* ---- the phone's control ---- */
 
   /* Two segments instead of a slider, and never both: a phone is offered only
@@ -826,6 +875,16 @@
       display: inline-flex;
       align-items: center;
       gap: 0.15rem;
+    }
+
+    .era-hint {
+      left: 0;
+      right: auto;
+    }
+
+    .era-hint::before {
+      left: 5rem;
+      right: auto;
     }
 
     .era-pick-step {
