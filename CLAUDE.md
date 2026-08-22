@@ -389,9 +389,10 @@ afterwards.
 from the GitHub API (`size`, `updated_at`), not decoration. A column wanting a
 value the API does not return is a reason to drop the column, not invent one.
 
-**1994's desktop is the flat teal `#0b7576`.** It is the background beneath the
-beige windows on every page. The quote uses `#d8f0f0` against it; no wallpaper
-layer or text shadow is needed.
+**1994's desktop is teal `#0b7576`.** It is the background beneath the beige
+windows on every page, with a restrained 4px checker over it so the era's
+screen-door dither survives high-density displays. The quote uses `#d8f0f0`
+against it; no wallpaper layer or text shadow is needed.
 
 **1994's home page is a desktop with a window standing on it.** The hero was
 the only thing in that era not in a window -- every other page is one -- which

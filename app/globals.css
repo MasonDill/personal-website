@@ -283,11 +283,13 @@
 
   .era-retro .era-page {
     background-color: #0b7576;
-    background-image: radial-gradient(
-      120% 120% at 50% 0%,
-      rgb(255 255 255 / 0.06),
-      transparent 60%
-    );
+    background-image:
+      repeating-conic-gradient(rgb(0 0 0 / 0.09) 0% 25%, transparent 0% 50%) 0 0 / 4px 4px,
+      radial-gradient(
+        120% 120% at 50% 0%,
+        rgb(255 255 255 / 0.06),
+        transparent 60%
+      );
     color: var(--case-ink);
   }
 
