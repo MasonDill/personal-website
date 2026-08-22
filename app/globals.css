@@ -3049,9 +3049,7 @@
     padding: 0;
   }
 
-  .era-parallax .about-page .about-fragment,
-  .era-parallax .about-page .panel-body,
-  .era-parallax .about-page .portrait-frame {
+  .era-parallax .about-page {
     background: radial-gradient(circle at calc(22% + var(--parallax-x) * 30%) calc(5% + var(--parallax-y) * 18%), rgb(255 255 255 / 0.24), transparent 32%), linear-gradient(140deg, rgb(224 246 255 / 0.15), rgb(7 28 48 / 0.4));
     border: 1px solid rgb(220 245 255 / 0.22);
     border-radius: 1.35rem;
@@ -3059,8 +3057,15 @@
     backdrop-filter: blur(18px) saturate(145%);
   }
 
+  .era-parallax .about-page :is(.about-fragment, .panel-body, .portrait-frame) {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+
   .era-parallax .about-page .about-fragment {
-    padding: clamp(1rem, 2.5vw, 1.45rem);
+    padding: 0;
   }
 
   .era-parallax .about-page .mark {

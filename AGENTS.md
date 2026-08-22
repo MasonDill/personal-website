@@ -357,9 +357,10 @@ motion and hides the moving flare.
 
 Parallax's `/about` page deliberately has no shell or desktop-window analogue.
 Its title bars, prompt lines and prompt typer are chrome and are hidden in that
-era; the unchanged biography is arranged as independent glass fragments in the
-field. Do not restore Modern's terminal styling through the inherited
-`era-modern` class. Text selection is disabled across Parallax so dragging and
+era; the unchanged portrait, biography, projects and contact content share one
+continuous glass volume. Do not split them back into window-like panels or
+independent cards, and do not restore Modern's terminal styling through the
+inherited `era-modern` class. Text selection is disabled across Parallax so dragging and
 the spatial surface never turn into accidental blue text highlights.
 
 Dragging a Parallax panel, biography fragment or repository at least 48px and
