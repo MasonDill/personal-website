@@ -328,6 +328,11 @@ Rules that are load-bearing here:
   `.era-retro` block holding the beige palette while the compound rules
   survived, so the page came out half-styled rather than unstyled -- which is
   much harder to spot.
+- **1969's scan lines are drawn over the console, not behind the page.** The
+  page-level pattern is black on a near-black background and sits under
+  everything, so it is invisible both against the screen and across the text.
+  What reads as scan lines is the pattern crossing the lit phosphor, which is
+  why it is a `.era-early .console::after` overlay the way 1994's is.
 - **Background colour and image are set separately in every era.** The modern
   gradient ends translucent, so a `background-color` left over from another era
   shows through the bottom of the page.

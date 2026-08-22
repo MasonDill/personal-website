@@ -197,6 +197,25 @@
     color: var(--p);
   }
 
+  /* The page already carries a scan pattern, but it sits behind everything and
+     is drawn in black on a near-black background, so it is invisible in both
+     places that matter: against the screen and across the text. What reads as
+     scan lines is the pattern crossing the lit phosphor, so draw it over the
+     console the way 1994 does. Kept lighter than that era's -- there is no
+     bezel here to sell the CRT, and heavier lines start to look like a hatch
+     over the prose rather than a screen it is being drawn on. */
+  .era-early .console::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      180deg,
+      rgb(0 0 0 / 0.24) 0 1px,
+      transparent 1px 3px
+    );
+  }
+
   .era-early .prompt {
     color: var(--p-dim);
   }
