@@ -574,6 +574,10 @@ Rules that are load-bearing here:
   highlight was landing on the right row the whole time -- checked against the
   settled word over six changes -- which is worth knowing before going looking
   for an off-by-one that is not there.
+- **1994 chooses a random new row, not always the last one.** The dropdown
+  deals four new options and selects one of those four. `--pick-steps` matches
+  the highlight's stepped animation to the chosen row's actual distance; a
+  fixed four steps produces fractional-row stops whenever the target is nearer.
 - **1994's selection is a second copy of the list.** A Windows highlight is
   white on navy, and there is no way to recolour one row of a list from
   outside it, so the bar is a duplicate of the rows clipped to a single row and

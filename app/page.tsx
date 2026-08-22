@@ -83,6 +83,7 @@ export default function Home() {
   // than from the source list.
   const passionOrder = useRef<string[]>(initialPassions)
   const passionCursor = useRef(0)
+  const settledPassionRef = useRef(initialPassions[0])
   const settleTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const reelRef = useRef<HTMLSpanElement>(null)
   const sizerRef = useRef<HTMLSpanElement>(null)
@@ -172,8 +173,16 @@ export default function Home() {
         incoming.push(passionOrder.current[passionCursor.current])
       }
 
+      // A combo box that always chooses its last option gives the game away.
+      // Teal picks any of the four newly dealt rows; the other eras still
+      // travel to the end of the reel they animate.
+      const targetOffset =
+        era === 'retro' && !reduce ? 1 + Math.floor(Math.random() * steps) : steps
+      const target = incoming[targetOffset - 1]
+      settledPassionRef.current = target
+
       setReel((prev) => [...prev, ...incoming])
-      setReelIndex((prev) => prev + steps)
+      setReelIndex((prev) => prev + targetOffset)
       setSpinning(!reduce)
 
       // Drop the spent rows once the throw has finished. The animation class
@@ -182,7 +191,7 @@ export default function Home() {
       settleTimer.current = setTimeout(
         () => {
           setSpinning(false)
-          setReel([passionOrder.current[passionCursor.current]])
+          setReel([target])
           setReelIndex(0)
         },
         reduce ? 0 : SPIN_MS[era],
@@ -202,7 +211,7 @@ export default function Home() {
       // write passionOrder[-1] -- undefined -- into the reel and blank the
       // word until the next change three seconds later.
       setSpinning(false)
-      setReel((prev) => (prev.length > 1 ? [prev[prev.length - 1]] : prev))
+      setReel((prev) => (prev.length > 1 ? [settledPassionRef.current] : prev))
       setReelIndex(0)
     }
     // Changing era restarts the interval, which is right: the new era's change
@@ -454,6 +463,7 @@ export default function Home() {
               {
                 '--w': reelWidth === null ? undefined : `${reelWidth}px`,
                 '--i': reelIndex,
+                '--pick-steps': Math.max(reelIndex, 1),
               } as CSSProperties
             }
             className={`reel relative block overflow-hidden text-primary font-semibold md:inline-block md:align-bottom ${

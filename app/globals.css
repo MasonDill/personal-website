@@ -2572,7 +2572,7 @@
     17% {
       transform: translateY(0);
       opacity: 1;
-      animation-timing-function: steps(4, end);
+      animation-timing-function: steps(var(--pick-steps, 4), end);
     }
     58%,
     92% {
@@ -2594,7 +2594,7 @@
     }
     17% {
       transform: translateY(0);
-      animation-timing-function: steps(4, end);
+      animation-timing-function: steps(var(--pick-steps, 4), end);
     }
     58%,
     100% {
