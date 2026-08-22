@@ -569,12 +569,13 @@ Rules that are load-bearing here:
   chevrons, Teal as raised browser buttons, and Phosphor as characters its
   teletype could draw.
 - **Phosphor's dashed track is made from literal characters.** An overlay
-  behind the transparent range track advances `>` through eight character
-  cells from `> - - - - - - -` to `- - - - - - - >`; the real input stays on
-  top so its block cursor and pointer geometry still work. Do not replace this
-  with a gradient pulse or add a second short arrow beside it. The phone has no
-  track, so its stepper stays balanced and static as `<---` / `--->`.
-  Reduced-motion mode leaves the arrowhead in the final cell.
+  behind the transparent range track advances `_` through eight character
+  cells from `_ - - - - - - -` to `- - - - - - - _`; a separate, permanently
+  visible `>` remains the click target at the right endpoint. The real input
+  stays on top so its block cursor and pointer geometry still work. Do not
+  replace this with a gradient pulse or move the endpoint itself. The phone has
+  no track, so its stepper stays balanced and static as `<---` / `--->`.
+  Reduced-motion mode leaves the underscore in the final cell.
 - **Glass's left arrow pulses instead of explaining itself.** It shifts left
   by 2px and picks up a small glow once every 2.4 seconds, inviting the click
   without adding copy or changing theme automatically. Reduced-motion mode

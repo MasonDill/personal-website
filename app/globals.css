@@ -704,10 +704,10 @@
     top: 50%;
     left: calc(1.15rem + 0.5rem);
     display: block;
-    width: calc(8rem + 0.5rem + 1.15rem);
+    width: 8rem;
     color: var(--p-dim);
     font-size: 0.62rem;
-    letter-spacing: 0.84rem;
+    letter-spacing: 0.7rem;
     line-height: 1;
     text-align: center;
     white-space: pre;
@@ -717,19 +717,19 @@
   }
 
   .era-early .era-track-invite::before {
-    content: '>-------';
+    content: '_-------';
     animation: phosphor-track-invite 1.6s steps(1, end) infinite;
   }
 
   @keyframes phosphor-track-invite {
-    0%, 12.4% { content: '>-------'; }
-    12.5%, 24.9% { content: '->------'; }
-    25%, 37.4% { content: '-->-----'; }
-    37.5%, 49.9% { content: '--->----'; }
-    50%, 62.4% { content: '---->---'; }
-    62.5%, 74.9% { content: '----->--'; }
-    75%, 87.4% { content: '------>-'; }
-    87.5%, 100% { content: '------->'; }
+    0%, 12.4% { content: '_-------'; }
+    12.5%, 24.9% { content: '-_------'; }
+    25%, 37.4% { content: '--_-----'; }
+    37.5%, 49.9% { content: '---_----'; }
+    50%, 62.4% { content: '----_---'; }
+    62.5%, 74.9% { content: '-----_--'; }
+    75%, 87.4% { content: '------_-'; }
+    87.5%, 100% { content: '-------_'; }
   }
 
   /* 1994: the scrollbar. A dithered trough -- two greys on a 4px checker, which
@@ -785,7 +785,8 @@
   }
 
   .era-early .era-step[data-step='next']::before {
-    content: '';
+    content: '>';
+    text-shadow: 0 0 5px rgb(67 255 122 / 0.55);
   }
 
   /* Only the type size changes -- the box is fixed above, so a larger glyph
@@ -2482,7 +2483,7 @@
 
   @media (prefers-reduced-motion: reduce) {
     .era-early .era-track-invite::before {
-      content: '------->';
+      content: '-------_';
       animation: none;
     }
     .era-modern .era-step,
