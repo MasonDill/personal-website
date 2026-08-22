@@ -271,6 +271,14 @@
      Beige plastic, a title bar, and a CRT inset into it with the bevel
      running the other way. */
   .era-retro {
+    /* One accent hue, at the two lightnesses this era needs. Navy is what
+       Windows pointed with and it reads on beige, which is where most of this
+       era's chrome sits. Out on the wallpaper it does not: a mid-green hill is
+       already dark, so the same hue has to arrive much lighter to carry. Both
+       are 229 degrees, so the rotating word and the link under the quote are
+       recognisably the same colour doing the same job. */
+    --accent: #23306a;
+    --accent-lit: #a8b8ff;
     --case: #cec6b2;
     --case-hi: #f1ece0;
     --case-lo: #8a8371;
@@ -1913,26 +1921,30 @@
     color: #fff;
   }
 
-  /* Navy, like the rotating word and everything else this era points at. It
-     stands on the wallpaper rather than inside the window, so the shadow under
-     it has to run the other way: a light halo holds dark text off a green
-     hill, where the dark one every other control here uses would only muddy
-     it. Reaches past .era-retro .quote-drag button, which is more specific
-     than a bare .scry and would otherwise keep its shadow. */
+  /* Out on the wallpaper, so it takes the same hue at its light value and
+     keeps the dark shadow everything else on the desktop carries. Navy was
+     tried here and lost: on a hill that is already dark it had less contrast
+     than the white quote beside it, so the one thing asking to be clicked was
+     the quietest thing in the group. Light blue keeps the hue, beats the
+     background, and is plainly not the white of the quote. */
   .era-retro .quote-drag .scry {
-    color: #23306a;
+    color: var(--accent-lit);
+    /* A harder edge than the rest of the group carries. Measured flat against
+       the hill this colour is the weakest thing out here -- a mid-green is
+       light enough that dark text beats light text on it -- so the contrast
+       has to come from the outline rather than from the fill. */
     text-shadow:
-      0 1px 0 rgb(255 255 255 / 0.65),
-      0 0 7px rgb(255 255 255 / 0.6);
+      0 1px 2px rgb(0 0 0 / 0.85),
+      0 0 3px rgb(0 0 0 / 0.8),
+      0 0 9px rgb(0 0 0 / 0.55);
   }
 
-  /* Navy, which is this era's accent -- the title bar, the selection, the
-     focus of anything Windows drew. The word used to be a pale yellow chosen
-     against flat teal, and once the hero moved inside a beige window that was
-     pale on beige: the one word on the page meant to stand out was the hardest
-     thing on it to read. */
+  /* Inside the window, on beige, so it takes the accent at its dark value.
+     The word used to be a pale yellow chosen against flat teal, and once the
+     hero moved into a beige window that was pale on beige: the one word on the
+     page meant to stand out was the hardest thing on it to read. */
   .era-retro .reel {
-    color: #23306a;
+    color: var(--accent);
   }
 
   .era-early .quote,
