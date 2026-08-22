@@ -564,8 +564,9 @@ Rules that are load-bearing here:
   teletype could draw.
 - **Phosphor's right arrow carries the invitation forward.** Its exclamation
   mark walks right through `!->`, `-!>`, `--!` every 1.2 seconds on desktop and
-  phone. The button box does not resize between frames, and reduced-motion
-  mode leaves a static `-->` instead.
+  phone. The button box does not resize between frames, and both versions force
+  the punctuation to stay on one unbreakable line. Reduced-motion mode leaves
+  a static `-->` instead.
 - **Glass's left arrow pulses instead of explaining itself.** It shifts left
   by 2px and picks up a small glow once every 2.4 seconds, inviting the click
   without adding copy or changing theme automatically. Reduced-motion mode

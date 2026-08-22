@@ -752,6 +752,7 @@
      cannot move the input sitting next to it. */
   .era-early .era-step {
     font-size: 0.85rem;
+    white-space: nowrap;
   }
 
   .era-retro .era-step {
@@ -899,11 +900,13 @@
     /* A teletype had no glyph for an arrow. It drew one out of the characters
        it did have, which is why this is four of them rather than a symbol. */
     .era-early .era-pick-step {
+      flex: 0 0 auto;
       width: auto;
       padding: 0 0.1rem;
       font-family: inherit;
       font-size: 0.72rem;
       letter-spacing: -0.08em;
+      white-space: nowrap;
     }
 
     .era-early .era-pick-step[data-step='prev']::before {
