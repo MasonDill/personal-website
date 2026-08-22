@@ -550,12 +550,10 @@ Rules that are load-bearing here:
   on every screen. It fits: measured at 320, 360, 390 and 430 in all three
   eras, 181px wide with at least 16px clear of both the wordmark and the menu
   button, and no horizontal overflow.
-- **Below `md` the arrows show in every era**, including the newest, which
-  hides them in a wide header where the track alone is plainly a control. They
-  double as tap targets. Only their paint changes, so the geometry rule below
-  still holds. **That override has to sit after the rule that hides them** --
-  both are two classes deep, nothing but source order decides it, and the
-  first attempt was written above and silently lost.
+- **The arrows show in every era at every width.** They step the same range
+  input rather than acting as a second control. Glass paints them as quiet
+  chevrons, Teal as raised browser buttons, and Phosphor as characters its
+  teletype could draw.
 - **The reel's width transition runs on the same clock as its animation.**
   `--reel-ms` is set per era and used by both; `SPIN_MS` in `app/page.tsx` has
   to match it. Left at a fixed 1400ms it outlasted the two 900ms eras by half

@@ -757,14 +757,17 @@
     content: '►';
   }
 
-  /* Hidden rather than removed: display:none would collapse the two arrow
-     boxes, and with the bar right-aligned the input would slide sideways under
-     a pointer that was mid-drag -- the same oscillation as a resized thumb.
-     They still carry a glyph, because the phone menu turns them back on and
-     visibility is all that is switched there. */
+  /* Glass keeps the same arrow geometry as the other eras, painted as quiet
+     chevrons rather than period buttons. */
   .era-modern .era-step {
-    visibility: hidden;
+    border-radius: 0.25rem;
+    color: hsl(var(--muted-foreground));
     font-size: 1rem;
+  }
+
+  .era-modern .era-step:hover:not(:disabled) {
+    background: hsl(var(--accent));
+    color: hsl(var(--foreground));
   }
 
   .era-modern .era-step[data-step='prev']::before {
