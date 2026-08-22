@@ -502,26 +502,23 @@ Rules that are load-bearing here:
   the whole rule -- so each is written out separately and reads `--track-*` /
   `--thumb-*` set once per era. Adding an era is a block of variables; editing
   a value in only one of the four rules is the mistake to watch for.
-- **The phone instance is labelled and the desktop one is not.** In the header
-  the switch sits on its own and reads as a control. In the menu it is one row
-  under five links, and in the newest era -- where the arrows are hidden -- it
-  was a bare line with a dot on it, which reads as a divider: the report was
-  "there is no way to change the era on mobile", and the control was there and
-  working the whole time. It now says `Era` and shows its arrows. Left to be
-  discovered is one thing; left unrecognisable is another.
-- **The switch is mounted twice, and it has to be.** The phone instance is a
-  bar fixed to the bottom edge; the `md` instance is an item in the site
-  header. The header carries `backdrop-blur`, and a filtered element is the
-  containing block for its `position: fixed` descendants -- so a bar rendered
-  inside the header and pinned to `bottom: 0` pins itself to the bottom of the
-  header, which is exactly where it appeared. The phone instance is therefore
-  mounted in `app/layout.tsx`, outside the header. Two instances means two
-  ids, since a `<label for>` points at exactly one input.
-- **The fixed bar's height is charged to `.era-page`, not to each page.** It is
-  `padding-bottom` below `md` in one place, so the home page is covered too --
-  and the home page is the one that matters, because its budget is a single
-  screen and the bar has to come out of that budget rather than sit on top of
-  the footer.
+- **One instance, in the header, at every width.** It has been three things:
+  a bar fixed to the bottom edge on a phone (which cost 52px of a screen the
+  home page has budgeted to one, and which pinned itself to the bottom of the
+  header rather than the screen, because the header carries `backdrop-blur`
+  and a filtered element is the containing block for its fixed descendants);
+  then a labelled row in the phone menu (hidden behind a tap, and read as a
+  divider once you got there -- reported as "there is no way to change the era
+  on mobile" while it sat there working); and now simply an item in the header
+  on every screen. It fits: measured at 320, 360, 390 and 430 in all three
+  eras, 181px wide with at least 16px clear of both the wordmark and the menu
+  button, and no horizontal overflow.
+- **Below `md` the arrows show in every era**, including the newest, which
+  hides them in a wide header where the track alone is plainly a control. They
+  double as tap targets. Only their paint changes, so the geometry rule below
+  still holds. **That override has to sit after the rule that hides them** --
+  both are two classes deep, nothing but source order decides it, and the
+  first attempt was written above and silently lost.
 - **The reel's width transition runs on the same clock as its animation.**
   `--reel-ms` is set per era and used by both; `SPIN_MS` in `app/page.tsx` has
   to match it. Left at a fixed 1400ms it outlasted the two 900ms eras by half

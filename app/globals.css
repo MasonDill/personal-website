@@ -562,45 +562,6 @@
     background: hsl(var(--primary) / 0.9);
   }
 
-  /* ---- the switch ---- */
-
-  /* Its row in the phone menu takes the era's own divider. The bar that used
-     to be fixed to the bottom edge is gone, and with it the surfaces it needed
-     to stay legible over the page it covered: it cost 52px of every screen and
-     the home page is budgeted to exactly one. */
-  .era-early .era-switch-row {
-    border-color: var(--p-dim);
-  }
-
-  .era-retro .era-switch-row {
-    border-color: var(--case-lo);
-  }
-
-  .era-switch-label {
-    font-size: 0.95rem;
-  }
-
-  .era-early .era-switch-label {
-    color: var(--p-dim);
-  }
-
-  .era-retro .era-switch-label {
-    color: var(--case-ink);
-  }
-
-  .era-modern .era-switch-label {
-    color: hsl(var(--muted-foreground));
-  }
-
-  /* Today's switch hides its arrows, which is right in the header where the
-     track is plainly a control on its own. In the menu it is one row among
-     five links and needs to look like something you operate, so they come
-     back. Only their paint: they have always occupied their boxes, so the
-     rule that nothing in the switch changes size between eras still holds. */
-  .era-modern .era-switch-row .era-step {
-    visibility: visible;
-  }
-
   /* One range input, drawn three ways. The vendor pseudo-elements cannot be
      combined into one selector list -- an engine that does not know one of
      them drops the whole rule -- so the geometry and colour are held in custom
@@ -806,6 +767,22 @@
 
   .era-modern .era-step[data-step='next']::before {
     content: '›';
+  }
+
+  /* On a phone the arrows show in every era. In a wide header the track alone
+     plainly is a control; squeezed between a wordmark and a menu button it
+     needs to look like something you operate, and they double as tap targets
+     for a thumb. Only their paint changes -- they have always occupied their
+     boxes, so the rule that nothing in the switch changes size between eras
+     still holds and the drag cannot oscillate.
+     
+     This has to sit after the rule that hides them: both are two classes deep,
+     so nothing but order decides it, and the first attempt at this was written
+     above and silently lost. */
+  @media (max-width: 767px) {
+    .era-modern .era-step {
+      visibility: visible;
+    }
   }
 
   /* Fixed width lives on the element; this only has to stop the name reflowing
