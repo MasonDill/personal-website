@@ -27,7 +27,7 @@ export function AboutPage() {
   const { era } = useEra()
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-8 sm:py-12">
+    <div className="w-full max-w-5xl mx-auto px-4 py-8 sm:py-12">
     {/* Header: the portrait in a viewer, the details in a properties sheet */}
     <div className="flex flex-col md:flex-row gap-4 md:gap-6 mb-8 md:mb-12">
       <div className="panel md:w-[268px] md:shrink-0">

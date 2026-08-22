@@ -12,13 +12,30 @@ interface Repository {
   stargazers_count: number
   forks_count: number
   language: string
+  size: number
+  updated_at: string | null
 }
+
+// Explorer showed sizes in KB and dates as the machine's short format.
+const formatSize = (kb: number) => (kb >= 1024 ? `${Math.round(kb / 1024)} MB` : `${kb} KB`)
+const formatDate = (iso: string | null) =>
+  iso
+    ? new Date(iso).toLocaleDateString('en-US', {
+        month: '2-digit',
+        day: '2-digit',
+        year: '2-digit',
+      })
+    : ''
 
 export default function Projects() {
   const [repos, setRepos] = useState<Repository[]>([])
   const [loading, setLoading] = useState(true)
   const [page, setPage] = useState(1)
   const [hasMore, setHasMore] = useState(true)
+  // TEMPORARY: 1994 is being tried two ways -- Explorer's details view and
+  // Program Manager's icon grid -- so both can be looked at before one is
+  // kept. Delete this, the toolbar below and whichever set of rules loses.
+  const [view, setView] = useState<'details' | 'icons'>('details')
 
   const fetchRepos = async (pageNumber: number) => {
     try {
@@ -51,21 +68,56 @@ export default function Projects() {
   }
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-8 sm:py-12">
+    <div className={`page page-projects view-${view} w-full max-w-5xl mx-auto px-4 py-8 sm:py-12`}>
       <div className="panel">
         <Head name="PROJECTS" />
+
+        {/* Explorer's menu bar and, while both 1994 layouts are on trial, the
+            control that swaps between them. Drawn by 1994 alone. */}
+        <div className="win-menu" aria-hidden="true">
+          <span>File</span>
+          <span>Edit</span>
+          <span>View</span>
+          <span>Help</span>
+        </div>
+        <div className="win-toolbar">
+          <button
+            type="button"
+            className={`win-tool ${view === 'details' ? 'is-on' : ''}`}
+            onClick={() => setView('details')}
+          >
+            Details
+          </button>
+          <button
+            type="button"
+            className={`win-tool ${view === 'icons' ? 'is-on' : ''}`}
+            onClick={() => setView('icons')}
+          >
+            Large Icons
+          </button>
+        </div>
+
         <div className="console">
           <CommandLine command="projects" />
 
-          {/* One markup, two shapes. A repository is a row in a directory
-              listing in 1969 and 1994 and a card today, and which one you get
-              is entirely a matter of how .repo is laid out -- so nothing is
-              said in one era that is not said in the others. The mode column
-              is the only piece that is chrome rather than content, and it is
-              the only piece any era hides. */}
+          <h1 className="page-title">Projects</h1>
+
+          {/* One set of elements per repository. 1969 lays them out as a line
+              in a directory listing, 1994 as a row in a details view or a
+              labelled icon, today as an entry in a list. Only chrome is ever
+              hidden: the mode column, the folder glyph, the column headings. */}
+          <div className="repo-head" aria-hidden="true">
+            <span className="repo-head-name">Name</span>
+            <span className="repo-head-lang">Type</span>
+            <span className="repo-head-size">Size</span>
+            <span className="repo-head-modified">Modified</span>
+            <span className="repo-head-desc">Description</span>
+          </div>
+
           <ul className="repo-list">
             {repos.map((repo) => (
               <li key={repo.name} className="repo">
+                <span className="repo-icon" aria-hidden="true" />
                 <span className="repo-mode" aria-hidden="true">
                   drwxr-xr-x
                 </span>
@@ -77,7 +129,19 @@ export default function Projects() {
                 >
                   {repo.name}
                 </a>
-                <span className="repo-lang">{repo.language}</span>
+                {/* Always present, so the details view's columns keep their
+                    count even for a repository with no language; empty is
+                    what the era that draws a coloured dot tests for. */}
+                <span className="repo-lang">
+                  {repo.language && (
+                    <>
+                      <i className="repo-dot" aria-hidden="true" />
+                      {repo.language}
+                    </>
+                  )}
+                </span>
+                <span className="repo-size">{formatSize(repo.size)}</span>
+                <span className="repo-modified">{formatDate(repo.updated_at)}</span>
                 <span className="repo-stat">
                   <Star className="w-3.5 h-3.5" aria-hidden="true" />
                   {repo.stargazers_count}
@@ -100,9 +164,14 @@ export default function Projects() {
             ))}
           </ul>
 
-          {/* A shell does not draw a skeleton, it just has not printed yet. */}
+          {/* A shell does not draw a skeleton, it just has not printed yet.
+              1969 answers with a meter instead, because that is what a machine
+              of that decade had to show you it was working. */}
           {loading && (
             <p className="repo-status caret" aria-live="polite">
+              <span className="meter" aria-hidden="true">
+                <span className="meter-needle" />
+              </span>
               reading
             </p>
           )}
@@ -114,6 +183,11 @@ export default function Projects() {
               </button>
             </p>
           )}
+        </div>
+
+        {/* Explorer's status bar. 1994 alone. */}
+        <div className="win-status" aria-hidden="true">
+          {repos.length} object(s)
         </div>
       </div>
     </div>

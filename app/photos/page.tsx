@@ -12,11 +12,30 @@ const photos: { src: string; alt: string }[] = []
 
 export default function Photos() {
   return (
-    <div className="max-w-5xl mx-auto px-4 py-8 sm:py-12">
+    <div className="page page-photos w-full max-w-5xl mx-auto px-4 py-8 sm:py-12">
       <div className="panel">
         <Head name="PHOTOS" />
+
+        {/* An image viewer's menu bar, toolbar and status line. 1994 alone
+            draws them; every other era leaves them in the markup and does
+            nothing with them, the way it does with the window buttons. */}
+        <div className="win-menu" aria-hidden="true">
+          <span>File</span>
+          <span>Edit</span>
+          <span>View</span>
+          <span>Page</span>
+          <span>Help</span>
+        </div>
+        <div className="win-toolbar" aria-hidden="true">
+          <span className="win-tool">Open</span>
+          <span className="win-tool">Zoom</span>
+          <span className="win-tool">Rotate</span>
+        </div>
+
         <div className="console">
           <CommandLine command="photos" />
+
+          <h1 className="page-title">Photos</h1>
 
           {photos.length === 0 ? (
             // What an empty directory actually says, rather than a drawing of
@@ -44,6 +63,10 @@ export default function Photos() {
               ))}
             </div>
           )}
+        </div>
+
+        <div className="win-status" aria-hidden="true">
+          Ready
         </div>
       </div>
     </div>

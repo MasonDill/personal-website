@@ -345,14 +345,48 @@ window buttons are the clearest case: chrome in 1994, traffic lights today,
 absent in 1969. `lib/era.ts` holds everything that differs -- prompt, the
 command that opens each page, the extension a script would carry, labels.
 
-That rule is what shapes the pages rather than the styling. `/projects` renders
-one set of elements per repository and lays them out as a row in a directory
-listing in 1969 and 1994 and as a card today; the only thing any era hides is
-the mode column (`drwxr-xr-x`), which is chrome. `/contact` renders one form
-whose fields are a ruled line, an inset box or a bordered control depending on
-the era. If a change means adding an element that only one era shows, check
-first that it is chrome and not something the other eras would then be failing
-to say.
+That rule is what shapes the pages rather than the styling. `/projects`
+renders one set of elements per repository and lays them out three ways: a
+line in a directory listing in 1969, a row in an Explorer details view in
+1994, an entry in a GitHub-shaped list today. `/contact` renders one form
+whose fields are a ruled line, an inset box or a bordered control. If a change
+means adding an element that only one era shows, check first that it is chrome
+and not something the other eras would then be failing to say.
+
+Each era gets the furniture it actually had, all of it in every era's markup
+and drawn by one: `.win-menu`, `.win-toolbar`, `.win-status`, `.repo-head` and
+the folder glyph are 1994's; `.page-title` is today's; `.meter` is 1969's. The
+`.page` class marks the three pages that change shape between eras --
+`/about` deliberately does not carry it, because its panels and console are
+the thing the whole conceit is built on.
+
+**Size and Modified in the 1994 details view are real fields** carried through
+from the GitHub API (`size`, `updated_at`), not decoration. A column wanting a
+value the API does not return is a reason to drop the column, not invent one.
+
+**1969 gets an analogue instrument where a machine of the decade would have
+had one** -- `.meter`, a swept needle, standing in for a spinner while
+`/projects` loads and while `/contact` sends. Sparingly: it is a readout that
+something is happening, not decoration, and a digital spinner in 1969 is the
+anachronism it replaces.
+
+**The contact marks differ by era and stay recognisable.** Each link carries
+both its glyph and its name: 1969 prints the name in brackets and hides the
+glyph, since a teletype could not draw a logo; 1994 draws both as a labelled
+toolbar button; today shows the glyph alone.
+
+**A `.page` needs `w-full` as well as `max-w-5xl mx-auto`.** It is a flex item,
+and auto cross-axis margins suppress `align-items: stretch`, so without it the
+element is shrink-to-fit. It looked correct for as long as the content happened
+to be wide enough to reach the max-width, then collapsed the window to 280px
+the moment the 1994 icon view made the content narrow. Same trap as the home
+page's hero block.
+
+**The 1994 projects page is on trial in two shapes** -- Explorer's details view
+and Program Manager's icon grid -- behind a temporary toolbar in
+`app/projects/page.tsx`. One of them, the toolbar and the `view-` class are to
+be deleted once it is chosen. The trade is that the icon grid has nowhere to
+put a language or a description and does not pretend otherwise.
 
 The panel head on `/about` reads `ABOUT.sh | sh` -- the file, then what is
 reading it. The extension tracks the era's shell (`sh`, `bat`, `zsh`), so it

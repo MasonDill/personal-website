@@ -942,31 +942,6 @@
     margin-top: 1.1rem;
   }
 
-  /* Today the same children are a card, and the list is a grid of them. The
-     card is a lift off the console rather than a light surface: this era's
-     console is dark too, because terminals are. */
-  .era-modern .repo-list {
-    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
-    gap: 0.75rem;
-  }
-
-  .era-modern .repo {
-    align-content: start;
-    padding: 0.9rem 1rem;
-    background: rgb(255 255 255 / 0.04);
-    border: 1px solid #2c2c2e;
-    border-radius: 10px;
-  }
-
-  .era-modern .repo-name,
-  .era-modern .repo-lang {
-    flex: 1 0 100%;
-  }
-
-  .era-modern .repo-open {
-    margin-top: 0.6rem;
-  }
-
   /* ---- fields, buttons and the rest of the furniture ---- */
 
   .form-stack {
@@ -1131,6 +1106,518 @@
   .empty-note {
     margin: 0.6rem 0 0.9rem;
     opacity: 0.8;
+  }
+
+  /* ---- chrome that only one era draws ---- */
+
+  /* Every one of these is in all three eras' markup and drawn by one of them,
+     the way the window buttons are. Off by default; each era switches on the
+     furniture it actually had. */
+  .win-menu,
+  .win-toolbar,
+  .win-status,
+  .repo-head,
+  .repo-icon,
+  .repo-size,
+  .repo-modified,
+  .repo-dot,
+  .page-title,
+  .icon-label,
+  .meter {
+    display: none;
+  }
+
+  /* ---- 1969: an instrument, because that is what the decade had ---- */
+
+  /* Sparingly, and only where a machine of the period would actually have put
+     one: this is the readout that says work is happening. A digital spinner in
+     1969 is an anachronism; a needle is not. */
+  .era-early .meter {
+    position: relative;
+    display: inline-block;
+    width: 3.1rem;
+    height: 1.5rem;
+    margin-right: 0.55rem;
+    border: 1px solid var(--p-dim);
+    border-bottom-width: 2px;
+    overflow: hidden;
+    vertical-align: -0.35rem;
+  }
+
+  /* The arc the needle swings under. */
+  .era-early .meter::before {
+    content: '';
+    position: absolute;
+    inset: 22% 12% 12%;
+    border-top: 1px dotted var(--p-dim);
+    border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  }
+
+  .era-early .meter-needle {
+    position: absolute;
+    bottom: 2px;
+    left: 50%;
+    width: 1px;
+    height: 74%;
+    background: var(--p);
+    box-shadow: 0 0 4px rgb(67 255 122 / 0.6);
+    transform-origin: 50% 100%;
+    animation: meter-sweep 2.6s ease-in-out infinite alternate;
+  }
+
+  @keyframes meter-sweep {
+    from {
+      transform: rotate(-54deg);
+    }
+    to {
+      transform: rotate(54deg);
+    }
+  }
+
+  /* 1969 reads the name of the service rather than its mark. A teletype had no
+     way to draw a logo, and spelling it out is what it would have done. */
+  .era-early .icon-label {
+    display: inline;
+  }
+
+  .era-early .icon-link svg {
+    display: none;
+  }
+
+  .era-early .icon-link {
+    width: auto;
+    height: auto;
+    padding: 0 0.5rem 0 0;
+    opacity: 1;
+  }
+
+  .era-early .icon-label::before {
+    content: '[';
+  }
+
+  .era-early .icon-label::after {
+    content: ']';
+  }
+
+  /* ---- 1994: the file browser ---- */
+
+  .era-retro .win-menu {
+    display: flex;
+    gap: 1rem;
+    margin: 0 4px;
+    padding: 0.2rem 0.5rem;
+    background: var(--case);
+    color: var(--case-ink);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.72rem;
+  }
+
+  .era-retro .win-toolbar {
+    display: flex;
+    gap: 0.35rem;
+    margin: 0 4px;
+    padding: 0.25rem 0.5rem;
+    background: var(--case);
+    border-top: 1px solid var(--case-hi);
+    border-bottom: 1px solid var(--case-lo);
+  }
+
+  .era-retro .win-tool {
+    padding: 0.15rem 0.6rem;
+    background: var(--case);
+    border-top: 2px solid var(--case-hi);
+    border-left: 2px solid var(--case-hi);
+    border-right: 2px solid var(--case-lo);
+    border-bottom: 2px solid var(--case-lo);
+    color: var(--case-ink);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.7rem;
+    cursor: pointer;
+  }
+
+  .era-retro .win-tool.is-on {
+    border-color: var(--case-lo) var(--case-hi) var(--case-hi) var(--case-lo);
+    background: #bfb8a6;
+  }
+
+  .era-retro .win-status {
+    display: block;
+    margin: 0 4px 4px;
+    padding: 0.2rem 0.5rem;
+    background: var(--case);
+    border-top: 2px solid var(--case-lo);
+    border-left: 2px solid var(--case-lo);
+    border-right: 2px solid var(--case-hi);
+    border-bottom: 2px solid var(--case-hi);
+    color: var(--case-ink);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.7rem;
+  }
+
+  /* The file pane is a sunken white well, not a terminal. The prompt and the
+     heading both go: a window says what it is in its title bar. */
+  .era-retro .page .console {
+    background: #fff;
+    border-top: 2px solid var(--case-lo);
+    border-left: 2px solid var(--case-lo);
+    border-right: 2px solid var(--case-hi);
+    border-bottom: 2px solid var(--case-hi);
+    color: #111;
+    text-shadow: none;
+    animation: none;
+  }
+
+  .era-retro .page .console::after {
+    display: none;
+  }
+
+  .era-retro .page .prompt {
+    display: none;
+  }
+
+  /* A folder, drawn rather than fetched: a tab, then the body. */
+  .era-retro .repo-icon {
+    position: relative;
+    display: inline-block;
+    width: 1rem;
+    height: 0.85rem;
+    background: #e8c85a;
+    border: 1px solid #7a6420;
+    border-radius: 0 2px 2px 2px;
+    flex: none;
+  }
+
+  .era-retro .repo-icon::before {
+    content: '';
+    position: absolute;
+    top: -4px;
+    left: -1px;
+    width: 45%;
+    height: 4px;
+    background: #e8c85a;
+    border: 1px solid #7a6420;
+    border-bottom: 0;
+    border-radius: 2px 2px 0 0;
+  }
+
+  /* --- 1994, details view --- */
+
+  .era-retro .view-details .repo-head {
+    display: grid;
+    grid-template-columns: var(--cols);
+    gap: 0 0.75rem;
+    padding: 0.15rem 0.35rem;
+    background: var(--case);
+    color: var(--case-ink);
+    font-size: 0.72rem;
+  }
+
+  .era-retro .view-details .repo-head span {
+    padding: 0 0.25rem;
+    border-right: 1px solid var(--case-lo);
+    border-left: 1px solid var(--case-hi);
+  }
+
+  .era-retro .view-details .repo-list {
+    --cols: minmax(0, 1.5fr) minmax(0, 0.7fr) minmax(0, 0.45fr) minmax(0, 0.6fr)
+      minmax(0, 1.6fr);
+    display: block;
+    margin-top: 0;
+    gap: 0;
+  }
+
+  .era-retro .view-details .repo-head {
+    --cols: minmax(0, 1.5fr) minmax(0, 0.7fr) minmax(0, 0.45fr) minmax(0, 0.6fr)
+      minmax(0, 1.6fr);
+  }
+
+  .era-retro .view-details .repo {
+    display: grid;
+    grid-template-columns: var(--cols);
+    align-items: center;
+    gap: 0 0.75rem;
+    padding: 0.12rem 0.6rem;
+    font-size: 0.78rem;
+  }
+
+  .era-retro .view-details .repo:hover {
+    background: #dfe7f5;
+  }
+
+  /* The folder rides on the name here rather than standing beside it: as a
+     sibling it is a grid item of its own, and it shifted every column right
+     by one. The icons view, which is not a grid, keeps the real element. */
+  .era-retro .view-details .repo-icon {
+    display: none;
+  }
+
+  .era-retro .view-details .repo-name {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-width: 0;
+    overflow: hidden;
+    color: #111;
+    font-weight: 400;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .era-retro .view-details .repo-name::before {
+    content: '';
+    position: relative;
+    top: 2px;
+    flex: none;
+    width: 1rem;
+    height: 0.85rem;
+    background: #e8c85a;
+    border: 1px solid #7a6420;
+    border-radius: 0 2px 2px 2px;
+    box-shadow: -0.45rem -0.28rem 0 -0.34rem #e8c85a;
+  }
+
+  /* Long values are clipped rather than wrapped, which is what a details view
+     does and what keeps every row exactly one line tall. */
+  .era-retro .view-details .repo-lang,
+  .era-retro .view-details .repo-size,
+  .era-retro .view-details .repo-modified,
+  .era-retro .view-details .repo-desc {
+    display: block;
+    min-width: 0;
+    margin: 0;
+    opacity: 1;
+    overflow: hidden;
+    font-size: 0.78rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .era-retro .view-details .repo-mode,
+  .era-retro .view-details .repo-stat,
+  .era-retro .view-details .repo-open {
+    display: none;
+  }
+
+  /* --- 1994, large icons --- */
+
+  /* Program Manager had nowhere to put a description or a language, and this
+     view does not invent one: it is the trade against the details view. */
+  .era-retro .view-icons .repo-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+    gap: 1.1rem 0.5rem;
+    margin-top: 0.75rem;
+    padding: 0.5rem;
+  }
+
+  .era-retro .view-icons .repo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    text-align: center;
+  }
+
+  .era-retro .view-icons .repo-icon {
+    width: 2rem;
+    height: 1.7rem;
+  }
+
+  .era-retro .view-icons .repo-icon::before {
+    top: -6px;
+    height: 6px;
+  }
+
+  .era-retro .view-icons .repo-name {
+    color: #111;
+    font-size: 0.72rem;
+    font-weight: 400;
+    overflow-wrap: anywhere;
+  }
+
+  .era-retro .view-icons .repo-mode,
+  .era-retro .view-icons .repo-lang,
+  .era-retro .view-icons .repo-size,
+  .era-retro .view-icons .repo-modified,
+  .era-retro .view-icons .repo-stat,
+  .era-retro .view-icons .repo-desc,
+  .era-retro .view-icons .repo-open {
+    display: none;
+  }
+
+  /* 1994's marks are toolbar buttons: the glyph stays, so GitHub still reads
+     as GitHub, and the name sits under it the way a Windows icon's does. */
+  .era-retro .icon-link {
+    flex-direction: column;
+    gap: 0.15rem;
+    width: auto;
+    min-width: 3.5rem;
+    padding: 0.3rem 0.4rem;
+    background: var(--case);
+    border-top: 2px solid var(--case-hi);
+    border-left: 2px solid var(--case-hi);
+    border-right: 2px solid var(--case-lo);
+    border-bottom: 2px solid var(--case-lo);
+    color: var(--case-ink);
+    opacity: 1;
+  }
+
+  .era-retro .icon-link:active {
+    border-color: var(--case-lo) var(--case-hi) var(--case-hi) var(--case-lo);
+  }
+
+  .era-retro .icon-label {
+    display: block;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.62rem;
+  }
+
+  /* ---- today: a modern site ---- */
+
+  /* No window, no terminal, no prompt. These pages are a heading, a hairline
+     and a lot of air -- the site as it would be written now, which is what the
+     newest era is for. /about keeps its panels: it is the page the whole
+     conceit is built on, and it is not a .page. */
+  .era-modern .page .panel {
+    margin: 0;
+    background: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    overflow: visible;
+  }
+
+  .era-modern .page .panel-head,
+  .era-modern .page .prompt {
+    display: none;
+  }
+
+  .era-modern .page .console {
+    margin: 0;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: 0;
+    color: inherit;
+    font-family: inherit;
+  }
+
+  .era-modern .page .page-title {
+    display: block;
+    margin-bottom: 1.5rem;
+    font-size: 1.75rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .era-modern .page .repo-list {
+    display: block;
+    margin-top: 0;
+  }
+
+  .era-modern .page .repo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35rem 1rem;
+    padding: 1.25rem 0;
+    background: none;
+    border: 0;
+    border-bottom: 1px solid hsl(var(--border));
+    border-radius: 0;
+  }
+
+  .era-modern .page .repo-name {
+    order: 1;
+    flex: 1 0 100%;
+    color: #4493f8;
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+
+  .era-modern .page .repo-desc {
+    order: 2;
+    flex: 1 0 100%;
+    margin: 0 0 0.35rem;
+    max-width: 60ch;
+    color: hsl(var(--muted-foreground));
+    font-size: 0.9rem;
+    opacity: 1;
+  }
+
+  .era-modern .page .repo-lang {
+    order: 3;
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.8rem;
+    opacity: 1;
+  }
+
+  /* No language, no dot -- and nothing left to draw. */
+  .era-modern .page .repo-lang:empty {
+    display: none;
+  }
+
+  .era-modern .page .repo-dot {
+    display: inline-block;
+    width: 0.7rem;
+    height: 0.7rem;
+    margin-right: 0.4rem;
+    background: #3178c6;
+    border-radius: 999px;
+  }
+
+  .era-modern .page .repo-stat {
+    order: 4;
+    font-size: 0.8rem;
+  }
+
+  .era-modern .page .repo-modified {
+    order: 5;
+    display: block;
+    font-size: 0.8rem;
+    color: hsl(var(--muted-foreground));
+  }
+
+  .era-modern .page .repo-open,
+  .era-modern .page .repo-mode {
+    display: none;
+  }
+
+  .era-modern .page .repo-status,
+  .era-modern .page .repo-more {
+    margin-top: 1.25rem;
+  }
+
+  /* The form loses the terminal it was sitting in and becomes a form. The
+     button needs its own fill here: the two on the home page carry Tailwind's,
+     but this one never had any, so without this it is bare text. */
+  .era-modern .page .btn {
+    justify-self: start;
+    padding: 0.5rem 1.1rem;
+    background: hsl(var(--primary));
+    border-radius: 6px;
+    color: hsl(var(--primary-foreground));
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+
+  .era-modern .page .btn:hover:not(:disabled) {
+    background: hsl(var(--primary) / 0.9);
+  }
+
+  .era-modern .page .field-input {
+    background: hsl(var(--background));
+    border: 1px solid hsl(var(--border));
+    border-radius: 6px;
+  }
+
+  .era-modern .page .empty {
+    padding: 3rem 1.5rem;
+    border: 1px dashed hsl(var(--border));
+    border-radius: 12px;
+    text-align: center;
   }
 
   /* ---- the home page ---- */

@@ -8,6 +8,10 @@ interface GitHubRepo {
   stargazers_count: number
   forks_count: number
   language: string | null
+  // Both are real fields on the repo, carried through so the 1994 era's
+  // details view can fill a Size and a Modified column with something true.
+  size: number
+  updated_at: string | null
 }
 
 export const dynamic = 'force-dynamic'
@@ -34,6 +38,8 @@ export async function GET(req: Request) {
       stargazers_count: repo.stargazers_count,
       forks_count: repo.forks_count,
       language: repo.language,
+      size: repo.size,
+      updated_at: repo.updated_at,
     }))
 
     return NextResponse.json({

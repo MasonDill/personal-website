@@ -72,12 +72,14 @@ export default function ContactPage() {
   }, [])
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-8 sm:py-12">
+    <div className="page page-contact w-full max-w-5xl mx-auto px-4 py-8 sm:py-12">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 items-start">
         <div className="panel">
           <Head name="COMPOSE" />
           <div className="console">
             <CommandLine command="contact" />
+
+            <h1 className="page-title">Contact</h1>
 
             {/* Labels above their fields in every era. A field is a boxed
                 control today, an inset one in 1994 and a ruled line in 1969,
@@ -140,6 +142,9 @@ export default function ContactPage() {
                 disabled={formStatus === 'submitting' || !captchaToken}
                 className="btn"
               >
+                <span className="meter" aria-hidden="true">
+                  <span className="meter-needle" />
+                </span>
                 {formStatus === 'submitting' ? 'Sending...' : 'Send Message'}
               </button>
             </form>
@@ -176,18 +181,22 @@ export default function ContactPage() {
 
             <div className="flex items-center gap-1 flex-wrap">
               <a href="https://github.com/MasonDill" className="icon-link" aria-label="GitHub">
-                <Github className="h-5 w-5" />
+                <Github className="h-5 w-5" aria-hidden="true" />
+                <span className="icon-label">GitHub</span>
               </a>
               <a href="https://www.linkedin.com/in/masondill/" className="icon-link" aria-label="LinkedIn">
-                <Linkedin className="h-5 w-5" />
+                <Linkedin className="h-5 w-5" aria-hidden="true" />
+                <span className="icon-label">LinkedIn</span>
               </a>
               <a href="https://x.com/TheFlow49077635" className="icon-link" aria-label="Twitter">
-                <Twitter className="h-5 w-5" />
+                <Twitter className="h-5 w-5" aria-hidden="true" />
+                <span className="icon-label">Twitter</span>
               </a>
               <a href="https://leetcode.com/u/MasonDill/" className="icon-link" aria-label="LeetCode">
                 <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
                   <path d="M13.483 0a1.374 1.374 0 0 0-.961.438L7.116 6.226l-3.854 4.126a5.266 5.266 0 0 0-1.209 2.104 5.35 5.35 0 0 0-.125.513 5.527 5.527 0 0 0 .062 2.362 5.83 5.83 0 0 0 .349 1.017 5.938 5.938 0 0 0 1.271 1.818l4.277 4.193.039.038c2.248 2.165 5.852 2.133 8.063-.074l2.396-2.392c.54-.54.54-1.414.003-1.955a1.378 1.378 0 0 0-1.951-.003l-2.396 2.392a3.021 3.021 0 0 1-4.205.038l-.02-.019-4.276-4.193c-.652-.64-.972-1.469-.948-2.263a2.68 2.68 0 0 1 .066-.523 2.545 2.545 0 0 1 .619-1.164L9.13 8.114c1.058-1.134 3.204-1.27 4.43-.278l3.501 2.831c.593.48 1.461.387 1.94-.207a1.384 1.384 0 0 0-.207-1.943l-3.5-2.831c-.8-.647-1.766-1.045-2.774-1.202l2.015-2.158A1.384 1.384 0 0 0 13.483 0zm-2.866 12.815a1.38 1.38 0 0 0-1.38 1.382 1.38 1.38 0 0 0 1.38 1.382H20.79a1.38 1.38 0 0 0 1.38-1.382 1.38 1.38 0 0 0-1.38-1.382z" />
                 </svg>
+                <span className="icon-label">LeetCode</span>
               </a>
             </div>
           </div>
