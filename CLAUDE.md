@@ -307,11 +307,20 @@ animation off mid-flight.
 ## The about page is dated
 
 `/about` renders in one of three eras -- 1969 Unix, 1994 Windows, today's macOS
--- chosen by a slider (bottom edge on a phone, top corner from `md`). The page
+-- chosen by a switch (bottom edge on a phone, top corner from `md`). The page
 opens in the newest era, which is the one that matches the rest of the site, and
-the slider is left to be discovered; a choice is remembered in `localStorage`.
+the switch is left to be discovered; a choice is remembered in `localStorage`.
 There was an opening animation that walked through the eras and it was removed:
 without knowing what it is, it reads as the page glitching.
+
+The switch is one `<input type="range">` in every era -- the arrows either side
+step it, they are not a second control -- drawn as the thing that era gave you
+to drag: a dashed rule with the block cursor sitting on it in 1969, a scrollbar
+with a dithered trough, a bevelled thumb and arrow buttons in 1994, a track and
+a round knob today. It is labelled with the shell (`sh`, `COMMAND.COM`, `zsh`)
+rather than the operating system, because the shell is what prints the prompt
+above it. The years that used to label the ends are gone; the chrome dates
+itself.
 
 The markup never changes between eras, only which class sits on the root, so a
 paragraph cannot say something in one era it does not say in another. The three
@@ -342,6 +351,30 @@ Rules that are load-bearing here:
   strip the tags and diff the text against the previous commit.
 - `claude`, `opencode` and `codex` appear in every era's command deck
   unchanged. An easter egg that changes with the decade is not the same joke.
+- **The switch's geometry lives in custom properties, not in the pseudo-element
+  rules.** `::-webkit-slider-runnable-track` and `::-moz-range-track` cannot
+  share a selector list -- an engine that does not recognise one of them drops
+  the whole rule -- so each is written out separately and reads `--track-*` /
+  `--thumb-*` set once per era. Adding an era is a block of variables; editing
+  a value in only one of the four rules is the mistake to watch for.
+- **Nothing in the switch may change size or position between eras.** It is a
+  control that restyles itself from its own value, so any geometry that moves
+  when the era changes feeds back into the value and oscillates. Held at a
+  value boundary, the page flickered between two eras at frame rate. Three
+  things caused it: a thumb that was a different width in each era (the browser
+  maps pointer position to value across `track width - thumb width`, so a
+  wider thumb re-maps the drag), bevels adding to that width for want of
+  `box-sizing: border-box`, and `display: none` on the modern era's arrows
+  collapsing their boxes and sliding the input sideways. Every thumb is now the
+  same 1rem box painted differently -- 1969 draws its narrower block cursor
+  inside the box with a gradient and takes its glow from `drop-shadow`, which
+  follows the painted shape, rather than `box-shadow`, which follows the border
+  box -- and the modern arrows are `visibility: hidden`, not removed.
+- **The shell label has a fixed width**, measured against `COMMAND.COM`, which
+  is far the widest. Left to size itself it resized the bar on every change of
+  era, sliding the control out from under the pointer that had just changed it
+  -- the same bug as the rotating word on the home page, and the same family as
+  the one above.
 
 ## Verifying changes
 

@@ -19,11 +19,18 @@ export const ERA_CLASS: Record<Era, string> = {
   modern: 'era-modern',
 }
 
-export const SHELL: Record<Era, { prompt: string; read: string; label: string; year: string }> = {
+// `shell` is what the switch is labelled with, in preference to the operating
+// system: it is the thing that actually prints the prompt above, so the label
+// names what you are looking at rather than the era it belongs to. `label` is
+// left for the screen-reader announcement, where "Unix" carries more than "sh".
+export const SHELL: Record<
+  Era,
+  { prompt: string; read: string; shell: string; label: string; year: string }
+> = {
   // A glass teletype on the network that became the internet.
-  early: { prompt: '$', read: 'cat', label: 'Unix', year: '1969' },
+  early: { prompt: '$', read: 'cat', shell: 'sh', label: 'Unix', year: '1969' },
   // The beige box. type is DOS's cat.
-  retro: { prompt: 'C:\\>', read: 'type', label: 'Windows', year: '1994' },
+  retro: { prompt: 'C:\\>', read: 'type', shell: 'COMMAND.COM', label: 'Windows', year: '1994' },
   // zsh, which is what a Mac hands you, sitting on the host this is served from.
-  modern: { prompt: 'mason@dill.digital ~ %', read: 'cat', label: 'macOS', year: 'now' },
+  modern: { prompt: 'mason@dill.digital ~ %', read: 'cat', shell: 'zsh', label: 'macOS', year: 'now' },
 }

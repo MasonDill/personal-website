@@ -57,14 +57,33 @@ export function AboutPage() {
     <div className={`era ${ERA_CLASS[era]}`}>
       <div className="era-page min-h-screen min-h-dvh">
         <div className="max-w-5xl mx-auto px-4 py-8 sm:py-12 pb-28 md:pb-12">
-          {/* The slider. Oldest on the left. On a phone it leaves the flow and
+          {/* The switch. Oldest on the left. On a phone it leaves the flow and
               sits on the bottom edge, so it stays reachable and stays visible
-              while the page is being read; from md it returns to the corner. */}
-          <div className="era-switch era-switch-bar fixed inset-x-0 bottom-0 z-40 flex items-center justify-center gap-3 px-4 py-3 text-xs md:static md:mb-5 md:justify-end md:px-0 md:py-0">
+              while the page is being read; from md it returns to the corner.
+
+              It is still one range input in all three eras -- the arrows step
+              it, they are not a second control -- but each era draws it as the
+              thing that era gave you to drag: a rule with the block cursor
+              sitting on it in 1969, a scrollbar with a raised thumb and arrow
+              buttons in 1994, a track and a knob today. The years that used to
+              label the ends are gone; the chrome dates itself.
+
+              The glyphs on the arrows come from CSS rather than from here, for
+              the same reason the window buttons do: the markup has to read the
+              same in every era, and an arrow is chrome, not prose. */}
+          <div className="era-switch era-switch-bar fixed inset-x-0 bottom-0 z-40 flex items-center justify-center gap-2 px-4 py-3 text-xs md:static md:mb-5 md:justify-end md:px-0 md:py-0">
             <label htmlFor="era" className="sr-only">
               Travel through time
             </label>
-            <span aria-hidden="true">{SHELL[ERAS[0]].year}</span>
+            <button
+              type="button"
+              className="era-step"
+              data-step="prev"
+              disabled={ERAS.indexOf(era) === 0}
+              onClick={() => travel(ERAS[ERAS.indexOf(era) - 1])}
+            >
+              <span className="sr-only">Earlier era</span>
+            </button>
             <input
               id="era"
               type="range"
@@ -75,9 +94,21 @@ export function AboutPage() {
               onChange={(e) => travel(ERAS[Number(e.target.value)])}
               aria-valuetext={`${SHELL[era].year}, ${SHELL[era].label}`}
             />
-            <span aria-hidden="true">{SHELL[ERAS[ERAS.length - 1]].year}</span>
-            <span className="w-16 tabular-nums" aria-hidden="true">
-              {SHELL[era].label}
+            <button
+              type="button"
+              className="era-step"
+              data-step="next"
+              disabled={ERAS.indexOf(era) === ERAS.length - 1}
+              onClick={() => travel(ERAS[ERAS.indexOf(era) + 1])}
+            >
+              <span className="sr-only">Later era</span>
+            </button>
+            {/* Fixed width, measured against COMMAND.COM, which is the widest
+                of the three by a long way. Left to size itself, the bar would
+                resize on every change of era and slide out from under the
+                pointer that just changed it. */}
+            <span className="era-shell w-[5.75rem]" aria-hidden="true">
+              {SHELL[era].shell}
             </span>
           </div>
 

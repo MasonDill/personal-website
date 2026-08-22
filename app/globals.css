@@ -577,21 +577,208 @@
     }
   }
 
+  /* One range input, drawn three ways. The vendor pseudo-elements cannot be
+     combined into one selector list -- an engine that does not know one of
+     them drops the whole rule -- so the geometry and colour are held in custom
+     properties on the input, set once per era below, and the four pseudo-element
+     rules just read them. Adding an era means adding a block of variables.
+
+     Nothing in the switch may change size or position between eras, and the
+     thumb is the strict case: the browser maps pointer position to value
+     across (track width - thumb width), so a thumb that is wider in one era
+     re-maps the drag the instant the era changes. Held at the boundary that
+     oscillated -- the new era moved the value back, which restored the old
+     era, at frame rate. Every era's thumb is therefore the same 1rem box and
+     differs only in how that box is painted. */
   .era-switch input[type='range'] {
+    -webkit-appearance: none;
+    appearance: none;
     width: 8rem;
+    height: 1.25rem;
+    background: transparent;
     cursor: pointer;
+    --thumb-w: 1rem;
+    --thumb-filter: none;
   }
 
+  .era-switch input[type='range']:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  .era-switch input[type='range']::-webkit-slider-runnable-track {
+    height: var(--track-h);
+    background: var(--track-bg);
+    border: var(--track-border);
+    border-radius: var(--track-radius);
+  }
+
+  .era-switch input[type='range']::-moz-range-track {
+    height: var(--track-h);
+    background: var(--track-bg);
+    border: var(--track-border);
+    border-radius: var(--track-radius);
+  }
+
+  .era-switch input[type='range']::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    /* Webkit lays the thumb out from the top of the track rather than centring
+       it on the track the way Firefox does, so it has to be lifted by hand. */
+    margin-top: calc((var(--track-h) - var(--thumb-h)) / 2);
+    /* Without this each era's bevel would add its own width on top of --thumb-w
+       and the boxes would not match after all. */
+    box-sizing: border-box;
+    filter: var(--thumb-filter);
+    width: var(--thumb-w);
+    height: var(--thumb-h);
+    background: var(--thumb-bg);
+    border-width: var(--thumb-bevel);
+    border-style: solid;
+    border-color: var(--thumb-hi) var(--thumb-lo) var(--thumb-lo) var(--thumb-hi);
+    border-radius: var(--thumb-radius);
+    box-shadow: var(--thumb-shadow);
+  }
+
+  .era-switch input[type='range']::-moz-range-thumb {
+    box-sizing: border-box;
+    filter: var(--thumb-filter);
+    width: var(--thumb-w);
+    height: var(--thumb-h);
+    background: var(--thumb-bg);
+    border-width: var(--thumb-bevel);
+    border-style: solid;
+    border-color: var(--thumb-hi) var(--thumb-lo) var(--thumb-lo) var(--thumb-hi);
+    border-radius: var(--thumb-radius);
+    box-shadow: var(--thumb-shadow);
+  }
+
+  /* 1969: nothing was dragged, so there is no thumb to copy. The rule is drawn
+     the way the page draws every other rule -- dashes -- and the block cursor
+     sits on it, which is the one moving thing the era did have. */
   .era-early .era-switch input[type='range'] {
-    accent-color: var(--p);
+    --track-h: 1px;
+    --track-bg: repeating-linear-gradient(
+      90deg,
+      var(--p-dim) 0 4px,
+      transparent 4px 8px
+    );
+    --track-border: 0;
+    --track-radius: 0;
+    --thumb-h: 1.05rem;
+    /* A character cell is narrower than the 1rem box every era shares, so the
+       cursor is painted inside the box rather than sized to it. The glow has
+       to come off the painted shape too -- box-shadow follows the border box,
+       which would hang a 1rem-wide halo around a narrower block. */
+    --thumb-bg: linear-gradient(
+      90deg,
+      transparent 0 22%,
+      var(--p) 22% 78%,
+      transparent 78%
+    );
+    --thumb-bevel: 0;
+    --thumb-hi: transparent;
+    --thumb-lo: transparent;
+    --thumb-radius: 0;
+    --thumb-shadow: none;
+    --thumb-filter: drop-shadow(0 0 5px rgb(67 255 122 / 0.55));
   }
 
+  /* 1994: the scrollbar. A dithered trough -- two greys on a 4px checker, which
+     is how the pattern was actually drawn before there were enough colours to
+     do it any other way -- and a thumb bevelled the same way the panels are. */
   .era-retro .era-switch input[type='range'] {
-    accent-color: #23306a;
+    --track-h: 1rem;
+    --track-bg: repeating-conic-gradient(#e7e2d4 0% 25%, #b0a993 0% 50%) 0 0 / 4px
+      4px;
+    --track-border: 0;
+    --track-radius: 0;
+    --thumb-h: 1rem;
+    --thumb-bg: var(--case);
+    --thumb-bevel: 2px;
+    --thumb-hi: var(--case-hi);
+    --thumb-lo: var(--case-lo);
+    --thumb-radius: 0;
+    --thumb-shadow: none;
   }
 
   .era-modern .era-switch input[type='range'] {
-    accent-color: hsl(var(--primary));
+    --track-h: 4px;
+    --track-bg: hsl(var(--border));
+    --track-border: 0;
+    --track-radius: 999px;
+    --thumb-h: 1rem;
+    --thumb-bg: hsl(var(--background));
+    --thumb-bevel: 1px;
+    --thumb-hi: hsl(var(--border));
+    --thumb-lo: hsl(var(--border));
+    --thumb-radius: 999px;
+    --thumb-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+  }
+
+  /* The arrow buttons. Present in every era's markup; 1969 had no such button
+     and today's slider does not carry them, so only 1994 draws them as one. */
+  .era-step {
+    display: grid;
+    place-items: center;
+    width: 1.15rem;
+    height: 1rem;
+    font-size: 0.6rem;
+    line-height: 1;
+  }
+
+  .era-step:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+
+  .era-early .era-step[data-step='prev']::before {
+    content: '<';
+  }
+
+  .era-early .era-step[data-step='next']::before {
+    content: '>';
+  }
+
+  /* Only the type size changes -- the box is fixed above, so a larger glyph
+     cannot move the input sitting next to it. */
+  .era-early .era-step {
+    font-size: 0.85rem;
+  }
+
+  .era-retro .era-step {
+    background: var(--case);
+    border-top: 2px solid var(--case-hi);
+    border-left: 2px solid var(--case-hi);
+    border-right: 2px solid var(--case-lo);
+    border-bottom: 2px solid var(--case-lo);
+    color: var(--case-ink);
+  }
+
+  .era-retro .era-step:active:not(:disabled) {
+    border-color: var(--case-lo) var(--case-hi) var(--case-hi) var(--case-lo);
+  }
+
+  .era-retro .era-step[data-step='prev']::before {
+    content: '◄';
+  }
+
+  .era-retro .era-step[data-step='next']::before {
+    content: '►';
+  }
+
+  /* Hidden rather than removed: display:none would collapse the two arrow
+     boxes, and with the bar right-aligned the input would slide sideways under
+     a pointer that was mid-drag -- the same oscillation as a resized thumb. */
+  .era-modern .era-step {
+    visibility: hidden;
+  }
+
+  /* Fixed width lives on the element; this only has to stop the name reflowing
+     as it changes length. */
+  .era-shell {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
   }
 
   /* Phosphor, not the black this was when 1969 was a grey page: black on
