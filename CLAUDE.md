@@ -544,6 +544,12 @@ Rules that are load-bearing here:
   At 430px and below the status contracts to its lit square, the links become
   `[git]` and `[mail]`, and the owner's repeated name hides so the strip never
   adds a line to the home page's height budget.
+- **All three footers keep the same compact footprint.** Glass uses a blurred
+  hairline bar rather than the old generously padded footer. That height is
+  part of the home page geometry: a taller footer shrinks the flexible hero
+  region and pulls its buttons closer to the quote even though neither
+  element's own margin changed. Glass hides footer link labels below 430px so
+  its bar stays on one row like the other two.
 - **One instance, in the header, at every width.** It has been three things:
   a bar fixed to the bottom edge on a phone (which cost 52px of a screen the
   home page has budgeted to one, and which pinned itself to the bottom of the
