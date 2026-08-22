@@ -345,37 +345,52 @@ blades bend with that vector, while fragments combine it with a cheap curl
 field so their paths suggest vortices without running a fluid simulation.
 
 The DOM half uses `--parallax-x` / `--parallax-y` for reflections and shallow
-depth. Panels and the home hero are draggable only when a gesture does not
-begin on an interactive control; they keep their layout position, move by a
-visual transform, carry pointer velocity into squash/skew, then spring home
-with inertia. Other major surfaces receive depth and the staggered Disney-style
-entrance but are not draggable where that would steal an existing gesture (the
-home quote is the important case). Route changes rerun decoration through
-`usePathname`; otherwise a page opened while already in Parallax lacks depth.
-Reduced-motion mode draws one static canvas frame, removes the entrance/depth
-motion and hides the moving flare.
+depth. Leaf surfaces are draggable only when a gesture does not begin on an
+interactive control; parent panels containing repositories or biography
+fragments are excluded so nested transforms never fight. Objects keep their
+layout position, move by a visual transform, carry pointer velocity into
+squash/skew, then spring home with inertia. The quote is not draggable because
+it owns an existing horizontal swipe gesture. Route changes rerun decoration,
+and a `MutationObserver` decorates repositories that arrive from the API after
+mount. Reduced-motion mode draws one static canvas frame, removes the
+entrance/depth motion and hides the moving flare. `visibilitychange` cancels
+the canvas loop while the tab is hidden and restarts it with a fresh clock, so
+background tabs neither burn frames nor return with a giant physics delta.
 
 Parallax's `/about` page deliberately has no shell or desktop-window analogue.
 Its title bars, prompt lines and prompt typer are chrome and are hidden in that
-era; the unchanged portrait, biography, projects and contact content share one
-continuous glass volume. Do not split them back into window-like panels or
-independent cards, and do not restore Modern's terminal styling through the
-inherited `era-modern` class. Text selection is disabled across Parallax so dragging and
-the spatial surface never turn into accidental blue text highlights.
+era. The biography paragraphs share one glass card; the portrait/profile,
+Projects and Contact remain separate cards. “About Me is one box” refers to
+that biography, never the entire route—a page-sized draggable surface is both
+visually blunt and hostile to scrolling. Do not restore Modern's terminal
+styling through the inherited `era-modern` class. Text selection is disabled
+across Parallax so dragging never creates accidental blue highlights.
 
 Dragging a Parallax panel, biography fragment or repository at least 48px and
-dropping it near a sibling reorders the actual elements in that layout group.
-The drop uses FLIP animation so both the moved object and displaced siblings
-settle into their new positions. Items never cross parents: that keeps grids
-and page regions meaningful, and it avoids stealing controls or the quote's
-existing horizontal swipe gesture. A shorter movement remains a tactile drag
-that springs back without changing the order.
+dropping it near a sibling changes CSS `order`; never move React-owned DOM
+nodes. The drop uses FLIP animation on the independent `translate` property so
+it does not overwrite the object's live parallax transform. Items never cross
+parents. A shorter movement remains a tactile drag that springs back without
+changing the order, and each object's spring owns its own animation-frame ID.
 
-Parallax draggable objects use `touch-action: none`, and the active pointermove
-handler is non-passive and prevents the browser default. Allowing `pan-y` here
-lets the browser seize a vertical drag for page scrolling and send
-`pointercancel`; cancellation must also clear the drag transforms and class so
-an interrupted gesture can never leave the object frozen.
+Mouse and pen drags use `touch-action: none`, and the active pointermove handler
+is non-passive and prevents the browser default. Touch keeps native `pan-y` and
+does not start object dragging: most phone pages are made almost entirely of
+cards, so claiming one-finger movement would make them impossible to scroll.
+Cancellation still clears drag transforms and state defensively.
+
+Parallax projects are a responsive grid, and every repository is its own glass
+card. The more-specific `.era-parallax .page-projects .repo` rules must beat
+the inherited Modern list-row treatment; do not collapse them back into the
+outer Projects panel.
+
+Modern's page rhythm is consolidated in the
+`.era-modern:not(.era-parallax)` block near the Parallax rules: responsive
+outer padding, About panel gaps and insets, page-heading spacing, Contact
+columns and repository rows. The exclusion is load-bearing because Parallax
+inherits `era-modern`; an unqualified polish rule silently changes both themes.
+The home page is deliberately not targeted because its one-screen geometry has
+its own measured spacing budget.
 
 The switch is one `<input type="range">` in every era -- the arrows either side
 step it, they are not a second control -- drawn as the thing that era gave you

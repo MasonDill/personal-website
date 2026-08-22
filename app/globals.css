@@ -2930,6 +2930,64 @@
     }
   }
 
+  /* Modern uses a quieter, consistent vertical rhythm. Keep this scoped away
+     from Parallax, which carries era-modern only to inherit semantics. */
+  .era-modern:not(.era-parallax) .page,
+  .era-modern:not(.era-parallax) .about-page {
+    padding-top: clamp(2.5rem, 6vw, 4.5rem);
+    padding-bottom: clamp(3rem, 7vw, 5rem);
+  }
+
+  .era-modern:not(.era-parallax) .about-page > :first-child {
+    gap: clamp(1rem, 2.5vw, 1.5rem);
+    margin-bottom: clamp(1.5rem, 3vw, 2.25rem);
+  }
+
+  .era-modern:not(.era-parallax) .about-page > :first-child .panel {
+    margin-bottom: 0;
+  }
+
+  .era-modern:not(.era-parallax) .about-page > .panel {
+    margin-bottom: clamp(1.25rem, 2.5vw, 1.75rem);
+  }
+
+  .era-modern:not(.era-parallax) .about-page .panel-body {
+    padding: clamp(1.25rem, 3vw, 1.75rem);
+  }
+
+  .era-modern:not(.era-parallax) .about-page .console {
+    margin: clamp(0.6rem, 1.5vw, 0.9rem);
+    padding: clamp(1.1rem, 3vw, 1.65rem);
+  }
+
+  .era-modern:not(.era-parallax) .page .page-title {
+    margin-bottom: clamp(1.25rem, 3vw, 2rem);
+    font-size: clamp(1.75rem, 4vw, 2.15rem);
+    line-height: 1.1;
+  }
+
+  .era-modern:not(.era-parallax) .page-contact > .grid {
+    gap: clamp(1.5rem, 4vw, 3rem);
+  }
+
+  .era-modern:not(.era-parallax) .page .repo {
+    gap: 0.45rem 1rem;
+    padding: 1.4rem 0;
+  }
+
+  @media (max-width: 767px) {
+    .era-modern:not(.era-parallax) .page,
+    .era-modern:not(.era-parallax) .about-page {
+      padding-top: 1.75rem;
+      padding-bottom: 2.75rem;
+    }
+
+    .era-modern:not(.era-parallax) .about-page .panel-body,
+    .era-modern:not(.era-parallax) .about-page .console {
+      padding: 1.1rem;
+    }
+  }
+
   /* ---- Parallax: spatial glass over a shallow simulated landscape ----- */
   .parallax-world { display: none; }
 
@@ -3021,12 +3079,13 @@
      translucent paint. The headings and prompts are era chrome, so Parallax
      can remove them without changing a word of the shared biography. */
   .era-parallax .about-page .panel {
-    overflow: visible;
-    background: transparent;
-    border: 0;
-    border-radius: 0;
-    box-shadow: none;
-    backdrop-filter: none;
+    overflow: hidden;
+    margin-bottom: 1.25rem;
+    background: radial-gradient(circle at calc(22% + var(--parallax-x) * 30%) calc(5% + var(--parallax-y) * 18%), rgb(255 255 255 / 0.24), transparent 32%), linear-gradient(140deg, rgb(224 246 255 / 0.15), rgb(7 28 48 / 0.4));
+    border: 1px solid rgb(220 245 255 / 0.22);
+    border-radius: 1.35rem;
+    box-shadow: 0 24px 60px rgb(0 8 20 / 0.28), inset 0 1px rgb(255 255 255 / 0.3);
+    backdrop-filter: blur(18px) saturate(145%);
   }
 
   .era-parallax .about-page .panel-head,
@@ -3049,12 +3108,17 @@
     padding: 0;
   }
 
+  .era-parallax .about-page > .panel > .console {
+    padding: clamp(1.2rem, 3vw, 1.75rem);
+  }
+
   .era-parallax .about-page {
-    background: radial-gradient(circle at calc(22% + var(--parallax-x) * 30%) calc(5% + var(--parallax-y) * 18%), rgb(255 255 255 / 0.24), transparent 32%), linear-gradient(140deg, rgb(224 246 255 / 0.15), rgb(7 28 48 / 0.4));
-    border: 1px solid rgb(220 245 255 / 0.22);
-    border-radius: 1.35rem;
-    box-shadow: 0 24px 60px rgb(0 8 20 / 0.28), inset 0 1px rgb(255 255 255 / 0.3);
-    backdrop-filter: blur(18px) saturate(145%);
+    display: flex;
+    flex-direction: column;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    backdrop-filter: none;
   }
 
   .era-parallax .about-page :is(.about-fragment, .panel-body, .portrait-frame) {
@@ -3073,6 +3137,33 @@
     background: none;
     color: #fff;
     text-shadow: 0 0 16px rgb(117 225 255 / 0.7);
+  }
+
+  .era-parallax .page-projects .repo-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+
+  .era-parallax .page-projects .repo {
+    align-content: start;
+    min-width: 0;
+    height: 100%;
+    padding: 1.15rem;
+    background: radial-gradient(circle at calc(22% + var(--parallax-x) * 30%) calc(5% + var(--parallax-y) * 18%), rgb(255 255 255 / 0.22), transparent 34%), linear-gradient(140deg, rgb(224 246 255 / 0.14), rgb(7 28 48 / 0.48));
+    border: 1px solid rgb(220 245 255 / 0.22);
+    border-radius: 1.15rem;
+    box-shadow: 0 18px 42px rgb(0 8 20 / 0.25), inset 0 1px rgb(255 255 255 / 0.28);
+    backdrop-filter: blur(18px) saturate(145%);
+  }
+
+  .era-parallax .page-projects .repo:last-child {
+    border-bottom: 1px solid rgb(220 245 255 / 0.22);
+  }
+
+  .era-parallax .page-projects .repo-name {
+    color: #9be7ff;
   }
 
   .era-parallax :is(.btn, .action) {
@@ -3112,6 +3203,13 @@
 
   .era-parallax .parallax-object.is-dragging { cursor: grabbing; filter: brightness(1.08) saturate(1.12); }
   .era-parallax .parallax-draggable:not(.is-dragging) { cursor: grab; }
+
+  @media (pointer: coarse) {
+    .era-parallax .parallax-draggable {
+      cursor: auto;
+      touch-action: pan-y;
+    }
+  }
 
   @keyframes parallax-arrive {
     0% { opacity: 0; transform: translate3d(0, 28px, -50px) scale(0.78, 1.24); }
