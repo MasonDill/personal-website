@@ -606,6 +606,12 @@
     cursor: pointer;
     --thumb-w: 1rem;
     --thumb-filter: none;
+    position: relative;
+    z-index: 1;
+  }
+
+  .era-track-invite {
+    display: none;
   }
 
   .era-switch input[type='range']:focus-visible {
@@ -664,9 +670,7 @@
      sits on it, which is the one moving thing the era did have. */
   .era-early .era-switch input[type='range'] {
     --track-h: 1px;
-    --track-bg:
-      linear-gradient(90deg, transparent 35%, var(--p) 50%, transparent 65%) 100% 0 / 200% 100%,
-      repeating-linear-gradient(90deg, var(--p-dim) 0 4px, transparent 4px 8px);
+    --track-bg: transparent;
     --track-border: 0;
     --track-radius: 0;
     --thumb-h: 1.05rem;
@@ -688,21 +692,44 @@
     --thumb-filter: drop-shadow(0 0 5px rgb(67 255 122 / 0.55));
   }
 
-  /* The long dashed rule carries the invitation; a bright phosphor packet
-     travels toward the plain endpoint instead of drawing a second, shorter
-     arrow beside it. Kept separate because WebKit and Gecko drop a selector
-     list containing the other's unknown range pseudo-element. */
-  .era-early .era-switch input[type='range']::-webkit-slider-runnable-track {
-    animation: phosphor-track-invite 1.35s linear infinite;
+  /* This is the track visitors see: eight character cells, with the arrowhead
+     advancing one cell per frame. The actual range input is directly above it
+     and transparent except for its block cursor. */
+  .era-early .era-switch {
+    position: relative;
   }
 
-  .era-early .era-switch input[type='range']::-moz-range-track {
-    animation: phosphor-track-invite 1.35s linear infinite;
+  .era-early .era-track-invite {
+    position: absolute;
+    top: 50%;
+    left: calc(1.15rem + 0.5rem);
+    display: block;
+    width: calc(8rem + 0.5rem + 1.15rem);
+    color: var(--p-dim);
+    font-size: 0.62rem;
+    letter-spacing: 0.84rem;
+    line-height: 1;
+    text-align: center;
+    white-space: pre;
+    pointer-events: none;
+    transform: translateY(-50%);
+    text-shadow: 0 0 5px rgb(67 255 122 / 0.35);
+  }
+
+  .era-early .era-track-invite::before {
+    content: '>-------';
+    animation: phosphor-track-invite 1.6s steps(1, end) infinite;
   }
 
   @keyframes phosphor-track-invite {
-    from { background-position: 100% 0, 0 0; }
-    to { background-position: 0 0, 0 0; }
+    0%, 12.4% { content: '>-------'; }
+    12.5%, 24.9% { content: '->------'; }
+    25%, 37.4% { content: '-->-----'; }
+    37.5%, 49.9% { content: '--->----'; }
+    50%, 62.4% { content: '---->---'; }
+    62.5%, 74.9% { content: '----->--'; }
+    75%, 87.4% { content: '------>-'; }
+    87.5%, 100% { content: '------->'; }
   }
 
   /* 1994: the scrollbar. A dithered trough -- two greys on a 4px checker, which
@@ -758,8 +785,7 @@
   }
 
   .era-early .era-step[data-step='next']::before {
-    content: '>';
-    text-shadow: 0 0 5px rgb(67 255 122 / 0.55);
+    content: '';
   }
 
   /* Only the type size changes -- the box is fixed above, so a larger glyph
@@ -2455,8 +2481,8 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .era-early .era-switch input[type='range']::-webkit-slider-runnable-track,
-    .era-early .era-switch input[type='range']::-moz-range-track {
+    .era-early .era-track-invite::before {
+      content: '------->';
       animation: none;
     }
     .era-modern .era-step,

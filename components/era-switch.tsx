@@ -78,6 +78,10 @@ export function EraSwitch({ id, className = '' }: { id: string; className?: stri
           onChange={(e) => travel(ERAS[Number(e.target.value)])}
           aria-valuetext={`${SHELL[era].name} — ${SHELL[era].label}, ${SHELL[era].year}`}
         />
+        {/* Phosphor draws its track from literal terminal characters. It sits
+            behind the real range input, so the input keeps its native pointer
+            geometry and its block cursor remains the selected-era marker. */}
+        <span className="era-track-invite" aria-hidden="true" />
         <button
           type="button"
           className="era-step"

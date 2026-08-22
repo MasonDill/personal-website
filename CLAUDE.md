@@ -568,11 +568,13 @@ Rules that are load-bearing here:
   input rather than acting as a second control. Glass paints them as quiet
   chevrons, Teal as raised browser buttons, and Phosphor as characters its
   teletype could draw.
-- **Phosphor's dashed track carries the invitation forward.** A brighter patch
-  travels right along the range input's existing dashes toward its plain `>`
-  endpoint; do not add a second short arrow beside the track, because the two
-  lengths read as asymmetric. The phone has no track, so its stepper stays
-  balanced and static as `<---` / `--->`. Reduced-motion mode stops the pulse.
+- **Phosphor's dashed track is made from literal characters.** An overlay
+  behind the transparent range track advances `>` through eight character
+  cells from `> - - - - - - -` to `- - - - - - - >`; the real input stays on
+  top so its block cursor and pointer geometry still work. Do not replace this
+  with a gradient pulse or add a second short arrow beside it. The phone has no
+  track, so its stepper stays balanced and static as `<---` / `--->`.
+  Reduced-motion mode leaves the arrowhead in the final cell.
 - **Glass's left arrow pulses instead of explaining itself.** It shifts left
   by 2px and picks up a small glow once every 2.4 seconds, inviting the click
   without adding copy or changing theme automatically. Reduced-motion mode
