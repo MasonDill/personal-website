@@ -965,6 +965,10 @@
     color: var(--p);
   }
 
+  .retro-start {
+    display: none;
+  }
+
   .era-retro .site-nav {
     background: var(--case);
     border-bottom: 2px solid var(--case-lo);
@@ -1026,13 +1030,98 @@
   }
 
   .era-retro .site-footer {
+    margin-top: 0;
     background: var(--case);
     border-top: 2px solid var(--case-hi);
     color: var(--case-ink);
+    font-family: Arial, sans-serif;
+  }
+
+  .era-retro .site-footer-inner {
+    width: 100%;
+    max-width: none;
+    min-height: 2.25rem;
+    padding: 2px;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 3px;
+    color: var(--case-ink);
+  }
+
+  .era-retro .retro-start,
+  .era-retro .site-footer-link {
+    min-height: 1.8rem;
+    padding: 0 0.45rem;
+    background: var(--case);
+    border-top: 2px solid var(--case-hi);
+    border-left: 2px solid var(--case-hi);
+    border-right: 2px solid var(--case-lo);
+    border-bottom: 2px solid var(--case-lo);
+    border-radius: 0;
+    color: #000;
+    font-size: 0.75rem;
+    line-height: 1;
+    text-decoration: none;
+  }
+
+  .era-retro .retro-start {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32rem;
+    font-weight: 700;
+  }
+
+  .era-retro .retro-start:active,
+  .era-retro .site-footer-link:active {
+    border-color: var(--case-lo) var(--case-hi) var(--case-hi) var(--case-lo);
+  }
+
+  .retro-start-mark {
+    display: grid;
+    grid-template-columns: repeat(2, 5px);
+    grid-template-rows: repeat(2, 5px);
+    gap: 1px;
+    transform: skewY(-7deg);
+  }
+
+  .retro-start-mark i:nth-child(1) { background: #e7492e; }
+  .retro-start-mark i:nth-child(2) { background: #45a943; }
+  .retro-start-mark i:nth-child(3) { background: #3974be; }
+  .retro-start-mark i:nth-child(4) { background: #e5ba35; }
+
+  .era-retro .site-footer-links {
+    gap: 3px;
+  }
+
+  .era-retro .site-footer-copy {
+    order: 3;
+    margin-left: auto;
+    min-height: 1.8rem;
+    padding: 0 0.55rem;
+    display: flex;
+    align-items: center;
+    border-top: 2px solid var(--case-lo);
+    border-left: 2px solid var(--case-lo);
+    border-right: 2px solid var(--case-hi);
+    border-bottom: 2px solid var(--case-hi);
+    font-size: 0.7rem;
+    white-space: nowrap;
   }
 
   .era-retro .site-footer-link:hover {
-    color: #23306a;
+    color: #000;
+  }
+
+  @media (max-width: 430px) {
+    .era-retro .site-footer-link {
+      width: 1.8rem;
+      padding: 0;
+      justify-content: center;
+    }
+
+    .era-retro .site-footer-link .footer-link-label {
+      display: none;
+    }
   }
 
   /* The file, then what is reading it. */

@@ -115,24 +115,35 @@ export function SiteNav() {
 export function SiteFooter() {
   return (
     <footer className="site-footer border-t mt-4 [@media(max-height:700px)]:mt-3 sm:mt-16">
-      <div className="max-w-5xl mx-auto px-4 py-4 [@media(max-height:700px)]:py-3 sm:py-8 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 text-sm text-muted-foreground">
-        <p>© {new Date().getFullYear()} Mason Dill</p>
-        <div className="flex items-center gap-4 sm:gap-5">
+      <div className="site-footer-inner max-w-5xl mx-auto px-4 py-4 [@media(max-height:700px)]:py-3 sm:py-8 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 text-sm text-muted-foreground">
+        {/* Bevel alone draws this as the Start button. It is real navigation,
+            not a painted prop, and goes where Start belongs: home. */}
+        <Link href="/" className="retro-start">
+          <span className="retro-start-mark" aria-hidden="true">
+            <i /><i /><i /><i />
+          </span>
+          Start
+        </Link>
+
+        <p className="site-footer-copy">© {new Date().getFullYear()} Mason Dill</p>
+        <div className="site-footer-links flex items-center gap-4 sm:gap-5">
           <a
             href="https://github.com/MasonDill"
             target="_blank"
             rel="noopener noreferrer"
+            aria-label="GitHub"
             className="site-footer-link inline-flex items-center gap-1.5 hover:text-foreground transition-colors"
           >
-            <Github className="h-4 w-4" />
-            GitHub
+            <Github className="h-4 w-4" aria-hidden="true" />
+            <span className="footer-link-label">GitHub</span>
           </a>
           <a
             href="mailto:mason@dill.digital"
+            aria-label="Email Mason Dill"
             className="site-footer-link inline-flex items-center gap-1.5 hover:text-foreground transition-colors"
           >
-            <Mail className="h-4 w-4" />
-            mason@dill.digital
+            <Mail className="h-4 w-4" aria-hidden="true" />
+            <span className="footer-link-label">mason@dill.digital</span>
           </a>
         </div>
       </div>

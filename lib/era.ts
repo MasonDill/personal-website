@@ -57,7 +57,7 @@ export const SHELL: Record<
     read: 'type',
     shell: 'COMMAND.COM',
     ext: 'bat',
-    name: 'Bliss',
+    name: 'Bevel',
     label: 'Windows',
     year: '1994',
   },
