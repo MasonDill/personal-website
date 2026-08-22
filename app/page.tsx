@@ -348,7 +348,16 @@ export default function Home() {
           <ChevronLeft className="h-5 w-5" />
         </button>
 
-        <div className="flex-1 min-w-0 flex flex-col md:flex-row md:items-start gap-2 md:gap-8">
+        {/* The reply column is sized by flex-grow rather than mounted, for the
+            same reason its height is: it has to be able to arrive smoothly.
+            While idle it must take no width at all -- flex-1 on an empty
+            column still splits the row in half, which left the quote sitting
+            in the left half of the page rather than centred on it. */}
+        <div
+          className={`flex-1 min-w-0 flex flex-col md:flex-row md:items-start gap-2 transition-[gap] duration-500 ease-out ${
+            quote && riffState !== 'idle' ? 'md:gap-8' : 'md:gap-0'
+          }`}
+        >
           <figure
             className={`flex-1 min-w-0 min-h-24 sm:min-h-32 ${
               riffState === 'idle' ? 'text-center' : 'text-center md:text-right'
@@ -379,8 +388,10 @@ export default function Home() {
               the same face and size, an em-dash attribution under it. The
               reply is the other half of the pair, not an annotation on it. */}
           <div
-            className={`grid flex-1 min-w-0 transition-[grid-template-rows] duration-500 ease-out ${
-              quote && riffState !== 'idle' ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
+            className={`grid flex-1 min-w-0 transition-[grid-template-rows,flex-grow] duration-500 ease-out ${
+              quote && riffState !== 'idle'
+                ? 'grid-rows-[1fr]'
+                : 'grid-rows-[0fr] md:grow-0'
             }`}
           >
             <div className="overflow-hidden">
