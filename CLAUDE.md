@@ -562,8 +562,8 @@ Rules that are load-bearing here:
   input rather than acting as a second control. Glass paints them as quiet
   chevrons, Teal as raised browser buttons, and Phosphor as characters its
   teletype could draw.
-- **Phosphor's right arrow carries the invitation forward.** Its exclamation
-  mark walks right through `!->`, `-!>`, `--!` every 1.2 seconds on desktop and
+- **Phosphor's right arrow carries the invitation forward.** Its arrowhead
+  walks right through `>--`, `->-`, `-->` every 1.2 seconds on desktop and
   phone. The button box does not resize between frames, and both versions force
   the punctuation to stay on one unbreakable line. Reduced-motion mode leaves
   a static `-->` instead.
