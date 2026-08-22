@@ -16,6 +16,10 @@ interface Repository {
   updated_at: string | null
 }
 
+type ViewMode = 'details' | 'icons'
+
+const VIEW_KEY = 'projects-view'
+
 // Explorer showed sizes in KB and dates as the machine's short format.
 const formatSize = (kb: number) => (kb >= 1024 ? `${Math.round(kb / 1024)} MB` : `${kb} KB`)
 const formatDate = (iso: string | null) =>
@@ -32,10 +36,21 @@ export default function Projects() {
   const [loading, setLoading] = useState(true)
   const [page, setPage] = useState(1)
   const [hasMore, setHasMore] = useState(true)
-  // TEMPORARY: 1994 is being tried two ways -- Explorer's details view and
-  // Program Manager's icon grid -- so both can be looked at before one is
-  // kept. Delete this, the toolbar below and whichever set of rules loses.
-  const [view, setView] = useState<'details' | 'icons'>('details')
+  // 1994 keeps both of Explorer's views, and the toolbar switches between
+  // them. Explorer remembered which one you last used, so this does too --
+  // read after mount, like the era itself, so the server-rendered markup and
+  // the first client render agree.
+  const [view, setView] = useState<ViewMode>('details')
+
+  useEffect(() => {
+    const saved = window.localStorage.getItem(VIEW_KEY)
+    if (saved === 'details' || saved === 'icons') setView(saved)
+  }, [])
+
+  const chooseView = (next: ViewMode) => {
+    setView(next)
+    window.localStorage.setItem(VIEW_KEY, next)
+  }
 
   const fetchRepos = async (pageNumber: number) => {
     try {
@@ -72,8 +87,8 @@ export default function Projects() {
       <div className="panel">
         <Head name="PROJECTS" />
 
-        {/* Explorer's menu bar and, while both 1994 layouts are on trial, the
-            control that swaps between them. Drawn by 1994 alone. */}
+        {/* Explorer's menu bar and the control that swaps its two views.
+            Drawn by 1994 alone; every other era leaves them in the markup. */}
         <div className="win-menu" aria-hidden="true">
           <span>File</span>
           <span>Edit</span>
@@ -84,14 +99,14 @@ export default function Projects() {
           <button
             type="button"
             className={`win-tool ${view === 'details' ? 'is-on' : ''}`}
-            onClick={() => setView('details')}
+            onClick={() => chooseView('details')}
           >
             Details
           </button>
           <button
             type="button"
             className={`win-tool ${view === 'icons' ? 'is-on' : ''}`}
-            onClick={() => setView('icons')}
+            onClick={() => chooseView('icons')}
           >
             Large Icons
           </button>

@@ -432,6 +432,13 @@ Three things about it are load-bearing:
   to zero.** Without the reflow both writes land in one style pass and the new
   quote slides in from whichever side the drag ended on, which is the wrong
   one: dragging left has to pull the next quote in from the right.
+- **The arrows go through the same path as the drag**, so clicking one and
+  swiping produce the same motion rather than a jump and a slide.
+- **The slide is paced to be watched, not to be quick.** 540ms over 170px,
+  which is roughly 430ms of visible motion. At 300ms it was over before the
+  eye had followed it and read as the quote teleporting. If this is ever
+  retuned, measure the offset through the transition rather than trusting the
+  declared duration -- most of a decelerating curve is tail.
 
 **1969 gets an analogue instrument where a machine of the decade would have
 had one** -- `.meter`, a swept needle, standing in for a spinner while
@@ -451,11 +458,12 @@ to be wide enough to reach the max-width, then collapsed the window to 280px
 the moment the 1994 icon view made the content narrow. Same trap as the home
 page's hero block.
 
-**The 1994 projects page is on trial in two shapes** -- Explorer's details view
-and Program Manager's icon grid -- behind a temporary toolbar in
-`app/projects/page.tsx`. One of them, the toolbar and the `view-` class are to
-be deleted once it is chosen. The trade is that the icon grid has nowhere to
-put a language or a description and does not pretend otherwise.
+**The 1994 projects page keeps both of Explorer's views** -- the details view
+and the icon grid -- and the toolbar switches between them. The choice is
+remembered in `localStorage` under `projects-view`, read after mount so the
+server-rendered markup and the first client render agree, the same way the era
+itself is. The icon grid has nowhere to put a language or a description and
+does not pretend otherwise; that is Explorer's trade, not an omission to fix.
 
 The panel head on `/about` reads `ABOUT.sh | sh` -- the file, then what is
 reading it. The extension tracks the era's shell (`sh`, `bat`, `zsh`), so it

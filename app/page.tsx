@@ -283,9 +283,14 @@ export default function Home() {
   // The threshold is deliberately past a slip of the finger: below it the
   // gesture is nothing, so a tap on the reply button still reads as a tap.
   const DRAG_THRESHOLD = 48
-  // How far off centre the incoming quote starts. Short: it is the tail of a
-  // gesture that has already happened, not a slide of its own.
-  const DRAG_ENTRY = 120
+  // How far off centre the incoming quote starts, and how long it takes to
+  // arrive. Slow enough to be watched: at 300ms it was over before the eye
+  // had followed it, which read as the quote teleporting rather than moving.
+  const DRAG_ENTRY = 170
+  const SLIDE_MS = 540
+  // Falling back to centre is a smaller motion and nothing has changed, so it
+  // does not need as long.
+  const SNAP_MS = 380
   const dragStart = useRef<number | null>(null)
   const slideRef = useRef<HTMLDivElement>(null)
 
@@ -294,15 +299,34 @@ export default function Home() {
   // element is what would make the drag feel worse than not having it. React
   // does not clear inline styles it never set, so the transform survives the
   // re-render that changing quote causes.
-  const slideTo = useCallback((x: number, animate: boolean) => {
+  const slideTo = useCallback((x: number, ms: number) => {
     const el = slideRef.current
     if (!el) return
-    el.style.transition = animate
-      ? 'transform 300ms cubic-bezier(0.2, 0.85, 0.25, 1), opacity 300ms ease-out'
-      : 'none'
+    el.style.transition =
+      ms === 0
+        ? 'none'
+        : `transform ${ms}ms cubic-bezier(0.22, 0.86, 0.3, 1), opacity ${ms}ms ease-out`
     el.style.transform = x === 0 ? '' : `translateX(${x}px)`
     el.style.opacity = x === 0 ? '' : String(1 - Math.min(Math.abs(x) / 460, 0.32))
   }, [])
+
+  // Step, and bring the new quote in from the side it is arriving from. The
+  // arrows go through here too, so clicking one and dragging produce the same
+  // motion rather than a jump and a slide.
+  //
+  // The offset is written with no transition, the browser is forced to take
+  // that as the starting point, and only then does it animate to centre --
+  // otherwise both writes land in one style pass and it slides from wherever
+  // it already was, which is the wrong side.
+  const stepAndSlide = useCallback(
+    (delta: number) => {
+      stepQuote(delta)
+      slideTo(delta > 0 ? DRAG_ENTRY : -DRAG_ENTRY, 0)
+      void slideRef.current?.offsetWidth
+      slideTo(0, SLIDE_MS)
+    },
+    [stepQuote, slideTo],
+  )
 
   // One to one until it has clearly gone far enough, then increasingly less,
   // so the end of a long drag pulls against you instead of flying off.
@@ -319,12 +343,12 @@ export default function Home() {
     if ((event.target as HTMLElement).closest('button, a')) return
     dragStart.current = event.clientX
     event.currentTarget.setPointerCapture(event.pointerId)
-    slideTo(0, false)
+    slideTo(0, 0)
   }
 
   const onDragMove = (event: React.PointerEvent) => {
     if (dragStart.current === null) return
-    slideTo(damp(event.clientX - dragStart.current), false)
+    slideTo(damp(event.clientX - dragStart.current), 0)
   }
 
   const onDragEnd = (event: React.PointerEvent) => {
@@ -335,21 +359,13 @@ export default function Home() {
     const moved = event.clientX - from
     if (quote === null || Math.abs(moved) < DRAG_THRESHOLD) {
       // Not far enough to count, so it falls back to where it started.
-      slideTo(0, true)
+      slideTo(0, SNAP_MS)
       return
     }
 
     // Dragging left pulls the next quote in from the right, which is the way
     // every carousel that has ever been swiped behaves.
-    const forward = moved < 0
-    stepQuote(forward ? 1 : -1)
-    // Put the incoming quote where it is coming from with no transition, force
-    // the browser to take that as the starting point, and only then animate to
-    // centre -- otherwise both writes land in one style pass and it slides
-    // from wherever the drag ended, which is the wrong side.
-    slideTo(forward ? DRAG_ENTRY : -DRAG_ENTRY, false)
-    void slideRef.current?.offsetWidth
-    slideTo(0, true)
+    stepAndSlide(moved < 0 ? 1 : -1)
   }
 
   return (
@@ -510,14 +526,14 @@ export default function Home() {
         onPointerUp={onDragEnd}
         onPointerCancel={() => {
           dragStart.current = null
-          slideTo(0, true)
+          slideTo(0, SNAP_MS)
         }}
         className={`quote-drag w-full mx-auto mt-4 [@media(max-height:700px)]:mt-2 sm:mt-6 [@media(min-width:768px)_and_(min-height:700px)]:absolute [@media(min-width:768px)_and_(min-height:700px)]:inset-x-0 [@media(min-width:768px)_and_(min-height:700px)]:bottom-10 [@media(min-width:768px)_and_(min-height:700px)]:mt-0 flex items-start md:items-center gap-0.5 sm:gap-2 transition-[max-width] duration-500 ${
           riffState === 'idle' ? 'max-w-2xl' : 'max-w-2xl md:max-w-5xl'
         }`}
       >
         <button
-          onClick={() => stepQuote(-1)}
+          onClick={() => stepAndSlide(-1)}
           disabled={quote === null}
           aria-label="Previous quote"
           className="shrink-0 mt-8 md:mt-0 inline-flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-full text-muted-foreground hover:text-foreground hover:bg-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-0"
@@ -602,7 +618,7 @@ export default function Home() {
         </div>
 
         <button
-          onClick={() => stepQuote(1)}
+          onClick={() => stepAndSlide(1)}
           disabled={quote === null}
           aria-label="Next quote"
           className="shrink-0 mt-8 md:mt-0 inline-flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-full text-muted-foreground hover:text-foreground hover:bg-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-0"

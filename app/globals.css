@@ -1899,8 +1899,17 @@
       0 0 6px rgb(0 0 0 / 0.55);
   }
 
-  .era-retro .scry {
-    color: #ffe9a8;
+  /* Navy, like the rotating word and everything else this era points at. It
+     stands on the wallpaper rather than inside the window, so the shadow under
+     it has to run the other way: a light halo holds dark text off a green
+     hill, where the dark one every other control here uses would only muddy
+     it. Reaches past .era-retro .quote-drag button, which is more specific
+     than a bare .scry and would otherwise keep its shadow. */
+  .era-retro .quote-drag .scry {
+    color: #23306a;
+    text-shadow:
+      0 1px 0 rgb(255 255 255 / 0.65),
+      0 0 7px rgb(255 255 255 / 0.6);
   }
 
   /* Navy, which is this era's accent -- the title bar, the selection, the
