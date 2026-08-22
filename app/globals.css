@@ -798,6 +798,14 @@
       display: none;
     }
 
+    /* The wordmark goes on a phone. Every page says whose site this is
+       already, and in a bar this narrow it was the thing crowding out the two
+       controls that actually do something. The switch takes its place at the
+       leading edge; the menu button keeps the trailing one. */
+    .site-brand {
+      display: none;
+    }
+
     .era-pick {
       display: inline-flex;
       align-items: center;
@@ -828,7 +836,7 @@
     /* Wide enough for the longest of the three names, so stepping through
        them does not shunt the wordmark and the menu button around. */
     .era-pick-name {
-      min-width: 4.75rem;
+      min-width: 5.5rem;
       font-size: 0.78rem;
       text-align: center;
     }
@@ -939,8 +947,26 @@
     border-bottom: 2px solid var(--case-lo);
   }
 
+  /* Measured 8.72:1 against the beige, so the colour was never the problem:
+     what was missing is that it did not look like a button. Two-pixel strokes
+     floating on a bar read as a mark rather than a control, and this is the
+     one era where every control announces itself with an edge. */
   .era-retro .era-menu-button {
+    background: var(--case);
+    border-top: 2px solid var(--case-hi);
+    border-left: 2px solid var(--case-hi);
+    border-right: 2px solid var(--case-lo);
+    border-bottom: 2px solid var(--case-lo);
+    border-radius: 0;
     color: var(--case-ink);
+  }
+
+  .era-retro .era-menu-button:active {
+    border-color: var(--case-lo) var(--case-hi) var(--case-hi) var(--case-lo);
+  }
+
+  .era-retro .era-menu-button svg {
+    stroke-width: 2.5;
   }
 
   .era-retro .site-footer {
@@ -1046,29 +1072,20 @@
      Nothing here applies from md up, so the listing a desktop sees is
      untouched. */
   @media (max-width: 767px) {
-    /* Both of the older eras take this shape on a phone, for the same reason
-       and by the same rules -- 1969's listing and 1994's seven-column details
-       view are the same wide-screen form wearing different chrome. Each keeps
-       its own palette and its own window; only the arrangement of a
-       repository changes. */
-    .era-early .page .repo-mode,
-    .era-retro .page .repo-mode,
-    .era-retro .page .repo-icon {
-      display: none;
-    }
+    /* 1969's listing and 1994's *details* view are the same wide-screen form
+       wearing different chrome, and neither survives 390px. Both lay a
+       repository out the newest era's way down here, each keeping its own
+       palette and window.
 
-    /* And the view toggle goes with them: there is only one layout down here,
-       so a control offering two would be lying. Named by page rather than
-       bare, which both leaves the photo viewer's toolbar alone and gives this
-       the third class it needs to beat the rule that shows it -- that rule is
-       further down the file, and at equal weight the later one wins. */
-    .era-retro .page-projects .win-toolbar {
+       The icon grid is not touched. A grid of small tiles is already a phone
+       shape -- it was only ever the seven-column view that failed -- so the
+       toolbar stays and both views remain worth switching between. */
+    .era-early .page .repo-mode,
+    .era-retro .view-details .repo-mode {
       display: none;
     }
 
     .era-early .page .repo-list,
-    .era-retro .page .repo-list,
-    .era-retro .view-icons .repo-list,
     .era-retro .view-details .repo-list {
       display: block;
       gap: 0;
@@ -1078,7 +1095,7 @@
     }
 
     .era-early .page .repo,
-    .era-retro .page .repo {
+    .era-retro .view-details .repo {
       display: flex;
       flex-wrap: wrap;
       align-items: baseline;
@@ -1093,12 +1110,12 @@
       border-bottom: 1px dashed var(--p-dim);
     }
 
-    .era-retro .page .repo {
+    .era-retro .view-details .repo {
       border-bottom: 1px solid #cdc7b6;
     }
 
     .era-early .page .repo-name,
-    .era-retro .page .repo-name {
+    .era-retro .view-details .repo-name {
       order: 1;
       flex: 1 0 100%;
       overflow: visible;
@@ -1109,7 +1126,7 @@
     }
 
     .era-early .page .repo-desc,
-    .era-retro .page .repo-desc {
+    .era-retro .view-details .repo-desc {
       order: 2;
       flex: 1 0 100%;
       margin: 0.15rem 0 0.3rem;
@@ -1119,28 +1136,24 @@
     }
 
     .era-early .page .repo-lang,
-    .era-retro .page .repo-lang {
+    .era-retro .view-details .repo-lang {
       order: 3;
       flex: 0 0 auto;
       overflow: visible;
     }
 
     .era-early .page .repo-stat,
-    .era-retro .page .repo-stat {
+    .era-retro .view-details .repo-stat {
       order: 4;
       display: inline-flex;
     }
 
-    .era-retro .page .repo-size,
-    .era-retro .page .repo-modified {
+    .era-retro .view-details .repo-size,
+    .era-retro .view-details .repo-modified {
       order: 5;
       flex: 0 0 auto;
       overflow: visible;
       opacity: 0.7;
-    }
-
-    .era-retro .page .repo-open {
-      display: none;
     }
   }
 

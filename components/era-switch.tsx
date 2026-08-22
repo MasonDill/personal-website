@@ -51,7 +51,7 @@ export function EraSwitch({ id, className = '' }: { id: string; className?: stri
           <span className="sr-only">Earlier era</span>
         </button>
         <span className="era-pick-name" aria-live="polite">
-          {SHELL[era].label}
+          {SHELL[era].name}
         </span>
         <button
           type="button"
@@ -85,7 +85,7 @@ export function EraSwitch({ id, className = '' }: { id: string; className?: stri
         step={1}
         value={index}
         onChange={(e) => travel(ERAS[Number(e.target.value)])}
-        aria-valuetext={`${SHELL[era].year}, ${SHELL[era].label}`}
+        aria-valuetext={`${SHELL[era].name} — ${SHELL[era].label}, ${SHELL[era].year}`}
       />
       <button
         type="button"

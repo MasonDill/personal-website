@@ -361,14 +361,15 @@ the folder glyph are 1994's; `.page-title` is today's; `.meter` is 1969's. The
 the thing the whole conceit is built on.
 
 **A directory listing is a wide-screen shape, and so is a details view.**
-Below `md` both older eras lay a repository out the newest one's way -- name,
-description, then a line of facts -- while keeping their own palette, window
-and prompt. 1969's mode column ate a third of a 390px screen and its entries
-wrapped into ragged blocks of wildly different heights (46, 26, 96, 142, 94,
-214 for six consecutive rows); 1994's seven columns are the same problem
-wearing different chrome. The view toggle goes too, since only one layout
-exists down there and a control offering two would be lying. All of it is
-inside a `max-width: 767px` block, so both desktop layouts are untouched.
+Below `md` 1969's listing and 1994's *details* view lay a repository out the
+newest era's way -- name, description, then a line of facts -- while keeping
+their own palette, window and prompt. 1969's mode column ate a third of a
+390px screen and its entries wrapped into ragged blocks of wildly different
+heights (46, 26, 96, 142, 94, 214 for six consecutive rows); 1994's seven
+columns are the same problem wearing different chrome. **The icon grid is not
+touched**: a grid of small tiles is already a phone shape, so it and its
+toolbar stay. All of it is inside a `max-width: 767px` block, so both desktop
+layouts are untouched.
 
 **macOS puts its window buttons at the leading edge.** 1994's go on the right;
 today's go on the left. Same three spans in the same order in the markup --
@@ -526,14 +527,21 @@ Rules that are load-bearing here:
   the whole rule -- so each is written out separately and reads `--track-*` /
   `--thumb-*` set once per era. Adding an era is a block of variables; editing
   a value in only one of the four rules is the mistake to watch for.
-- **A phone gets a stepper, not the slider.** `.era-pick` and `.era-switch`
-  are both in the markup and exactly one of them is ever laid out, so the
-  header from `md` up is byte-for-byte what it was. The stepper **names** the
-  era rather than dating it -- `SHELL[era].label`, so Unix / Windows / macOS.
-  A year is a fact about the machine, not about what is on the screen, and
-  three unlabelled stops on a track say nothing at all. The name has a fixed
-  width, wide enough for the longest of the three, so stepping does not shunt
-  the wordmark and the menu button around.
+- **A phone gets a stepper, not the slider**, and the wordmark gets out of
+  its way. `.era-pick` and `.era-switch` are both in the markup and exactly
+  one of them is ever laid out, so the header from `md` up is byte-for-byte
+  what it was. Below `md` the site name is hidden -- every page already says
+  whose site this is, and in a 320px bar it was crowding the two controls that
+  do something -- so the switch takes the leading edge and the menu button
+  keeps the trailing one.
+- **The eras are named, not dated and not branded.** `SHELL[era].name`:
+  Phosphor, Bevel, Hairline. Each names the thing its interface is physically
+  made of. Naming the systems they quote turns the site into a list of other
+  people's products, and a year is a fact about the machine rather than about
+  what is on the screen. `label` and `year` stay for the screen reader, where
+  the concrete referent is worth more -- the slider announces "Phosphor —
+  Unix, 1969". The name has a fixed width, wide enough for the longest of the
+  three, so stepping does not shunt the header around.
 - **One instance, in the header, at every width.** It has been three things:
   a bar fixed to the bottom edge on a phone (which cost 52px of a screen the
   home page has budgeted to one, and which pinned itself to the bottom of the
