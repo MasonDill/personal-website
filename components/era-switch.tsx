@@ -87,6 +87,9 @@ export function EraSwitch({ id, className = '' }: { id: string; className?: stri
         >
           <span className="sr-only">Later era</span>
         </button>
+        <span className="era-switch-name" aria-live="polite">
+          {SHELL[era].name}
+        </span>
       </div>
     </>
   )
