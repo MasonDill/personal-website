@@ -192,6 +192,18 @@ export default function Home() {
     return () => {
       clearInterval(intervalId)
       if (settleTimer.current) clearTimeout(settleTimer.current)
+      // Clearing that timeout would otherwise abandon a change that was in
+      // flight: the rows stay dealt and `spinning` stays true, so 1994's list
+      // hangs open for good and 1969 never blooms back. Settle it by hand.
+      //
+      // From the reel rather than from the cursor, which is -1 until the first
+      // tick. This cleanup runs well before that: the era arrives from
+      // localStorage just after mount, so the very first thing it did was
+      // write passionOrder[-1] -- undefined -- into the reel and blank the
+      // word until the next change three seconds later.
+      setSpinning(false)
+      setReel((prev) => (prev.length > 1 ? [prev[prev.length - 1]] : prev))
+      setReelIndex(0)
     }
     // Changing era restarts the interval, which is right: the new era's change
     // takes a different length of time and deals a different number of rows.
@@ -266,8 +278,41 @@ export default function Home() {
 
   const quote = quoteIndex === null ? null : quotes[quoteIndex]
 
+  // Dragging the quote sideways steps it, the same as the arrows do. Pointer
+  // events rather than touch, so a mouse drag and a swipe are one code path.
+  // The threshold is deliberately past a slip of the finger: below it the
+  // gesture is nothing, so a tap on the reply button still reads as a tap.
+  const DRAG_THRESHOLD = 48
+  const dragStart = useRef<number | null>(null)
+
+  const onDragStart = (event: React.PointerEvent) => {
+    // Let a real control have the gesture: the arrows and the reply button
+    // are inside this region and a drag beginning on one is a click.
+    if ((event.target as HTMLElement).closest('button, a')) return
+    dragStart.current = event.clientX
+  }
+
+  const onDragEnd = (event: React.PointerEvent) => {
+    const from = dragStart.current
+    dragStart.current = null
+    if (from === null || quote === null) return
+    const moved = event.clientX - from
+    if (Math.abs(moved) < DRAG_THRESHOLD) return
+    // Dragging left pulls the next quote in from the right, which is the way
+    // every carousel that has ever been swiped behaves.
+    stepQuote(moved < 0 ? 1 : -1)
+  }
+
   return (
-    <main className="relative flex-1 flex flex-col px-4 sm:px-6 lg:px-8 py-4 [@media(max-height:700px)]:py-3 sm:py-10">
+    <main className="relative isolate flex-1 flex flex-col px-4 sm:px-6 lg:px-8 py-4 [@media(max-height:700px)]:py-3 sm:py-10">
+      {/* 1969 alone draws this: a trace running behind the page on a
+          graticule, which is what the decade's instruments actually showed.
+          Absolutely positioned, so it costs the one-screen budget nothing. */}
+      <div className="scope" aria-hidden="true">
+        <svg className="scope-svg" viewBox="0 0 100 40" preserveAspectRatio="none">
+          <path className="scope-trace" d="M0,20 Q5,6 10,20 Q15,34 20,20 Q25,6 30,20 Q35,34 40,20 Q45,6 50,20 Q55,34 60,20 Q65,6 70,20 Q75,34 80,20 Q85,6 90,20 Q95,34 100,20 Q105,6 110,20 Q115,34 120,20 Q125,6 130,20 Q135,34 140,20 Q145,6 150,20 Q155,34 160,20 Q165,6 170,20 Q175,34 180,20 Q185,6 190,20 Q195,34 200,20" />
+        </svg>
+      </div>
       {/* The hero takes every row the quote does not, and centres itself in
           it. That is what puts the headline in the middle of a phone screen
           instead of against the top, and it is also what makes the reply
@@ -322,10 +367,6 @@ export default function Home() {
             >
               {settledPassion}
             </span>
-            {/* The focus rectangle 1994 steps down its open list. Present in
-                every era's markup and drawn by none of the others, the way the
-                window buttons are. */}
-            <span aria-hidden="true" className="reel-mark" />
             <span
               aria-hidden="true"
               className={`reel-track absolute inset-x-0 top-0 ${spinning ? 'reel-spin' : ''}`}
@@ -338,6 +379,25 @@ export default function Home() {
                   {passion}
                 </span>
               ))}
+              {/* 1994's selection. A highlight has to be white on navy, and
+                  there is no way to recolour one row of a list from outside
+                  it -- so this is a second copy of the list, clipped to a
+                  single row and painted the other way round. The bar steps
+                  down the list while the copy inside it slides up by exactly
+                  as much, so what shows through is always the row it is
+                  sitting on. Every other era leaves it undrawn. */}
+              <span className="reel-mark">
+                <span className="reel-mark-track">
+                  {reel.map((passion, i) => (
+                    <span
+                      key={`mark-${passion}-${i}`}
+                      className="reel-row block whitespace-nowrap text-center md:text-left"
+                    >
+                      {passion}
+                    </span>
+                  ))}
+                </span>
+              </span>
             </span>
             <span className="sr-only">{settledPassion}</span>
           </span>
@@ -365,7 +425,12 @@ export default function Home() {
           as a exchange between equals rather than a footnote under a
           quotation. Below md there is no room for that, so they stack. */}
       <div
-        className={`w-full mx-auto mt-4 [@media(max-height:700px)]:mt-2 sm:mt-6 [@media(min-width:768px)_and_(min-height:700px)]:absolute [@media(min-width:768px)_and_(min-height:700px)]:inset-x-0 [@media(min-width:768px)_and_(min-height:700px)]:bottom-10 [@media(min-width:768px)_and_(min-height:700px)]:mt-0 flex items-start md:items-center gap-0.5 sm:gap-2 transition-[max-width] duration-500 ${
+        onPointerDown={onDragStart}
+        onPointerUp={onDragEnd}
+        onPointerCancel={() => {
+          dragStart.current = null
+        }}
+        className={`quote-drag w-full mx-auto mt-4 [@media(max-height:700px)]:mt-2 sm:mt-6 [@media(min-width:768px)_and_(min-height:700px)]:absolute [@media(min-width:768px)_and_(min-height:700px)]:inset-x-0 [@media(min-width:768px)_and_(min-height:700px)]:bottom-10 [@media(min-width:768px)_and_(min-height:700px)]:mt-0 flex items-start md:items-center gap-0.5 sm:gap-2 transition-[max-width] duration-500 ${
           riffState === 'idle' ? 'max-w-2xl' : 'max-w-2xl md:max-w-5xl'
         }`}
       >

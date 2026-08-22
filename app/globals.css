@@ -1129,6 +1129,56 @@
 
   /* ---- 1969: an instrument, because that is what the decade had ---- */
 
+  /* A trace on a graticule, running behind the home page. It is the era's
+     other half: everything else here is a machine that prints characters,
+     and this is the one that draws a voltage. Absolutely positioned and
+     behind everything, so it costs the one-screen budget nothing. */
+  .scope {
+    display: none;
+  }
+
+  .era-early .scope {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    background-image:
+      repeating-linear-gradient(90deg, rgb(31 143 69 / 0.16) 0 1px, transparent 1px 3.5rem),
+      repeating-linear-gradient(180deg, rgb(31 143 69 / 0.16) 0 1px, transparent 1px 3.5rem);
+  }
+
+  /* Twice the width of what shows, so sliding it by exactly one period puts
+     an identical curve where the last one was and the loop has no seam. */
+  .era-early .scope-svg {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 200%;
+    height: 9rem;
+    animation: scope-sweep 6s linear infinite;
+  }
+
+  .era-early .scope-trace {
+    fill: none;
+    stroke: var(--p);
+    stroke-width: 1.4;
+    opacity: 0.4;
+    vector-effect: non-scaling-stroke;
+    filter: drop-shadow(0 0 4px rgb(67 255 122 / 0.7));
+  }
+
+  @keyframes scope-sweep {
+    from {
+      transform: translate(0, -50%);
+    }
+    to {
+      transform: translate(-10%, -50%);
+    }
+  }
+
+
   /* Sparingly, and only where a machine of the period would actually have put
      one: this is the readout that says work is happening. A digital spinner in
      1969 is an anachronism; a needle is not. */
@@ -1318,17 +1368,20 @@
     border-left: 1px solid var(--case-hi);
   }
 
+  /* Seven columns, and the row has exactly seven visible children. Get that
+     count wrong and every column after the mistake is shifted one to the
+     right, which is what the folder icon did before it became a mark on the
+     name. */
+  .era-retro .view-details .repo-list,
+  .era-retro .view-details .repo-head {
+    --cols: minmax(0, 1.4fr) minmax(0, 0.6fr) minmax(0, 0.4fr) minmax(0, 0.55fr)
+      minmax(0, 0.34fr) minmax(0, 0.34fr) minmax(0, 1.25fr);
+  }
+
   .era-retro .view-details .repo-list {
-    --cols: minmax(0, 1.5fr) minmax(0, 0.7fr) minmax(0, 0.45fr) minmax(0, 0.6fr)
-      minmax(0, 1.6fr);
     display: block;
     margin-top: 0;
     gap: 0;
-  }
-
-  .era-retro .view-details .repo-head {
-    --cols: minmax(0, 1.5fr) minmax(0, 0.7fr) minmax(0, 0.45fr) minmax(0, 0.6fr)
-      minmax(0, 1.6fr);
   }
 
   .era-retro .view-details .repo {
@@ -1392,8 +1445,13 @@
     white-space: nowrap;
   }
 
+  .era-retro .view-details .repo-stat {
+    display: inline-flex;
+    font-size: 0.78rem;
+    opacity: 1;
+  }
+
   .era-retro .view-details .repo-mode,
-  .era-retro .view-details .repo-stat,
   .era-retro .view-details .repo-open {
     display: none;
   }
@@ -1410,12 +1468,30 @@
     padding: 0.5rem;
   }
 
+  /* Wrapping rather than a column, so the two counts share a line under the
+     name instead of stacking into two. */
   .era-retro .view-icons .repo {
     display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.35rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: baseline;
+    gap: 0.3rem 0.5rem;
     text-align: center;
+  }
+
+  .era-retro .view-icons .repo-icon,
+  .era-retro .view-icons .repo-name {
+    flex: 1 0 100%;
+  }
+
+  .era-retro .view-icons .repo-icon {
+    margin: 0 auto;
+  }
+
+  .era-retro .view-icons .repo-stat {
+    display: inline-flex;
+    font-size: 0.68rem;
+    opacity: 0.8;
   }
 
   .era-retro .view-icons .repo-icon {
@@ -1439,7 +1515,6 @@
   .era-retro .view-icons .repo-lang,
   .era-retro .view-icons .repo-size,
   .era-retro .view-icons .repo-modified,
-  .era-retro .view-icons .repo-stat,
   .era-retro .view-icons .repo-desc,
   .era-retro .view-icons .repo-open {
     display: none;
@@ -1620,6 +1695,16 @@
     text-align: center;
   }
 
+  /* The quote can be dragged sideways to step it. Horizontal panning has to
+     be handed to the page rather than the browser, or a swipe scrolls instead
+     of stepping; vertical scrolling is left alone. Selecting text mid-drag
+     reads as a mistake, so it is off inside the region. */
+  .quote-drag {
+    touch-action: pan-y;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
   /* ---- the home page ---- */
 
   /* The home page keeps its layout: it is budgeted to one screen and that
@@ -1684,7 +1769,17 @@
      line box and the home page's one-screen height budget is unchanged. */
   .reel {
     --row: 1.75rem;
+    /* One clock for the whole change. The width transition below runs on it
+       too: at a fixed 1400ms it outlasted the 900ms eras by half a second, so
+       the word sat clipped in a box still on its way to the right size. That
+       is what made the newer eras look broken. Must match SPIN_MS. */
+    --reel-ms: 1400ms;
     height: var(--row);
+  }
+
+  .era-early .reel,
+  .era-retro .reel {
+    --reel-ms: 900ms;
   }
 
   .reel-row {
@@ -1776,7 +1871,7 @@
   @media (min-width: 768px) {
     .reel {
       width: var(--w, auto);
-      transition: width 1400ms cubic-bezier(0.1, 0.78, 0.16, 1);
+      transition: width var(--reel-ms) cubic-bezier(0.1, 0.78, 0.16, 1);
     }
   }
 
@@ -1794,7 +1889,7 @@
      is a hard step at 45%, in the middle of the collapse, so neither word is
      legible at the moment it changes. */
   .era-early .reel-spin {
-    animation: reel-cut 900ms both;
+    animation: reel-cut var(--reel-ms) both;
   }
 
   @keyframes reel-cut {
@@ -1810,7 +1905,7 @@
 
   .era-early .reel-land {
     transform-origin: 50% 50%;
-    animation: reel-crt 900ms both;
+    animation: reel-crt var(--reel-ms) both;
   }
 
   @keyframes reel-crt {
@@ -1863,17 +1958,18 @@
     right: auto;
     width: max-content;
     min-width: 100%;
-    padding: 1px;
     overflow: hidden;
     background: #fff;
-    box-shadow:
-      inset 0 0 0 1px #111,
-      3px 3px 0 rgb(0 0 0 / 0.3);
+    /* A real border rather than an inset shadow: the selection bar is
+       positioned against this element's padding box, so a drawn-in edge would
+       have put it a pixel out from the rows it has to line up with. */
+    border: 1px solid #111;
+    box-shadow: 3px 3px 0 rgb(0 0 0 / 0.3);
     color: #111;
     text-align: left;
     animation:
-      reel-drop 900ms both,
-      reel-pick 900ms both;
+      reel-drop var(--reel-ms) both,
+      reel-pick var(--reel-ms) both;
   }
 
   .era-retro .reel-spin .reel-row {
@@ -1907,23 +2003,39 @@
     }
   }
 
-  /* A dotted rectangle rather than a filled bar: a filled selection wants
-     white text on navy, and there is no way to recolour one row of a list
-     from outside it. The focus rectangle is as period-correct and needs
-     nothing from the row underneath. */
-  .era-retro .reel-land .reel-mark {
+  /* Windows' selection: white on navy. The bar is a second copy of the list
+     clipped to one row, so the row under it can be painted the other way
+     round without reaching into the list itself. Bar and copy move on the
+     same clock in opposite directions and by the same amount, which is what
+     keeps the right word showing through. */
+  .era-retro .reel-spin .reel-mark {
     display: block;
     position: absolute;
-    top: 1px;
-    left: 1px;
-    right: 1px;
+    top: 0;
+    left: 0;
+    right: 0;
     z-index: 2;
     height: var(--row);
-    outline: 1px dotted #111;
-    outline-offset: -2px;
-    animation: reel-mark 900ms both;
+    overflow: hidden;
+    background: #000080;
+    color: #fff;
+    animation: reel-mark var(--reel-ms) both;
   }
 
+  .era-retro .reel-spin .reel-mark-track {
+    display: block;
+    animation: reel-mark-track var(--reel-ms) both;
+  }
+
+  .era-retro .reel-spin .reel-mark .reel-row {
+    padding: 0 0.35rem;
+    text-align: left;
+  }
+
+  /* The bar is left on the chosen row while the list shuts. It rides inside
+     the track, so the jump the track makes at 78% cancels the bar's own
+     offset exactly and the selection ends up in the closed field -- which is
+     what a combo box does. */
   @keyframes reel-mark {
     0%,
     16% {
@@ -1936,13 +2048,28 @@
       animation-timing-function: steps(4, end);
     }
     74%,
-    78% {
+    92% {
       transform: translateY(calc(var(--i, 0) * var(--row)));
       opacity: 1;
     }
-    79%,
     100% {
+      transform: translateY(calc(var(--i, 0) * var(--row)));
       opacity: 0;
+    }
+  }
+
+  @keyframes reel-mark-track {
+    0%,
+    16% {
+      transform: translateY(0);
+    }
+    17% {
+      transform: translateY(0);
+      animation-timing-function: steps(4, end);
+    }
+    74%,
+    100% {
+      transform: translateY(calc(var(--i, 0) * var(--row) * -1));
     }
   }
 

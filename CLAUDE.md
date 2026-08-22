@@ -364,6 +364,19 @@ the thing the whole conceit is built on.
 from the GitHub API (`size`, `updated_at`), not decoration. A column wanting a
 value the API does not return is a reason to drop the column, not invent one.
 
+**1969's home page has a trace running behind it** on a graticule -- the era's
+other half, since everything else in it is a machine that prints characters and
+this is the one that draws a voltage. It is absolutely positioned behind the
+content and costs the one-screen budget nothing. `main` carries `isolate` so
+the trace's negative z-index stays inside it rather than sinking behind the
+era's own background.
+
+**The quote can be dragged sideways as well as stepped with the arrows.**
+Pointer events, so a mouse drag and a swipe are one path; `touch-action: pan-y`
+hands horizontal panning to the page while leaving vertical scrolling alone. A
+drag starting on a button or a link is left to that control, and anything under
+48px is not a gesture -- otherwise a tap on the reply button reads as a swipe.
+
 **1969 gets an analogue instrument where a machine of the decade would have
 had one** -- `.meter`, a swept needle, standing in for a spinner while
 `/projects` loads and while `/contact` sends. Sparingly: it is a readout that
@@ -438,6 +451,23 @@ Rules that are load-bearing here:
   and the home page is the one that matters, because its budget is a single
   screen and the bar has to come out of that budget rather than sit on top of
   the footer.
+- **The reel's width transition runs on the same clock as its animation.**
+  `--reel-ms` is set per era and used by both; `SPIN_MS` in `app/page.tsx` has
+  to match it. Left at a fixed 1400ms it outlasted the two 900ms eras by half
+  a second, so the word sat clipped inside a box still on its way to the right
+  width. That is what "the 1994 reel is shotty" turned out to be.
+- **The interval's cleanup settles the reel from the reel, not from
+  `passionCursor`.** The cursor is -1 until the first tick, and this cleanup
+  runs well before that: the era arrives from `localStorage` just after mount,
+  which changes the effect's dependency, so the first thing it did was write
+  `passionOrder[-1]` -- undefined -- into the reel and blank the word for three
+  seconds. It must also still run: without it a change caught in flight by an
+  era switch never settles, and 1994's list hangs open for good.
+- **1994's selection is a second copy of the list.** A Windows highlight is
+  white on navy, and there is no way to recolour one row of a list from
+  outside it, so the bar is a duplicate of the rows clipped to a single row and
+  painted the other way round. Bar and copy move on the same clock in opposite
+  directions by the same amount; break that and the bar shows the wrong word.
 - **The rotating word on the home page re-measures when the era changes.** It
   is sized in measured pixels and every era sets a different font, so without
   `era` in that effect's dependencies the word is clipped by the width the

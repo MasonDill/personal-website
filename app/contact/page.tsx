@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
-import { Mail, MapPin, Github, Linkedin, Twitter } from 'lucide-react'
+import { Mail, MapPin, Github, Linkedin } from 'lucide-react'
 import HCaptcha from '@hcaptcha/react-hcaptcha'
 
 import { CommandLine, Head } from '@/components/era-chrome'
@@ -188,9 +188,13 @@ export default function ContactPage() {
                 <Linkedin className="h-5 w-5" aria-hidden="true" />
                 <span className="icon-label">LinkedIn</span>
               </a>
-              <a href="https://x.com/TheFlow49077635" className="icon-link" aria-label="Twitter">
-                <Twitter className="h-5 w-5" aria-hidden="true" />
-                <span className="icon-label">Twitter</span>
+              <a href="https://x.com/TheFlow49077635" className="icon-link" aria-label="X">
+                {/* Drawn here rather than taken from lucide, which still ships
+                    the bird. */}
+                <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                </svg>
+                <span className="icon-label">X</span>
               </a>
               <a href="https://leetcode.com/u/MasonDill/" className="icon-link" aria-label="LeetCode">
                 <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">

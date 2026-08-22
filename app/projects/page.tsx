@@ -111,6 +111,8 @@ export default function Projects() {
             <span className="repo-head-lang">Type</span>
             <span className="repo-head-size">Size</span>
             <span className="repo-head-modified">Modified</span>
+            <span className="repo-head-stars">Stars</span>
+            <span className="repo-head-forks">Forks</span>
             <span className="repo-head-desc">Description</span>
           </div>
 
