@@ -1903,9 +1903,13 @@
     color: #ffe9a8;
   }
 
-  /* The reel is inside the window, where there is no wallpaper to fight. */
+  /* Navy, which is this era's accent -- the title bar, the selection, the
+     focus of anything Windows drew. The word used to be a pale yellow chosen
+     against flat teal, and once the hero moved inside a beige window that was
+     pale on beige: the one word on the page meant to stand out was the hardest
+     thing on it to read. */
   .era-retro .reel {
-    color: #ffe9a8;
+    color: #23306a;
   }
 
   .era-early .quote,
@@ -2200,6 +2204,11 @@
      the track, so the jump the track makes at 78% cancels the bar's own
      offset exactly and the selection ends up in the closed field -- which is
      what a combo box does. */
+  /* The stepping finishes at 58%, not 74%. It used to land on the last row
+     barely a frame before the list began to shut, so what you saw selected was
+     whichever row it was passing through -- and the word left in the box was
+     the one after it. The travel is the same; it just arrives in time to be
+     read as a choice, and then sits there while the list closes on it. */
   @keyframes reel-mark {
     0%,
     16% {
@@ -2211,7 +2220,7 @@
       opacity: 1;
       animation-timing-function: steps(4, end);
     }
-    74%,
+    58%,
     92% {
       transform: translateY(calc(var(--i, 0) * var(--row)));
       opacity: 1;
@@ -2222,6 +2231,8 @@
     }
   }
 
+  /* Lockstep with the bar above, in the opposite direction and by the same
+     amount. Change one of these and the highlight shows the wrong word. */
   @keyframes reel-mark-track {
     0%,
     16% {
@@ -2231,7 +2242,7 @@
       transform: translateY(0);
       animation-timing-function: steps(4, end);
     }
-    74%,
+    58%,
     100% {
       transform: translateY(calc(var(--i, 0) * var(--row) * -1));
     }

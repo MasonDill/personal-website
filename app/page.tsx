@@ -283,24 +283,73 @@ export default function Home() {
   // The threshold is deliberately past a slip of the finger: below it the
   // gesture is nothing, so a tap on the reply button still reads as a tap.
   const DRAG_THRESHOLD = 48
+  // How far off centre the incoming quote starts. Short: it is the tail of a
+  // gesture that has already happened, not a slide of its own.
+  const DRAG_ENTRY = 120
   const dragStart = useRef<number | null>(null)
+  const slideRef = useRef<HTMLDivElement>(null)
 
-  const onDragStart = (event: React.PointerEvent) => {
+  // Driven straight at the node rather than through state. A pointermove
+  // fires every frame, and re-rendering this page that often to move one
+  // element is what would make the drag feel worse than not having it. React
+  // does not clear inline styles it never set, so the transform survives the
+  // re-render that changing quote causes.
+  const slideTo = useCallback((x: number, animate: boolean) => {
+    const el = slideRef.current
+    if (!el) return
+    el.style.transition = animate
+      ? 'transform 300ms cubic-bezier(0.2, 0.85, 0.25, 1), opacity 300ms ease-out'
+      : 'none'
+    el.style.transform = x === 0 ? '' : `translateX(${x}px)`
+    el.style.opacity = x === 0 ? '' : String(1 - Math.min(Math.abs(x) / 460, 0.32))
+  }, [])
+
+  // One to one until it has clearly gone far enough, then increasingly less,
+  // so the end of a long drag pulls against you instead of flying off.
+  const damp = (moved: number) => {
+    const free = 150
+    const size = Math.abs(moved)
+    const pulled = size <= free ? size : free + (size - free) * 0.28
+    return Math.sign(moved) * pulled
+  }
+
+  const onDragStart = (event: React.PointerEvent<HTMLDivElement>) => {
     // Let a real control have the gesture: the arrows and the reply button
     // are inside this region and a drag beginning on one is a click.
     if ((event.target as HTMLElement).closest('button, a')) return
     dragStart.current = event.clientX
+    event.currentTarget.setPointerCapture(event.pointerId)
+    slideTo(0, false)
+  }
+
+  const onDragMove = (event: React.PointerEvent) => {
+    if (dragStart.current === null) return
+    slideTo(damp(event.clientX - dragStart.current), false)
   }
 
   const onDragEnd = (event: React.PointerEvent) => {
     const from = dragStart.current
     dragStart.current = null
-    if (from === null || quote === null) return
+    if (from === null) return
+
     const moved = event.clientX - from
-    if (Math.abs(moved) < DRAG_THRESHOLD) return
+    if (quote === null || Math.abs(moved) < DRAG_THRESHOLD) {
+      // Not far enough to count, so it falls back to where it started.
+      slideTo(0, true)
+      return
+    }
+
     // Dragging left pulls the next quote in from the right, which is the way
     // every carousel that has ever been swiped behaves.
-    stepQuote(moved < 0 ? 1 : -1)
+    const forward = moved < 0
+    stepQuote(forward ? 1 : -1)
+    // Put the incoming quote where it is coming from with no transition, force
+    // the browser to take that as the starting point, and only then animate to
+    // centre -- otherwise both writes land in one style pass and it slides
+    // from wherever the drag ended, which is the wrong side.
+    slideTo(forward ? DRAG_ENTRY : -DRAG_ENTRY, false)
+    void slideRef.current?.offsetWidth
+    slideTo(0, true)
   }
 
   return (
@@ -457,9 +506,11 @@ export default function Home() {
           quotation. Below md there is no room for that, so they stack. */}
       <div
         onPointerDown={onDragStart}
+        onPointerMove={onDragMove}
         onPointerUp={onDragEnd}
         onPointerCancel={() => {
           dragStart.current = null
+          slideTo(0, true)
         }}
         className={`quote-drag w-full mx-auto mt-4 [@media(max-height:700px)]:mt-2 sm:mt-6 [@media(min-width:768px)_and_(min-height:700px)]:absolute [@media(min-width:768px)_and_(min-height:700px)]:inset-x-0 [@media(min-width:768px)_and_(min-height:700px)]:bottom-10 [@media(min-width:768px)_and_(min-height:700px)]:mt-0 flex items-start md:items-center gap-0.5 sm:gap-2 transition-[max-width] duration-500 ${
           riffState === 'idle' ? 'max-w-2xl' : 'max-w-2xl md:max-w-5xl'
@@ -479,8 +530,12 @@ export default function Home() {
             While idle it must take no width at all -- flex-1 on an empty
             column still splits the row in half, which left the quote sitting
             in the left half of the page rather than centred on it. */}
+        {/* A layer of its own for the drag to move. Everything else in this
+            row already carries a transition, and an inline one -- which is
+            what the drag sets -- replaces rather than joins it. */}
+        <div ref={slideRef} className="quote-slide flex-1 min-w-0">
         <div
-          className={`flex-1 min-w-0 flex flex-col md:flex-row md:items-start gap-2 transition-[gap] duration-500 ease-out ${
+          className={`flex flex-col md:flex-row md:items-start gap-2 transition-[gap] duration-500 ease-out ${
             quote && riffState !== 'idle' ? 'md:gap-8' : 'md:gap-0'
           }`}
         >
@@ -543,6 +598,7 @@ export default function Home() {
           )}
             </div>
           </div>
+        </div>
         </div>
 
         <button

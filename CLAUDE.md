@@ -411,11 +411,27 @@ jumped crest to trough every six seconds. Change any of those numbers and the
 others have to follow; the test is that a screenshot at `currentTime = 0` and
 one at the duration are pixel-identical.
 
-**The quote can be dragged sideways as well as stepped with the arrows.**
-Pointer events, so a mouse drag and a swipe are one path; `touch-action: pan-y`
-hands horizontal panning to the page while leaving vertical scrolling alone. A
-drag starting on a button or a link is left to that control, and anything under
-48px is not a gesture -- otherwise a tap on the reply button reads as a swipe.
+**The quote can be dragged sideways as well as stepped with the arrows, and it
+follows the pointer while you hold it.** Pointer events, so a mouse drag and a
+swipe are one path; `touch-action: pan-y` hands horizontal panning to the page
+while leaving vertical scrolling alone. A drag starting on a button or a link
+is left to that control, and anything under 48px is not a gesture -- otherwise
+a tap on the reply button reads as a swipe.
+
+Three things about it are load-bearing:
+
+- **The transform is written straight to the node, not held in state.** A
+  pointermove fires every frame, and re-rendering the home page that often to
+  move one element is what would make the drag feel worse than not having it.
+  React does not clear inline styles it never set, so it survives the re-render
+  that stepping the quote causes.
+- **It moves `.quote-slide`, a layer that exists only for this.** Every other
+  element in that row already carries a transition of its own, and the inline
+  transition the drag sets would replace rather than join it.
+- **Committing a step writes the entry offset, forces a reflow, then animates
+  to zero.** Without the reflow both writes land in one style pass and the new
+  quote slides in from whichever side the drag ended on, which is the wrong
+  one: dragging left has to pull the next quote in from the right.
 
 **1969 gets an analogue instrument where a machine of the decade would have
 had one** -- `.meter`, a swept needle, standing in for a spinner while
@@ -503,6 +519,14 @@ Rules that are load-bearing here:
   `passionOrder[-1]` -- undefined -- into the reel and blank the word for three
   seconds. It must also still run: without it a change caught in flight by an
   era switch never settles, and 1994's list hangs open for good.
+- **1994's selection has to land on its row early enough to be read as a
+  choice.** The stepping finishes at 58% of the animation, not at 74%: it used
+  to arrive on the final row barely a frame before the list began to shut, so
+  what a visitor saw selected was whichever row it happened to be passing
+  through, and the word left in the box looked like a different one. The
+  highlight was landing on the right row the whole time -- checked against the
+  settled word over six changes -- which is worth knowing before going looking
+  for an off-by-one that is not there.
 - **1994's selection is a second copy of the list.** A Windows highlight is
   white on navy, and there is no way to recolour one row of a list from
   outside it, so the bar is a duplicate of the rows clipped to a single row and
