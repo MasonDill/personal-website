@@ -1647,12 +1647,17 @@
     text-align: center;
   }
 
-  .era-retro .view-icons .repo-icon,
+  /* Only the name takes a full row. The icon must not: flex-basis sets an
+     item's main size, so `flex: 1 0 100%` on it overrode its width and
+     stretched a 32px folder across the whole tile. It still ends up alone on
+     its line, because the name after it asks for 100% and wraps, and the auto
+     margins centre it in the space that leaves. */
   .era-retro .view-icons .repo-name {
     flex: 1 0 100%;
   }
 
   .era-retro .view-icons .repo-icon {
+    flex: 0 0 auto;
     margin: 0 auto;
   }
 

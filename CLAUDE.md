@@ -360,6 +360,16 @@ the folder glyph are 1994's; `.page-title` is today's; `.meter` is 1969's. The
 `/about` deliberately does not carry it, because its panels and console are
 the thing the whole conceit is built on.
 
+**`flex-basis` sets an item's main size, so it overrides `width`.** The folder
+in the icon view is a drawn box with a width; giving it `flex: 1 0 100%` to put
+it on a line of its own stretched it across the whole tile instead -- 143px
+wide where it should have been 32. Only the name asks for a full row now; the
+icon is `flex: 0 0 auto` and ends up alone anyway, because the name after it
+wraps, with auto margins centring it. Worth remembering the shape of this bug:
+it was introduced by a change to a *different* part of the same view (adding
+the star and fork counts) and shipped because that view was not re-checked
+afterwards.
+
 **Size and Modified in the 1994 details view are real fields** carried through
 from the GitHub API (`size`, `updated_at`), not decoration. A column wanting a
 value the API does not return is a reason to drop the column, not invent one.
