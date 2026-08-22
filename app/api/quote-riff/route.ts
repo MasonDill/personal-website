@@ -89,7 +89,7 @@ async function cacheKeyFor(quote: string, source: string) {
 // The remark is rendered as plain text, and roughly one generation in ten
 // reaches for backticks or asterisks anyway. Cheaper to strip them than to
 // keep arguing with the prompt about it.
-const sanitize = (text: string) => text.replace(/[`*_]/g, '').trim()
+const sanitize = (text: string) => text.replace(/[`*_]/g, '')
 
 // The attribution is deliberately withheld from the riff call: the model must
 // not comment on who said it, and the surest way to enforce that is not to
@@ -211,8 +211,12 @@ export async function GET(req: Request) {
               event.type === 'content_block_delta' &&
               event.delta.type === 'text_delta'
             ) {
-              full += event.delta.text
-              controller.enqueue(encoder.encode(event.delta.text))
+              // Sanitize the live response as well as the cached copy. The
+              // model reaches for markdown often enough that doing this only
+              // before the KV write leaves the first visitor seeing markup.
+              const clean = sanitize(event.delta.text)
+              full += clean
+              if (clean) controller.enqueue(encoder.encode(clean))
             }
           }
 
@@ -224,8 +228,9 @@ export async function GET(req: Request) {
           // remark stays the canonical one, so a visitor rolling the dice
           // cannot pin a worse joke for everyone who follows, and the quote
           // still only ever costs one generation of its own.
-          if (!regenerate && message.stop_reason === 'end_turn' && sanitize(full)) {
-            await kv?.put(cacheKey, sanitize(full))
+          const cleanCompletion = sanitize(full).trim()
+          if (!regenerate && message.stop_reason === 'end_turn' && cleanCompletion) {
+            await kv?.put(cacheKey, cleanCompletion)
           }
         } catch (error) {
           console.error('Error streaming riff:', error)

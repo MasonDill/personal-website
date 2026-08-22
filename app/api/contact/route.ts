@@ -2,9 +2,12 @@ import { NextResponse } from 'next/server'
 
 const HCAPTCHA_VERIFY_URL = 'https://api.hcaptcha.com/siteverify'
 const RESEND_SEND_URL = 'https://api.resend.com/emails'
-const MAX_FIELD_LENGTH = 5000
+const MAX_NAME_LENGTH = 100
+const MAX_EMAIL_LENGTH = 320
+const MAX_MESSAGE_LENGTH = 5000
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-async function verifyCaptcha(token: string): Promise<boolean> {
+async function verifyCaptcha(token: string, remoteIp: string | null): Promise<boolean> {
   const secret = process.env.HCAPTCHA_SECRET_KEY
 
   if (!secret) {
@@ -16,7 +19,11 @@ async function verifyCaptcha(token: string): Promise<boolean> {
     const response = await fetch(HCAPTCHA_VERIFY_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({ secret, response: token }),
+      body: new URLSearchParams({
+        secret,
+        response: token,
+        ...(remoteIp ? { remoteip: remoteIp } : {}),
+      }),
     })
 
     const data = (await response.json()) as { success?: boolean; 'error-codes'?: string[] }
@@ -49,22 +56,49 @@ interface ContactPayload {
 }
 
 export async function POST(req: Request) {
-  const { name, email, message, captchaToken } = (await req.json()) as ContactPayload
-
-  if (!captchaToken || typeof captchaToken !== 'string') {
-    return NextResponse.json({ error: 'Captcha is required' }, { status: 400 })
+  let payload: ContactPayload
+  try {
+    payload = (await req.json()) as ContactPayload
+  } catch {
+    return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 })
   }
 
-  if (!(await verifyCaptcha(captchaToken))) {
-    return NextResponse.json({ error: 'Captcha verification failed' }, { status: 403 })
+  const { name, email, message, captchaToken } = payload
+
+  if (
+    typeof name !== 'string' ||
+    typeof email !== 'string' ||
+    typeof message !== 'string'
+  ) {
+    return NextResponse.json({ error: 'All fields must be text' }, { status: 400 })
   }
 
-  if (!name || !email || !message) {
+  const cleanName = name.trim()
+  const cleanEmail = email.trim()
+  const cleanMessage = message.trim()
+
+  if (!cleanName || !cleanEmail || !cleanMessage) {
     return NextResponse.json({ error: 'All fields are required' }, { status: 400 })
   }
 
-  if ([name, email, message].some(field => String(field).length > MAX_FIELD_LENGTH)) {
+  if (
+    cleanName.length > MAX_NAME_LENGTH ||
+    cleanEmail.length > MAX_EMAIL_LENGTH ||
+    cleanMessage.length > MAX_MESSAGE_LENGTH
+  ) {
     return NextResponse.json({ error: 'Submission too long' }, { status: 400 })
+  }
+
+  if (!EMAIL_PATTERN.test(cleanEmail)) {
+    return NextResponse.json({ error: 'Enter a valid email address' }, { status: 400 })
+  }
+
+  if (typeof captchaToken !== 'string' || !captchaToken) {
+    return NextResponse.json({ error: 'Captcha is required' }, { status: 400 })
+  }
+
+  if (!(await verifyCaptcha(captchaToken, req.headers.get('cf-connecting-ip')))) {
+    return NextResponse.json({ error: 'Captcha verification failed' }, { status: 403 })
   }
 
   const apiKey = process.env.RESEND_API_KEY
@@ -77,8 +111,8 @@ export async function POST(req: Request) {
   }
 
   // Subject and reply_to become mail headers, so strip anything that could inject one.
-  const safeName = String(name).replace(/[\r\n]/g, ' ').slice(0, 100)
-  const safeEmail = String(email).replace(/[\r\n]/g, '').slice(0, 320)
+  const safeName = cleanName.replace(/[\r\n]/g, ' ')
+  const safeEmail = cleanEmail.replace(/[\r\n]/g, '')
 
   try {
     const response = await fetch(RESEND_SEND_URL, {
@@ -92,13 +126,13 @@ export async function POST(req: Request) {
         to: [to],
         reply_to: safeEmail,
         subject: `New Contact Form Submission from ${safeName}`,
-        text: `Name: ${name}\nEmail: ${email}\n\n${message}`,
+        text: `Name: ${cleanName}\nEmail: ${cleanEmail}\n\n${cleanMessage}`,
         html: `
           <h1>New Contact Form Submission</h1>
-          <p><strong>Name:</strong> ${escapeHtml(String(name))}</p>
-          <p><strong>Email:</strong> ${escapeHtml(String(email))}</p>
+          <p><strong>Name:</strong> ${escapeHtml(cleanName)}</p>
+          <p><strong>Email:</strong> ${escapeHtml(cleanEmail)}</p>
           <p><strong>Message:</strong></p>
-          <p>${escapeHtml(String(message)).replace(/\n/g, '<br>')}</p>
+          <p>${escapeHtml(cleanMessage).replace(/\n/g, '<br>')}</p>
         `,
       }),
     })

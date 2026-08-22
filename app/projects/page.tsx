@@ -36,6 +36,7 @@ export default function Projects() {
   const [loading, setLoading] = useState(true)
   const [page, setPage] = useState(1)
   const [hasMore, setHasMore] = useState(true)
+  const [error, setError] = useState(false)
   // 1994 keeps both of Explorer's views, and the toolbar switches between
   // them. Explorer remembered which one you last used, so this does too --
   // read after mount, like the era itself, so the server-rendered markup and
@@ -43,16 +44,25 @@ export default function Projects() {
   const [view, setView] = useState<ViewMode>('details')
 
   useEffect(() => {
-    const saved = window.localStorage.getItem(VIEW_KEY)
-    if (saved === 'details' || saved === 'icons') setView(saved)
+    try {
+      const saved = window.localStorage.getItem(VIEW_KEY)
+      if (saved === 'details' || saved === 'icons') setView(saved)
+    } catch {
+      // Remembering Explorer's view is optional.
+    }
   }, [])
 
   const chooseView = (next: ViewMode) => {
     setView(next)
-    window.localStorage.setItem(VIEW_KEY, next)
+    try {
+      window.localStorage.setItem(VIEW_KEY, next)
+    } catch {
+      // Keep the live selection even when storage is unavailable.
+    }
   }
 
   const fetchRepos = async (pageNumber: number) => {
+    setError(false)
     try {
       const response = await fetch(`/api/projects?page=${pageNumber}`)
 
@@ -69,6 +79,8 @@ export default function Projects() {
       setHasMore(more)
     } catch (error) {
       console.error('Error fetching repositories:', error)
+      setError(true)
+      setHasMore(false)
     } finally {
       setLoading(false)
     }
@@ -79,6 +91,7 @@ export default function Projects() {
   }, [page])
 
   const loadMore = () => {
+    setLoading(true)
     setPage(prevPage => prevPage + 1)
   }
 
@@ -197,6 +210,15 @@ export default function Projects() {
             <p className="repo-more">
               <button type="button" onClick={loadMore} className="action">
                 Load more
+              </button>
+            </p>
+          )}
+
+          {error && !loading && (
+            <p className="repo-status" role="alert">
+              Projects could not be loaded.{' '}
+              <button type="button" onClick={() => fetchRepos(page)} className="action">
+                Try again
               </button>
             </p>
           )}

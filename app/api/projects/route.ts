@@ -21,7 +21,12 @@ const PER_PAGE = 30
 export async function GET(req: Request) {
   const octokit = new Octokit({ auth: process.env.GITHUB_TOKEN })
   const { searchParams } = new URL(req.url)
-  const page = Number(searchParams.get('page')) || 1
+  const rawPage = searchParams.get('page') ?? '1'
+  const page = Number(rawPage)
+
+  if (!Number.isSafeInteger(page) || page < 1 || page > 100) {
+    return NextResponse.json({ error: 'Invalid page' }, { status: 400 })
+  }
 
   try {
     const response = await octokit.request('GET /user/repos', {

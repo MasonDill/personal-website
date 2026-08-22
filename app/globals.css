@@ -105,9 +105,6 @@
    machine from a particular year, not chrome that follows the site. */
 @layer components {
   .era-page {
-    /* The frame the 1994 wallpaper is hung in. isolate keeps that wallpaper's
-       negative z-index inside this element instead of letting it sink behind
-       the era's own background colour -- the trap the 1969 trace hit. */
     position: relative;
     isolation: isolate;
     transition:
@@ -271,12 +268,8 @@
      Beige plastic, a title bar, and a CRT inset into it with the bevel
      running the other way. */
   .era-retro {
-    /* One accent hue, at the two lightnesses this era needs. Navy is what
-       Windows pointed with and it reads on beige, which is where most of this
-       era's chrome sits. Out on the wallpaper it does not: a mid-green hill is
-       already dark, so the same hue has to arrive much lighter to carry. Both
-       are 229 degrees, so the rotating word and the link under the quote are
-       recognisably the same colour doing the same job. */
+    /* One accent hue at two lightnesses: navy on beige chrome and a lighter
+       version for interactive text on the teal desktop. */
     --accent: #23306a;
     --accent-lit: #a8b8ff;
     --case: #cec6b2;
@@ -992,6 +985,24 @@
     border-bottom: 2px solid var(--case-lo);
   }
 
+  /* Phone navigation is a menu of controls, not muted body copy. Keep every
+     option black on beige, then use the title-bar navy for the current page. */
+  .era-retro .era-menu .site-nav-link {
+    color: #000;
+    font-weight: 600;
+  }
+
+  .era-retro .era-menu .site-nav-link:hover,
+  .era-retro .era-menu .site-nav-link:focus-visible {
+    background: var(--case-hi);
+    color: #000;
+  }
+
+  .era-retro .era-menu .site-nav-link.is-active {
+    background: #23306a;
+    color: #fff;
+  }
+
   /* Measured 8.72:1 against the beige, so the colour was never the problem:
      what was missing is that it did not look like a button. Two-pixel strokes
      floating on a bar read as a mark rather than a control, and this is the
@@ -1517,39 +1528,6 @@
 
   /* ---- 1994: a desktop with a window open on it ---- */
 
-  /* The wallpaper. Every other era leaves the element alone. */
-  .wallpaper {
-    display: none;
-  }
-
-  .era-retro .wallpaper {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    display: block;
-    overflow: hidden;
-    pointer-events: none;
-  }
-
-  .era-retro .wallpaper-art {
-    width: 100%;
-    height: 100%;
-  }
-
-  /* Dithered, because a machine of this era could not have shown a gradient
-     any other way. It is also what stops the artwork reading as a modern flat
-     illustration that wandered in: an ordered checker at this size disappears
-     into texture at arm's length and is unmistakable up close. */
-  .era-retro .wallpaper::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background-image:
-      repeating-conic-gradient(rgb(0 0 0 / 0.16) 0% 25%, transparent 0% 50%);
-    background-size: 2px 2px;
-  }
-
-
   /* Both of these are drawn by 1994 alone, and only where there is room for
      them: the home page is budgeted to a single screen, and a title bar plus
      a frame is height it does not have on a phone. The gate is the same one
@@ -1581,10 +1559,8 @@
       font-size: 0.68rem;
       line-height: 1.2;
       text-align: center;
-      /* A desktop label is white on whatever the wallpaper happens to be, and
-         it is the shadow that keeps it readable rather than a box. Two of
-         them now: the wallpaper is a picture, so the label has to survive a
-         pale sky as well as a dark one. */
+      /* Desktop labels use the era's familiar light text with a small shadow
+         to stay crisp against teal. */
       text-shadow:
         1px 1px 0 rgb(0 0 0 / 0.75),
         0 0 4px rgb(0 0 0 / 0.6);
@@ -2140,28 +2116,14 @@
     }
   }
 
-  /* The quote stands on the wallpaper rather than on a surface, so it is lit
-     the way anything written straight onto a desktop is: white, with a shadow
-     doing the work a box would. Flat #d8f0f0 was fine against the old teal and
-     nearly vanished the moment the desktop grew a pale green hill under it. */
   .era-retro .quote,
   .era-retro .quote blockquote,
   .era-retro .quote figcaption {
-    color: #fff;
-    text-shadow:
-      1px 1px 0 rgb(0 0 0 / 0.6),
-      0 0 6px rgb(0 0 0 / 0.55);
+    color: #d8f0f0;
   }
 
-  .era-retro .quote-drag button {
-    text-shadow:
-      1px 1px 0 rgb(0 0 0 / 0.6),
-      0 0 6px rgb(0 0 0 / 0.55);
-  }
-
-  /* The arrows were still on the site's muted token, which is a dim slate --
-     fine over flat teal, invisible against a sunlit hill. They take the
-     off-white this era already uses on its own chrome. Three classes deep
+  /* The arrows take the off-white this era already uses on its own chrome.
+     Three classes deep
      because Tailwind's hover: utilities are two, are emitted after this, and
      would otherwise drag the colour back to a token on hover. */
   .era-retro .quote-drag .quote-arrow {
@@ -2173,18 +2135,11 @@
     color: #fff;
   }
 
-  /* Out on the wallpaper, so it takes the same hue at its light value and
-     keeps the dark shadow everything else on the desktop carries. Navy was
-     tried here and lost: on a hill that is already dark it had less contrast
-     than the white quote beside it, so the one thing asking to be clicked was
-     the quietest thing in the group. Light blue keeps the hue, beats the
-     background, and is plainly not the white of the quote. */
+  /* Light blue keeps the title-bar hue visible on the teal desktop and stays
+     distinct from the quote beside it. */
   .era-retro .quote-drag .scry {
     color: var(--accent-lit);
-    /* A harder edge than the rest of the group carries. Measured flat against
-       the hill this colour is the weakest thing out here -- a mid-green is
-       light enough that dark text beats light text on it -- so the contrast
-       has to come from the outline rather than from the fill. */
+    /* A hard edge keeps the small text legible on the saturated desktop. */
     text-shadow:
       0 1px 2px rgb(0 0 0 / 0.85),
       0 0 3px rgb(0 0 0 / 0.8),

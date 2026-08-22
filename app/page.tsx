@@ -262,6 +262,12 @@ export default function Home() {
         setRiff(text)
       }
 
+      const finalText = decoder.decode()
+      if (finalText) {
+        text += finalText
+        setRiff(text)
+      }
+
       if (!isCurrent()) return
 
       // A stream that fails mid-flight still closes cleanly, so an empty body

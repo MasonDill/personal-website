@@ -25,12 +25,8 @@ export const ERA_CLASS: Record<Era, string> = {
 // panel's head is labelled with; `ext` is the extension a script for that
 // shell would carry, so the head can read ABOUT.sh rather than ABOUT.TXT.
 //
-// `name` is what the switch calls the era out loud. Each one names the thing
-// its interface is physically made of rather than the system it is quoting:
-// naming the systems turns the site into a list of other people's products,
-// and a year is a fact about the machine rather than about what is on the
-// screen. `label` and `year` stay for the screen reader, where the concrete
-// referent is worth more than the evocative one.
+// `name` is what the switch calls the era out loud. `label` and `year` stay for
+// the screen reader, where the concrete referent is useful alongside it.
 export const SHELL: Record<
   Era,
   {
@@ -54,25 +50,25 @@ export const SHELL: Record<
     label: 'Unix',
     year: '1969',
   },
-  // The beige box. type is DOS's cat, and a script is a .bat. Every control
-  // in it is a raised or sunken edge; take those away and nothing is left.
+  // The beige box on its teal desktop. type is DOS's cat, and a script is a
+  // .bat.
   retro: {
     prompt: 'C:\\>',
     read: 'type',
     shell: 'COMMAND.COM',
     ext: 'bat',
-    name: 'Bevel',
+    name: 'Bliss',
     label: 'Windows',
     year: '1994',
   },
   // zsh, which is what a Mac hands you, sitting on the host this is served
-  // from. A single hairline is doing the work the bevels used to.
+  // from.
   modern: {
     prompt: 'mason@dill.digital ~ %',
     read: 'cat',
     shell: 'zsh',
     ext: 'zsh',
-    name: 'Hairline',
+    name: 'Sleek',
     label: 'macOS',
     year: 'now',
   },

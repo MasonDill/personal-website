@@ -389,22 +389,9 @@ afterwards.
 from the GitHub API (`size`, `updated_at`), not decoration. A column wanting a
 value the API does not return is a reason to drop the column, not invent one.
 
-**1994's wallpaper is drawn, not photographed.** It lives in `EraProvider` so
-every page in that era sits on it, and it is an inline SVG -- sky, clouds,
-three hills -- because the era's real wallpapers are all still someone's
-property and a vector one costs no request. `.era-page` carries `position:
-relative` and `isolation: isolate` so the wallpaper's negative z-index stays
-inside it rather than sinking behind the era's own background colour, which is
-the trap the 1969 trace hit. The ordered checker over the top is not
-decoration: it dithers the gradients the way a 256-colour display would have
-had to, and it is what stops the artwork reading as a modern flat illustration
-that wandered into 1994.
-
-**Anything written straight onto that wallpaper needs a shadow, not a colour.**
-The quote sits on the desktop rather than on a surface. It was `#d8f0f0`, which
-was fine against flat teal and nearly vanished the moment a pale green hill
-appeared under it; it is white with a shadow now, which is how a desktop treats
-its own text. The same applies to anything else put out there.
+**1994's desktop is the flat teal `#0b7576`.** It is the background beneath the
+beige windows on every page. The quote uses `#d8f0f0` against it; no wallpaper
+layer or text shadow is needed.
 
 **1994's home page is a desktop with a window standing on it.** The hero was
 the only thing in that era not in a window -- every other page is one -- which
@@ -540,14 +527,11 @@ Rules that are load-bearing here:
   for an arrow and drew one out of the characters it did have -- the hyphens
   close up into a rule in a monospace face, so it reads as a drawn arrow
   rather than as punctuation.
-- **The eras are named, not dated and not branded.** `SHELL[era].name`:
-  Phosphor, Bevel, Hairline. Each names the thing its interface is physically
-  made of. Naming the systems they quote turns the site into a list of other
-  people's products, and a year is a fact about the machine rather than about
-  what is on the screen. `label` and `year` stay for the screen reader, where
-  the concrete referent is worth more -- the slider announces "Phosphor —
-  Unix, 1969". The name has a fixed width, wide enough for the longest of the
-  three, so stepping does not shunt the header around.
+- **The eras are named, not dated in the visible control.** `SHELL[era].name`:
+  Phosphor, Bliss, Sleek. `label` and `year` stay for the screen reader, where
+  the concrete referent is useful -- the slider announces "Phosphor — Unix,
+  1969". The name has a fixed width, wide enough for the longest of the three,
+  so stepping does not shunt the header around.
 - **One instance, in the header, at every width.** It has been three things:
   a bar fixed to the bottom edge on a phone (which cost 52px of a screen the
   home page has budgeted to one, and which pinned itself to the bottom of the

@@ -1,6 +1,14 @@
 'use client'
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react'
 
 import { ERAS, ERA_CLASS, type Era } from '@/lib/era'
 
@@ -33,91 +41,33 @@ export function EraProvider({ children }: { children: ReactNode }) {
   const [era, setEra] = useState<Era>('modern')
 
   useEffect(() => {
-    const saved = window.localStorage.getItem(STORAGE_KEY)
-    if (saved && (ERAS as string[]).includes(saved)) setEra(saved as Era)
+    try {
+      const saved = window.localStorage.getItem(STORAGE_KEY)
+      if (saved && (ERAS as string[]).includes(saved)) setEra(saved as Era)
+    } catch {
+      // Storage can be unavailable in hardened/private browsing contexts.
+      // The modern server-rendered default remains fully usable without it.
+    }
   }, [])
 
-  const travel = (next: Era) => {
+  const travel = useCallback((next: Era) => {
     setEra(next)
-    window.localStorage.setItem(STORAGE_KEY, next)
-  }
+    try {
+      window.localStorage.setItem(STORAGE_KEY, next)
+    } catch {
+      // Persisting the preference is optional; changing the live UI is not.
+    }
+  }, [])
+
+  const value = useMemo(() => ({ era, eras: ERAS, travel }), [era, travel])
 
   return (
-    <EraContext.Provider value={{ era, eras: ERAS, travel }}>
+    <EraContext.Provider value={value}>
       {/* Two elements, not one: every era rule is a descendant selector on
           .era-page, so the class carrying the era cannot be the element
           carrying the surface. */}
       <div className={`era ${ERA_CLASS[era]} flex-1 flex flex-col`}>
-        <div className="era-page flex-1 flex flex-col">
-          {/* 1994's wallpaper, and only 1994's. Drawn rather than photographed:
-              the era's real wallpapers are all still someone's, and a vector
-              one costs no request and no bytes worth counting. Absolutely
-              positioned behind everything, so no page's height changes. */}
-          <div className="wallpaper" aria-hidden="true">
-            <svg
-              className="wallpaper-art"
-              viewBox="0 0 160 100"
-              preserveAspectRatio="xMidYMid slice"
-            >
-              <defs>
-                <linearGradient id="era-sky" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stopColor="#16558a" />
-                  <stop offset="0.42" stopColor="#4b93cd" />
-                  <stop offset="0.68" stopColor="#a8d6ea" />
-                  <stop offset="0.8" stopColor="#d8eef5" />
-                </linearGradient>
-                <linearGradient id="era-hill-far" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stopColor="#8fb877" />
-                  <stop offset="1" stopColor="#6f9e5a" />
-                </linearGradient>
-                <linearGradient id="era-hill-mid" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stopColor="#6ea254" />
-                  <stop offset="1" stopColor="#4f8440" />
-                </linearGradient>
-                <linearGradient id="era-hill-near" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stopColor="#5d9445" />
-                  <stop offset="1" stopColor="#3c6c30" />
-                </linearGradient>
-                <filter id="era-cloud" x="-40%" y="-60%" width="180%" height="260%">
-                  <feGaussianBlur stdDeviation="2.4" />
-                </filter>
-              </defs>
-
-              <rect width="160" height="100" fill="url(#era-sky)" />
-
-              <g filter="url(#era-cloud)" fill="#ffffff">
-                <g opacity="0.85">
-                  <ellipse cx="28" cy="22" rx="15" ry="4.6" />
-                  <ellipse cx="36" cy="19" rx="9" ry="4" />
-                </g>
-                <g opacity="0.6">
-                  <ellipse cx="104" cy="15" rx="19" ry="4.2" />
-                  <ellipse cx="96" cy="12.5" rx="10" ry="3.4" />
-                </g>
-                <g opacity="0.5">
-                  <ellipse cx="140" cy="33" rx="17" ry="3.6" />
-                </g>
-                <g opacity="0.42">
-                  <ellipse cx="62" cy="38" rx="22" ry="3" />
-                </g>
-              </g>
-
-              <path
-                d="M0,66 C22,57 44,63 68,60 C94,57 120,62 160,54 L160,100 L0,100 Z"
-                fill="url(#era-hill-far)"
-              />
-              <path
-                d="M0,79 C26,67 52,76 86,70 C116,65 136,71 160,66 L160,100 L0,100 Z"
-                fill="url(#era-hill-mid)"
-              />
-              <path
-                d="M0,95 C30,80 66,88 104,82 C132,77 148,83 160,81 L160,100 L0,100 Z"
-                fill="url(#era-hill-near)"
-              />
-            </svg>
-          </div>
-          {children}
-        </div>
+        <div className="era-page flex-1 flex flex-col">{children}</div>
       </div>
     </EraContext.Provider>
   )

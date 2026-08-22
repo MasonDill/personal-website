@@ -14,6 +14,7 @@ export default function ContactPage() {
   })
 
   const [formStatus, setFormStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle')
+  const [errorMessage, setErrorMessage] = useState('')
   const [captchaToken, setCaptchaToken] = useState<string | null>(null)
   const captchaRef = useRef<HCaptcha>(null)
 
@@ -32,6 +33,7 @@ export default function ContactPage() {
       return
     }
     setFormStatus('submitting')
+    setErrorMessage('')
 
     try {
       const response = await fetch('/api/contact', {
@@ -48,10 +50,12 @@ export default function ContactPage() {
         setCaptchaToken(null)
         captchaRef.current?.resetCaptcha()
       } else {
-        throw new Error('Failed to send message')
+        const result = (await response.json().catch(() => null)) as { error?: string } | null
+        throw new Error(result?.error || 'Failed to send message')
       }
     } catch (error) {
       console.error('Error sending message:', error)
+      setErrorMessage(error instanceof Error ? error.message : 'Failed to send message')
       setFormStatus('error')
     }
   }
@@ -96,6 +100,7 @@ export default function ContactPage() {
                   name="name"
                   value={formData.name}
                   onChange={handleChange}
+                  maxLength={100}
                   required
                   className="field-input"
                 />
@@ -110,6 +115,7 @@ export default function ContactPage() {
                   name="email"
                   value={formData.email}
                   onChange={handleChange}
+                  maxLength={320}
                   required
                   className="field-input"
                 />
@@ -124,6 +130,7 @@ export default function ContactPage() {
                   rows={4}
                   value={formData.message}
                   onChange={handleChange}
+                  maxLength={5000}
                   required
                   className="field-input resize-none overflow-auto"
                 ></textarea>
@@ -149,13 +156,13 @@ export default function ContactPage() {
               </button>
             </form>
             {formStatus === 'success' && (
-              <p className="form-note is-good">
+              <p className="form-note is-good" role="status">
                 Thank you for your message! I&apos;ll get back to you soon.
               </p>
             )}
             {formStatus === 'error' && (
-              <p className="form-note is-bad">
-                There was an error sending your message. Please try again.
+              <p className="form-note is-bad" role="alert">
+                {errorMessage || 'There was an error sending your message. Please try again.'}
               </p>
             )}
           </div>
