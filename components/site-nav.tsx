@@ -116,7 +116,7 @@ export function SiteFooter() {
   return (
     <footer className="site-footer border-t mt-4 [@media(max-height:700px)]:mt-3 sm:mt-16">
       <div className="site-footer-inner max-w-5xl mx-auto px-4 py-4 [@media(max-height:700px)]:py-3 sm:py-8 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 text-sm text-muted-foreground">
-        {/* Bevel alone draws this as the Start button. It is real navigation,
+        {/* Teal alone draws this as the Start button. It is real navigation,
             not a painted prop, and goes where Start belongs: home. */}
         <Link href="/" className="retro-start">
           <span className="retro-start-mark" aria-hidden="true">

@@ -528,11 +528,11 @@ Rules that are load-bearing here:
   close up into a rule in a monospace face, so it reads as a drawn arrow
   rather than as punctuation.
 - **The eras are named, not dated in the visible control.** `SHELL[era].name`:
-  Phosphor, Bevel, Sleek. `label` and `year` stay for the screen reader, where
+  Phosphor, Teal, Glass. `label` and `year` stay for the screen reader, where
   the concrete referent is useful -- the slider announces "Phosphor — Unix,
   1969". The name has a fixed width, wide enough for the longest of the three,
   so stepping does not shunt the header around.
-- **Bevel's footer is its taskbar.** It stays one compact row at every width:
+- **Teal's footer is its taskbar.** It stays one compact row at every width:
   Start goes home, the existing GitHub and email links become raised taskbar
   buttons, and the copyright sits in an inset status area at the far edge.
   Below 430px the link labels hide but their accessible names remain, so the
