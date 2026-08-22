@@ -77,20 +77,39 @@ export const SHELL: Record<
 // The command that opens each page, so a page can announce itself the way its
 // era would have. Kept here rather than in the pages for the same reason the
 // prompts are: an era is one entry, not a search through the app.
-export const COMMANDS: Record<Era, { projects: string; photos: string; contact: string }> = {
+export const COMMANDS: Record<
+  Era,
+  {
+    projects: string
+    photos: string
+    contact: string
+    signals: string
+    toybox: string
+    timeMachine: string
+  }
+> = {
   early: {
     projects: 'ls -l ~/src',
     photos: 'ls -l ~/photos',
     contact: 'mail mason@dill.digital',
+    signals: 'scan --band unknown',
+    toybox: 'make ~/scratch',
+    timeMachine: 'time ./1969',
   },
   retro: {
     projects: 'dir C:\\SRC',
     photos: 'dir C:\\PHOTOS',
     contact: 'mail mason@dill.digital',
+    signals: 'SIGNAL.EXE',
+    toybox: 'PAINT.EXE',
+    timeMachine: 'TIME.EXE',
   },
   modern: {
     projects: 'ls -l ~/src',
     photos: 'ls -l ~/photos',
     contact: 'mail mason@dill.digital',
+    signals: 'open signals.app',
+    toybox: 'open toybox.app',
+    timeMachine: 'open time-machine.app',
   },
 }

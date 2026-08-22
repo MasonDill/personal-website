@@ -13,6 +13,9 @@ const links = [
   { href: '/projects', label: 'Projects' },
   { href: '/photos', label: 'Photos' },
   { href: '/contact', label: 'Contact' },
+  { href: '/signals', label: 'Signals' },
+  { href: '/toybox', label: 'Toybox' },
+  { href: '/time-machine', label: 'Time Machine' },
 ]
 
 const isActive = (href: string, pathname: string) =>
@@ -43,7 +46,7 @@ export function SiteNav() {
           Mason Dill
         </Link>
 
-        <ul className="hidden md:flex items-center gap-6 text-sm">
+        <ul className="hidden xl:flex items-center gap-4 text-sm">
           {links.map((link) => {
             const active = isActive(link.href, pathname)
             return (
@@ -71,7 +74,7 @@ export function SiteNav() {
 
         <button
           type="button"
-          className="era-menu-button md:hidden -mr-2 inline-flex h-10 w-10 items-center justify-center rounded-md text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="era-menu-button xl:hidden -mr-2 inline-flex h-10 w-10 items-center justify-center rounded-md text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           onClick={() => setOpen((value) => !value)}
           aria-expanded={open}
           aria-controls="mobile-menu"
@@ -84,7 +87,7 @@ export function SiteNav() {
         <div
           id="mobile-menu"
           hidden={!open}
-          className="era-menu md:hidden absolute inset-x-0 top-full border-b bg-background shadow-lg"
+          className="era-menu xl:hidden absolute inset-x-0 top-full border-b bg-background shadow-lg"
         >
           <ul className="px-2 py-2">
             {links.map((link) => {
