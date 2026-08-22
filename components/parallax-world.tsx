@@ -176,8 +176,8 @@ export function ParallaxWorld({ active }: { active: boolean }) {
       if (!reduce) frame = requestAnimationFrame(draw)
     }
 
-    const depthTargets = Array.from(document.querySelectorAll<HTMLElement>('.panel, .hero-window, .quote, .repo, .portrait-frame'))
-    const dragTargets = depthTargets.filter((element) => element.matches('.panel, .hero-window'))
+    const depthTargets = Array.from(document.querySelectorAll<HTMLElement>('.panel, .hero-window, .quote, .repo, .portrait-frame, .about-fragment'))
+    const dragTargets = depthTargets.filter((element) => element.matches('.panel, .hero-window, .repo, .about-fragment'))
     depthTargets.forEach((element, index) => {
       element.classList.add('parallax-object')
       element.style.setProperty('--parallax-depth', String(0.35 + (index % 5) * 0.13))
@@ -185,13 +185,13 @@ export function ParallaxWorld({ active }: { active: boolean }) {
     })
     dragTargets.forEach((element) => element.classList.add('parallax-draggable'))
 
-    let drag: { element: HTMLElement; id: number; x: number; y: number; dx: number; dy: number; vx: number; vy: number } | null = null
+    let drag: { element: HTMLElement; id: number; x: number; y: number; dx: number; dy: number; vx: number; vy: number; travel: number } | null = null
     let settleFrame = 0
     const onDown = (event: PointerEvent) => {
       if ((event.target as HTMLElement).closest('a, button, input, textarea, select')) return
       const element = (event.target as HTMLElement).closest<HTMLElement>('.parallax-draggable')
       if (!element) return
-      drag = { element, id: event.pointerId, x: event.clientX, y: event.clientY, dx: 0, dy: 0, vx: 0, vy: 0 }
+      drag = { element, id: event.pointerId, x: event.clientX, y: event.clientY, dx: 0, dy: 0, vx: 0, vy: 0, travel: 0 }
       element.setPointerCapture(event.pointerId)
       element.classList.add('is-dragging')
     }
@@ -203,6 +203,7 @@ export function ParallaxWorld({ active }: { active: boolean }) {
       drag.y = event.clientY
       drag.vx = drag.vx * 0.55 + mx * 0.45
       drag.vy = drag.vy * 0.55 + my * 0.45
+      drag.travel += Math.hypot(mx, my)
       drag.dx = clamp(drag.dx + mx, -width * 0.28, width * 0.28)
       drag.dy = clamp(drag.dy + my, -height * 0.2, height * 0.2)
       drag.element.style.setProperty('--drag-x', `${drag.dx}px`)
@@ -215,6 +216,49 @@ export function ParallaxWorld({ active }: { active: boolean }) {
       const state = drag
       drag = null
       state.element.classList.remove('is-dragging')
+
+      const siblings = Array.from(state.element.parentElement?.children ?? []).filter(
+        (node): node is HTMLElement => node instanceof HTMLElement && node !== state.element && node.classList.contains('parallax-draggable'),
+      )
+      if (state.travel >= 48 && siblings.length > 0) {
+        const target = siblings.reduce((nearest, candidate) => {
+          const a = nearest.getBoundingClientRect()
+          const b = candidate.getBoundingClientRect()
+          const distanceA = Math.hypot(event.clientX - (a.left + a.width / 2), event.clientY - (a.top + a.height / 2))
+          const distanceB = Math.hypot(event.clientX - (b.left + b.width / 2), event.clientY - (b.top + b.height / 2))
+          return distanceB < distanceA ? candidate : nearest
+        })
+        const parent = state.element.parentElement
+        if (parent) {
+          const movingRect = state.element.getBoundingClientRect()
+          const targetRect = target.getBoundingClientRect()
+          const horizontal = Math.abs(movingRect.left - targetRect.left) > Math.abs(movingRect.top - targetRect.top)
+          const after = horizontal
+            ? event.clientX > targetRect.left + targetRect.width / 2
+            : event.clientY > targetRect.top + targetRect.height / 2
+          const before = new Map(
+            [state.element, ...siblings].map((element) => [element, element.getBoundingClientRect()]),
+          )
+          state.element.style.removeProperty('--drag-x')
+          state.element.style.removeProperty('--drag-y')
+          state.element.style.removeProperty('--drag-vx')
+          state.element.style.removeProperty('--drag-vy')
+          parent.insertBefore(state.element, after ? target.nextSibling : target)
+          for (const element of [state.element, ...siblings]) {
+            const first = before.get(element)
+            const lastRect = element.getBoundingClientRect()
+            if (!first) continue
+            const x = first.left - lastRect.left
+            const y = first.top - lastRect.top
+            if (Math.abs(x) + Math.abs(y) < 1) continue
+            element.animate(
+              [{ transform: `translate3d(${x}px, ${y}px, 0)` }, { transform: 'translate3d(0, 0, 0)' }],
+              { duration: 420, easing: 'cubic-bezier(.2, 1.25, .35, 1)' },
+            )
+          }
+          return
+        }
+      }
       let x = state.dx
       let y = state.dy
       let vx = state.vx

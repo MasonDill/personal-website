@@ -362,6 +362,14 @@ field. Do not restore Modern's terminal styling through the inherited
 `era-modern` class. Text selection is disabled across Parallax so dragging and
 the spatial surface never turn into accidental blue text highlights.
 
+Dragging a Parallax panel, biography fragment or repository at least 48px and
+dropping it near a sibling reorders the actual elements in that layout group.
+The drop uses FLIP animation so both the moved object and displaced siblings
+settle into their new positions. Items never cross parents: that keeps grids
+and page regions meaningful, and it avoids stealing controls or the quote's
+existing horizontal swipe gesture. A shorter movement remains a tactile drag
+that springs back without changing the order.
+
 The switch is one `<input type="range">` in every era -- the arrows either side
 step it, they are not a second control -- drawn as the thing that era gave you
 to drag: a dashed rule with the block cursor sitting on it in 1969, a scrollbar
