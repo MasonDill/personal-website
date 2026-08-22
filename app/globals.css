@@ -869,6 +869,7 @@
      keeps the rest of the header still as the word changes. */
   .era-switch-name {
     width: 5rem;
+    margin-left: 0.5rem;
     color: currentColor;
     font-size: 0.75rem;
     font-weight: 600;

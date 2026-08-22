@@ -573,8 +573,11 @@ Rules that are load-bearing here:
   cells from `_ - - - - - - -` to `- - - - - - - _`; a separate, permanently
   visible `>` remains the click target at the right endpoint. The real input
   stays on top so its block cursor and pointer geometry still work. Do not
-  replace this with a gradient pulse or move the endpoint itself. The phone has
-  no track, so its stepper stays balanced and static as `<---` / `--->`.
+  replace this with a gradient pulse or move the endpoint itself. The fixed
+  theme-name box carries an extra half-rem leading margin in every era, so the
+  endpoint does not look like it points at the word `Phosphor`; keep that margin
+  era-neutral so switching themes cannot change the control's width. The phone
+  has no track, so its stepper stays balanced and static as `<---` / `--->`.
   Reduced-motion mode leaves the underscore in the final cell.
 - **Glass's left arrow pulses instead of explaining itself.** It shifts left
   by 2px and picks up a small glow once every 2.4 seconds, inviting the click
