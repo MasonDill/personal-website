@@ -1,12 +1,7 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
-
 import { ERAS, SHELL } from '@/lib/era'
 import { useEra } from '@/components/era-provider'
-
-const ERA_STORAGE_KEY = 'site-era'
-const HINT_STORAGE_KEY = 'era-hint-seen'
 
 /**
  * The site's era switch. Oldest on the left.
@@ -26,38 +21,9 @@ const HINT_STORAGE_KEY = 'era-hint-seen'
 export function EraSwitch({ id, className = '' }: { id: string; className?: string }) {
   const { era, travel } = useEra()
   const index = ERAS.indexOf(era)
-  const [showHint, setShowHint] = useState(false)
-
-  useEffect(() => {
-    try {
-      // A saved era means this visitor has already discovered the control.
-      if (
-        !window.localStorage.getItem(ERA_STORAGE_KEY) &&
-        !window.localStorage.getItem(HINT_STORAGE_KEY)
-      ) {
-        setShowHint(true)
-      }
-    } catch {
-      // The switch remains self-explanatory without persistence or the hint.
-    }
-  }, [])
-
-  const dismissHint = useCallback(() => {
-    setShowHint(false)
-    try {
-      window.localStorage.setItem(HINT_STORAGE_KEY, '1')
-    } catch {
-      // Dismiss it for this render even if storage is unavailable.
-    }
-  }, [])
-
-  const chooseEra = useCallback((next: (typeof ERAS)[number]) => {
-    dismissHint()
-    travel(next)
-  }, [dismissHint, travel])
 
   return (
-    <div className="era-control relative shrink-0">
+    <>
       {/* A phone gets a stepper rather than the slider, and rather than the
           scrollbar 1994 draws the slider as: both want a pointer and a wide
           header. It names the era it is on, because three unlabelled stops on
@@ -71,7 +37,7 @@ export function EraSwitch({ id, className = '' }: { id: string; className?: stri
           className="era-pick-step"
           data-step="prev"
           disabled={index === 0}
-          onClick={() => chooseEra(ERAS[index - 1])}
+          onClick={() => travel(ERAS[index - 1])}
         >
           <span className="sr-only">Earlier era</span>
         </button>
@@ -83,7 +49,7 @@ export function EraSwitch({ id, className = '' }: { id: string; className?: stri
           className="era-pick-step"
           data-step="next"
           disabled={index === ERAS.length - 1}
-          onClick={() => chooseEra(ERAS[index + 1])}
+          onClick={() => travel(ERAS[index + 1])}
         >
           <span className="sr-only">Later era</span>
         </button>
@@ -98,7 +64,7 @@ export function EraSwitch({ id, className = '' }: { id: string; className?: stri
           className="era-step"
           data-step="prev"
           disabled={index === 0}
-          onClick={() => chooseEra(ERAS[index - 1])}
+          onClick={() => travel(ERAS[index - 1])}
         >
           <span className="sr-only">Earlier era</span>
         </button>
@@ -109,7 +75,7 @@ export function EraSwitch({ id, className = '' }: { id: string; className?: stri
           max={ERAS.length - 1}
           step={1}
           value={index}
-          onChange={(e) => chooseEra(ERAS[Number(e.target.value)])}
+          onChange={(e) => travel(ERAS[Number(e.target.value)])}
           aria-valuetext={`${SHELL[era].name} — ${SHELL[era].label}, ${SHELL[era].year}`}
         />
         <button
@@ -117,7 +83,7 @@ export function EraSwitch({ id, className = '' }: { id: string; className?: stri
           className="era-step"
           data-step="next"
           disabled={index === ERAS.length - 1}
-          onClick={() => chooseEra(ERAS[index + 1])}
+          onClick={() => travel(ERAS[index + 1])}
         >
           <span className="sr-only">Later era</span>
         </button>
@@ -126,14 +92,6 @@ export function EraSwitch({ id, className = '' }: { id: string; className?: stri
         </span>
       </div>
 
-      {showHint && era === 'modern' && (
-        <aside className="era-hint" aria-label="Theme switch hint">
-          <span>Three interfaces. Try the arrows.</span>
-          <button type="button" onClick={dismissHint} aria-label="Dismiss theme hint">
-            ×
-          </button>
-        </aside>
-      )}
-    </div>
+    </>
   )
 }

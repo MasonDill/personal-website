@@ -559,12 +559,10 @@ Rules that are load-bearing here:
   input rather than acting as a second control. Glass paints them as quiet
   chevrons, Teal as raised browser buttons, and Phosphor as characters its
   teletype could draw.
-- **Glass invites a first-time visitor to discover the switch once.** A small
-  overlay anchored below it says "Three interfaces. Try the arrows." It does
-  not change layout or preview an era automatically. Dismissing it or changing
-  era writes `era-hint-seen`; an existing `site-era` also suppresses it, since
-  that visitor has already found the control. Storage failure leaves the
-  control usable and only makes the hint non-persistent.
+- **Glass's left arrow pulses instead of explaining itself.** It shifts left
+  by 2px and picks up a small glow once every 2.4 seconds, inviting the click
+  without adding copy or changing theme automatically. Reduced-motion mode
+  disables the animation with the rest of the site's motion.
 - **The reel's width transition runs on the same clock as its animation.**
   `--reel-ms` is set per era and used by both; `SPIN_MS` in `app/page.tsx` has
   to match it. Left at a fixed 1400ms it outlasted the two 900ms eras by half
