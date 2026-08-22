@@ -313,14 +313,11 @@ bottom edge of a phone. The era is held by `EraProvider` in
 nav and the footer as well as the page: it is the site that is dated, not one
 route.
 
-The site opens in the newest era. That is deliberate and is the answer to
-"what does dill.digital look like" -- the modern era is the site as it is
-actually written, so arriving at the domain gives no sign that the rest of this
-exists, and the switch is left to be found. A choice is remembered in
-`localStorage` under `site-era`. The key was renamed from `about-era` when the
-switch stopped being the about page's, and the old key is deliberately not
-read, so anyone who set the site to 1969 once and left comes back to the site
-as it is.
+The site opens in Phosphor. That is deliberate: it is the most distinctive
+first impression and the version the site should be remembered by. A choice is
+remembered in `localStorage` under `site-era`, so visitors who prefer Teal or
+Glass keep it. The key was renamed from `about-era` when the switch stopped
+being the about page's, and the old key is deliberately not read.
 
 There was an opening animation that walked through the eras and it was removed:
 without knowing what it is, it reads as the page glitching.
@@ -565,6 +562,10 @@ Rules that are load-bearing here:
   input rather than acting as a second control. Glass paints them as quiet
   chevrons, Teal as raised browser buttons, and Phosphor as characters its
   teletype could draw.
+- **Phosphor's right arrow carries the invitation forward.** Its exclamation
+  mark walks right through `!->`, `-!>`, `--!` every 1.2 seconds on desktop and
+  phone. The button box does not resize between frames, and reduced-motion
+  mode leaves a static `-->` instead.
 - **Glass's left arrow pulses instead of explaining itself.** It shifts left
   by 2px and picks up a small glow once every 2.4 seconds, inviting the click
   without adding copy or changing theme automatically. Reduced-motion mode
@@ -610,12 +611,12 @@ Rules that are load-bearing here:
   things caused it: a thumb that was a different width in each era (the browser
   maps pointer position to value across `track width - thumb width`, so a
   wider thumb re-maps the drag), bevels adding to that width for want of
-  `box-sizing: border-box`, and `display: none` on the modern era's arrows
-  collapsing their boxes and sliding the input sideways. Every thumb is now the
+  `box-sizing: border-box`, and an earlier `display: none` on the modern era's
+  arrows collapsing their boxes and sliding the input sideways. Every thumb is now the
   same 1rem box painted differently -- 1969 draws its narrower block cursor
   inside the box with a gradient and takes its glow from `drop-shadow`, which
   follows the painted shape, rather than `box-shadow`, which follows the border
-  box -- and the modern arrows are `visibility: hidden`, not removed.
+  box -- and every era keeps both arrow boxes in the layout.
 - **The shell label has a fixed width**, measured against `COMMAND.COM`, which
   is far the widest. Left to size itself it resized the bar on every change of
   era, sliding the control out from under the pointer that had just changed it

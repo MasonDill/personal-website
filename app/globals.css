@@ -727,7 +727,25 @@
   }
 
   .era-early .era-step[data-step='next']::before {
-    content: '>';
+    content: '!->';
+    letter-spacing: -0.08em;
+    text-shadow: 0 0 5px rgb(67 255 122 / 0.55);
+    animation: phosphor-invite 1.2s steps(1, end) infinite;
+  }
+
+  @keyframes phosphor-invite {
+    0%,
+    32.9% {
+      content: '!->';
+    }
+    33%,
+    65.9% {
+      content: '-!>';
+    }
+    66%,
+    100% {
+      content: '--!';
+    }
   }
 
   /* Only the type size changes -- the box is fixed above, so a larger glyph
@@ -893,7 +911,9 @@
     }
 
     .era-early .era-pick-step[data-step='next']::before {
-      content: '--->';
+      content: '!->';
+      text-shadow: 0 0 5px rgb(67 255 122 / 0.55);
+      animation: phosphor-invite 1.2s steps(1, end) infinite;
     }
 
     /* 1994's are the browser's Back and Forward: raised toolbar buttons that
@@ -2419,6 +2439,11 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .era-early .era-step[data-step='next']::before,
+    .era-early .era-pick-step[data-step='next']::before {
+      content: '-->';
+      animation: none;
+    }
     .era-modern .era-step,
     .era-modern .era-pick-step {
       animation: none;
