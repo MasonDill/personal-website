@@ -171,7 +171,8 @@
   .era-early .era-page::after {
     content: '';
     position: fixed;
-    z-index: 100;
+    /* Below the sticky nav (z-50), above ordinary page content. */
+    z-index: 40;
     inset: 0;
     pointer-events: none;
     background: repeating-linear-gradient(
@@ -183,7 +184,24 @@
 
   .era-early .era-page :is(img, video) {
     position: relative;
-    z-index: 101;
+    z-index: 41;
+  }
+
+  /* The nav must sit above page media, so it supplies its own copy of the
+     optical layer. The expanded phone menu lies outside the header's box and
+     needs one as well. */
+  .era-early .site-nav::after,
+  .era-early .era-menu::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      180deg,
+      rgb(0 0 0 / 0.24) 0 1px,
+      transparent 1px 3px
+    );
   }
 
   .era-early .panel {

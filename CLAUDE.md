@@ -494,9 +494,11 @@ Rules that are load-bearing here:
   much harder to spot.
 - **1969's scan lines cross the lit phosphor, not the background.** One fixed
   `.era-page::after` overlay covers the site: black lines disappear against the
-  near-black glass but interrupt every piece of green text, including the nav
-  and footer. Consoles do not add a second overlay, and photos sit above it so
-  they remain clean.
+  near-black glass but interrupt every piece of green text. Consoles do not add
+  a second overlay, and photos sit above it so they remain clean. The overlay
+  and media stay below the sticky nav's `z-50`; otherwise the About portrait
+  paints over the open phone menu. Since the nav is above the page overlay, it
+  and the expanded menu each carry a local copy of the optical layer.
 - **Background colour and image are set separately in every era.** The modern
   gradient ends translucent, so a `background-color` left over from another era
   shows through the bottom of the page.

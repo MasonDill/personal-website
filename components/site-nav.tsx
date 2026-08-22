@@ -96,8 +96,8 @@ export function SiteNav() {
                     aria-current={active ? 'page' : undefined}
                     className={
                       active
-                        ? 'block rounded-md px-4 py-3 text-base font-medium text-foreground bg-accent'
-                        : 'block rounded-md px-4 py-3 text-base text-muted-foreground hover:text-foreground hover:bg-accent transition-colors'
+                        ? 'site-nav-link is-active block rounded-md px-4 py-3 text-base font-medium text-foreground bg-accent'
+                        : 'site-nav-link block rounded-md px-4 py-3 text-base text-muted-foreground hover:text-foreground hover:bg-accent transition-colors'
                     }
                   >
                     {link.label}
