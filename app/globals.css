@@ -664,11 +664,9 @@
      sits on it, which is the one moving thing the era did have. */
   .era-early .era-switch input[type='range'] {
     --track-h: 1px;
-    --track-bg: repeating-linear-gradient(
-      90deg,
-      var(--p-dim) 0 4px,
-      transparent 4px 8px
-    );
+    --track-bg:
+      linear-gradient(90deg, transparent 35%, var(--p) 50%, transparent 65%) 100% 0 / 200% 100%,
+      repeating-linear-gradient(90deg, var(--p-dim) 0 4px, transparent 4px 8px);
     --track-border: 0;
     --track-radius: 0;
     --thumb-h: 1.05rem;
@@ -688,6 +686,23 @@
     --thumb-radius: 0;
     --thumb-shadow: none;
     --thumb-filter: drop-shadow(0 0 5px rgb(67 255 122 / 0.55));
+  }
+
+  /* The long dashed rule carries the invitation; a bright phosphor packet
+     travels toward the plain endpoint instead of drawing a second, shorter
+     arrow beside it. Kept separate because WebKit and Gecko drop a selector
+     list containing the other's unknown range pseudo-element. */
+  .era-early .era-switch input[type='range']::-webkit-slider-runnable-track {
+    animation: phosphor-track-invite 1.35s linear infinite;
+  }
+
+  .era-early .era-switch input[type='range']::-moz-range-track {
+    animation: phosphor-track-invite 1.35s linear infinite;
+  }
+
+  @keyframes phosphor-track-invite {
+    from { background-position: 100% 0, 0 0; }
+    to { background-position: 0 0, 0 0; }
   }
 
   /* 1994: the scrollbar. A dithered trough -- two greys on a 4px checker, which
@@ -743,25 +758,8 @@
   }
 
   .era-early .era-step[data-step='next']::before {
-    content: '>--';
-    letter-spacing: -0.08em;
+    content: '>';
     text-shadow: 0 0 5px rgb(67 255 122 / 0.55);
-    animation: phosphor-invite 1.2s steps(1, end) infinite;
-  }
-
-  @keyframes phosphor-invite {
-    0%,
-    32.9% {
-      content: '>--';
-    }
-    33%,
-    65.9% {
-      content: '->-';
-    }
-    66%,
-    100% {
-      content: '-->';
-    }
   }
 
   /* Only the type size changes -- the box is fixed above, so a larger glyph
@@ -930,9 +928,8 @@
     }
 
     .era-early .era-pick-step[data-step='next']::before {
-      content: '>--';
+      content: '--->';
       text-shadow: 0 0 5px rgb(67 255 122 / 0.55);
-      animation: phosphor-invite 1.2s steps(1, end) infinite;
     }
 
     /* 1994's are the browser's Back and Forward: raised toolbar buttons that
@@ -2458,9 +2455,8 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .era-early .era-step[data-step='next']::before,
-    .era-early .era-pick-step[data-step='next']::before {
-      content: '-->';
+    .era-early .era-switch input[type='range']::-webkit-slider-runnable-track,
+    .era-early .era-switch input[type='range']::-moz-range-track {
       animation: none;
     }
     .era-modern .era-step,

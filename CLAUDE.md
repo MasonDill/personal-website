@@ -577,11 +577,11 @@ Rules that are load-bearing here:
   input rather than acting as a second control. Glass paints them as quiet
   chevrons, Teal as raised browser buttons, and Phosphor as characters its
   teletype could draw.
-- **Phosphor's right arrow carries the invitation forward.** Its arrowhead
-  walks right through `>--`, `->-`, `-->` every 1.2 seconds on desktop and
-  phone. The button box does not resize between frames, and both versions force
-  the punctuation to stay on one unbreakable line. Reduced-motion mode leaves
-  a static `-->` instead.
+- **Phosphor's dashed track carries the invitation forward.** A brighter patch
+  travels right along the range input's existing dashes toward its plain `>`
+  endpoint; do not add a second short arrow beside the track, because the two
+  lengths read as asymmetric. The phone has no track, so its stepper stays
+  balanced and static as `<---` / `--->`. Reduced-motion mode stops the pulse.
 - **Glass's left arrow pulses instead of explaining itself.** It shifts left
   by 2px and picks up a small glow once every 2.4 seconds, inviting the click
   without adding copy or changing theme automatically. Reduced-motion mode
