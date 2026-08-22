@@ -2727,6 +2727,10 @@
     text-align: left;
   }
 
+  .era-retro .reel.reel-land {
+    transition: width calc(var(--reel-ms) * 0.22) cubic-bezier(0.1, 0.78, 0.16, 1);
+  }
+
   .era-retro .reel::after {
     content: '▼';
     position: absolute;
@@ -2751,7 +2755,7 @@
 
   @media (max-width: 767px) {
     .era-retro .reel {
-      width: fit-content;
+      width: var(--w, auto);
       margin-inline: auto;
     }
   }

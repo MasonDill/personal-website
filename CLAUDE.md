@@ -407,7 +407,11 @@ white inset field and a separate arrow well; opening the list is an animation
 of an already-recognisable control, not bare coloured text suddenly acquiring
 a border. Its horizontal padding is outside the measured `--w` content width,
 and the animated list compensates for that padding so its open box does not
-become narrower than the closed field.
+become narrower than the closed field. Teal deliberately delays committing
+the measured target width until 78% of its 900ms clock, the same instant the
+highlighted option is selected, then completes the resize in the remaining
+198ms. Applying `--w` on phone as well as desktop is load-bearing here; an
+intrinsic `fit-content` width reveals the incoming word as soon as it is dealt.
 
 **The quote is out of flow at that gate, so the hero region does not know it is
 there.** That was harmless while the hero was three lines of text. A window is

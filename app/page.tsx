@@ -85,6 +85,7 @@ export default function Home() {
   const passionCursor = useRef(0)
   const settledPassionRef = useRef(initialPassions[0])
   const settleTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const reelWidthTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const reelRef = useRef<HTMLSpanElement>(null)
   const sizerRef = useRef<HTMLSpanElement>(null)
   const [reelWidth, setReelWidth] = useState<number | null>(null)
@@ -230,8 +231,26 @@ export default function Home() {
   // the text overflows -- so a longer word measured correctly and a shorter one
   // reported the box's current width instead, and the reel could only ever grow.
   useLayoutEffect(() => {
-    if (sizerRef.current) setReelWidth(sizerRef.current.offsetWidth + 1)
-  }, [settledPassion, era])
+    if (!sizerRef.current) return
+
+    const nextWidth = sizerRef.current.offsetWidth + 1
+    if (reelWidthTimer.current) clearTimeout(reelWidthTimer.current)
+
+    // Explorer does not resize a closed combo field while its list is still
+    // moving through candidates. Teal commits the highlighted row at 78% of
+    // its clock, so hold the old width until that same instant.
+    if (era === 'retro' && spinning) {
+      reelWidthTimer.current = setTimeout(
+        () => setReelWidth(nextWidth),
+        SPIN_MS.retro * 0.78,
+      )
+      return () => {
+        if (reelWidthTimer.current) clearTimeout(reelWidthTimer.current)
+      }
+    }
+
+    setReelWidth(nextWidth)
+  }, [settledPassion, era, spinning])
 
   const fetchRiff = useCallback(async (regenerate = false) => {
     if (quoteIndex === null) return
