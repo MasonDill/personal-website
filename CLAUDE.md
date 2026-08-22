@@ -586,10 +586,9 @@ Rules that are load-bearing here:
   theme-name box carries an extra half-rem leading margin in every era, so the
   endpoint does not look like it points at the word `Phosphor`; keep that margin
   era-neutral so switching themes cannot change the control's width. The phone
-  has no full track, so its right step button compresses the same idea into four
-  cells (`_---` through `---_`) followed by a separate `>`; its endpoint pulse
-  occupies the final quarter of that same clock. Reduced-motion mode leaves the
-  underscore in the final cell and both endpoints still.
+  does not reproduce the track animation in its cramped stepper: its compact
+  `-->` pulses as one mark instead. Reduced-motion mode leaves both controls
+  still.
 - **Glass's left arrow pulses instead of explaining itself.** It shifts left
   by 2px and picks up a small glow once every 2.4 seconds, inviting the click
   without adding copy or changing theme automatically. Reduced-motion mode
