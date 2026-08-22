@@ -6,6 +6,7 @@ import type { CSSProperties } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 
 import { useEra } from '@/components/era-provider'
+import type { Era } from '@/lib/era'
 import quotes from '@/public/quotes.json'
 import { RIFF_MODEL, SCRY_LABELS } from '@/lib/riff'
 
@@ -36,10 +37,26 @@ const initialPassions = [
 // SCRY_LABELS.length or there is nothing left to deal.
 const RECENT_LABEL_MEMORY = 6
 
-// Must match the transition duration on .reel-spin in globals.css: the reel is
+// Must match the animation durations on .reel-spin in globals.css: the reel is
 // collapsed back to one row when this elapses, and trimming it early would cut
-// the spin off mid-flight.
-const SPIN_MS = 1400
+// the change off mid-flight. Each era changes the word its own way and so has
+// its own clock.
+const SPIN_MS: Record<Era, number> = {
+  early: 900,
+  retro: 900,
+  modern: 1400,
+}
+
+// How many rows are dealt into the reel for one change. Today's throw wants a
+// varying number so consecutive spins do not read as the same canned
+// animation; 1969 does not travel at all, so it needs exactly one; and 1994
+// needs the list it drops open to be a fixed length, because the focus
+// rectangle steps down it a row at a time.
+const REEL_ROWS: Record<Era, () => number> = {
+  early: () => 1,
+  retro: () => 4,
+  modern: () => 8 + Math.floor(Math.random() * 6),
+}
 
 
 // Fisher-Yates.
@@ -148,9 +165,7 @@ export default function Home() {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
     const intervalId = setInterval(() => {
-      // A varying number of rows per spin keeps consecutive spins from
-      // looking like the same canned animation replayed.
-      const steps = reduce ? 1 : 8 + Math.floor(Math.random() * 6)
+      const steps = reduce ? 1 : REEL_ROWS[era]()
       const incoming: string[] = []
       for (let i = 0; i < steps; i++) {
         passionCursor.current = (passionCursor.current + 1) % passionOrder.current.length
@@ -170,7 +185,7 @@ export default function Home() {
           setReel([passionOrder.current[passionCursor.current]])
           setReelIndex(0)
         },
-        reduce ? 0 : SPIN_MS,
+        reduce ? 0 : SPIN_MS[era],
       )
     }, 3000) // Change passion every 3 seconds
 
@@ -178,7 +193,9 @@ export default function Home() {
       clearInterval(intervalId)
       if (settleTimer.current) clearTimeout(settleTimer.current)
     }
-  }, [])
+    // Changing era restarts the interval, which is right: the new era's change
+    // takes a different length of time and deals a different number of rows.
+  }, [era])
 
   // Where the reel is headed: the last row appended is the word it settles on.
   const settledPassion = reel[reelIndex] ?? reel[reel.length - 1]
@@ -286,7 +303,12 @@ export default function Home() {
           I&apos;m passionate about{' '}
           <span
             ref={reelRef}
-            style={{ '--w': reelWidth === null ? undefined : `${reelWidth}px` } as CSSProperties}
+            style={
+              {
+                '--w': reelWidth === null ? undefined : `${reelWidth}px`,
+                '--i': reelIndex,
+              } as CSSProperties
+            }
             className={`reel relative block overflow-hidden text-primary font-semibold md:inline-block md:align-bottom ${
               spinning ? 'reel-land' : ''
             }`}
@@ -300,10 +322,13 @@ export default function Home() {
             >
               {settledPassion}
             </span>
+            {/* The focus rectangle 1994 steps down its open list. Present in
+                every era's markup and drawn by none of the others, the way the
+                window buttons are. */}
+            <span aria-hidden="true" className="reel-mark" />
             <span
               aria-hidden="true"
               className={`reel-track absolute inset-x-0 top-0 ${spinning ? 'reel-spin' : ''}`}
-              style={{ '--i': reelIndex } as CSSProperties}
             >
               {reel.map((passion, i) => (
                 <span
