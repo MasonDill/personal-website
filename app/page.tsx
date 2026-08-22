@@ -85,10 +85,11 @@ export default function Home() {
   const passionCursor = useRef(0)
   const settledPassionRef = useRef(initialPassions[0])
   const settleTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const reelWidthTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const reelRef = useRef<HTMLSpanElement>(null)
   const sizerRef = useRef<HTMLSpanElement>(null)
+  const retroSizerRef = useRef<HTMLSpanElement>(null)
   const [reelWidth, setReelWidth] = useState<number | null>(null)
+  const [retroReelWidth, setRetroReelWidth] = useState<number | null>(null)
   const [quoteIndex, setQuoteIndex] = useState<number | null>(null)
   const [scryLabel, setScryLabel] = useState<string>(SCRY_LABELS[0])
   // Drawing each label independently at random repeated one back-to-back
@@ -231,26 +232,19 @@ export default function Home() {
   // the text overflows -- so a longer word measured correctly and a shorter one
   // reported the box's current width instead, and the reel could only ever grow.
   useLayoutEffect(() => {
-    if (!sizerRef.current) return
+    if (sizerRef.current) setReelWidth(sizerRef.current.offsetWidth + 1)
+  }, [settledPassion, era])
 
-    const nextWidth = sizerRef.current.offsetWidth + 1
-    if (reelWidthTimer.current) clearTimeout(reelWidthTimer.current)
-
-    // Explorer does not resize a closed combo field while its list is still
-    // moving through candidates. Teal commits the highlighted row at 78% of
-    // its clock, so hold the old width until that same instant.
-    if (era === 'retro' && spinning) {
-      reelWidthTimer.current = setTimeout(
-        () => setReelWidth(nextWidth),
-        SPIN_MS.retro * 0.78,
-      )
-      return () => {
-        if (reelWidthTimer.current) clearTimeout(reelWidthTimer.current)
-      }
-    }
-
-    setReelWidth(nextWidth)
-  }, [settledPassion, era, spinning])
+  // A Windows combo box is sized for its option set, not for whichever option
+  // happens to be selected. Measure in the live era font rather than guessing
+  // in `ch`, since several of these labels are proportional-width strings.
+  useLayoutEffect(() => {
+    if (!retroSizerRef.current) return
+    const widths = Array.from(retroSizerRef.current.children, (child) =>
+      (child as HTMLElement).offsetWidth,
+    )
+    setRetroReelWidth(Math.max(...widths) + 1)
+  }, [era])
 
   const fetchRiff = useCallback(async (regenerate = false) => {
     if (quoteIndex === null) return
@@ -481,6 +475,7 @@ export default function Home() {
             style={
               {
                 '--w': reelWidth === null ? undefined : `${reelWidth}px`,
+                '--retro-w': retroReelWidth === null ? undefined : `${retroReelWidth}px`,
                 '--i': reelIndex,
                 '--pick-steps': Math.max(reelIndex, 1),
               } as CSSProperties
@@ -531,6 +526,9 @@ export default function Home() {
               </span>
             </span>
             <span className="sr-only">{settledPassion}</span>
+          </span>
+          <span ref={retroSizerRef} aria-hidden="true" className="retro-reel-sizer">
+            {initialPassions.map((passion) => <span key={passion}>{passion}</span>)}
           </span>
         </p>
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center sm:justify-center gap-3 sm:gap-4">

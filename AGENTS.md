@@ -410,11 +410,12 @@ a border. Its horizontal padding is outside the measured `--w` content width,
 which requires `box-sizing: content-box`; leaving the global border-box model
 in place makes the padding and arrow well steal width from the selected text.
 The open list uses the field's resulting width without another padding
-allowance. Teal deliberately delays committing
-the measured target width until 78% of its 900ms clock, the same instant the
-highlighted option is selected, then completes the resize in the remaining
-198ms. Applying `--w` on phone as well as desktop is load-bearing here; an
-intrinsic `fit-content` width reveals the incoming word as soon as it is dealt.
+allowance. The field is a fixed width measured from the widest passion in the
+live Teal font, and the open list shares it. Do not size it from the current or
+incoming selection: a Windows combo box does not change geometry when its
+value changes, and a longer open option otherwise appears to swallow the arrow
+well. `retro-reel-sizer` renders every option invisibly for this measurement;
+`ch` is not a substitute because the font is proportional.
 
 **The quote is out of flow at that gate, so the hero region does not know it is
 there.** That was harmless while the hero was three lines of text. A window is

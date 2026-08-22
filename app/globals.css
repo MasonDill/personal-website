@@ -2718,6 +2718,7 @@
      one. The measured --w remains the content width; padding reserves the
      field inset and its arrow well without corrupting that measurement. */
   .era-retro .reel {
+    width: var(--retro-w, var(--w, auto));
     box-sizing: content-box;
     height: calc(var(--row) + 4px);
     padding: 0 1.45rem 0 0.35rem;
@@ -2726,10 +2727,20 @@
     border: 2px inset var(--case-hi);
     color: #111;
     text-align: left;
+    transition: none;
   }
 
-  .era-retro .reel.reel-land {
-    transition: width calc(var(--reel-ms) * 0.22) cubic-bezier(0.1, 0.78, 0.16, 1);
+  .retro-reel-sizer {
+    position: absolute;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .retro-reel-sizer > span {
+    display: block;
+    width: max-content;
+    font-weight: 600;
+    white-space: nowrap;
   }
 
   .era-retro .reel::after {
@@ -2756,7 +2767,6 @@
 
   @media (max-width: 767px) {
     .era-retro .reel {
-      width: var(--w, auto);
       margin-inline: auto;
     }
   }
