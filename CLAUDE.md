@@ -534,6 +534,12 @@ Rules that are load-bearing here:
   whose site this is, and in a 320px bar it was crowding the two controls that
   do something -- so the switch takes the leading edge and the menu button
   keeps the trailing one.
+- **The stepper's arrows point the way each machine did.** Today keeps a
+  chevron. 1994 gets the browser's Back and Forward: raised toolbar buttons
+  that press in. 1969 gets `<---` and `--->`, because a teletype had no glyph
+  for an arrow and drew one out of the characters it did have -- the hyphens
+  close up into a rule in a monospace face, so it reads as a drawn arrow
+  rather than as punctuation.
 - **The eras are named, not dated and not branded.** `SHELL[era].name`:
   Phosphor, Bevel, Hairline. Each names the thing its interface is physically
   made of. Naming the systems they quote turns the site into a list of other

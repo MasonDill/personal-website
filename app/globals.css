@@ -825,12 +825,57 @@
       opacity: 0.3;
     }
 
+    /* Today's stay as they are: a chevron is what this decade points with.
+       The other two point the way their own machines did. */
     .era-pick-step[data-step='prev']::before {
       content: '‹';
     }
 
     .era-pick-step[data-step='next']::before {
       content: '›';
+    }
+
+    /* A teletype had no glyph for an arrow. It drew one out of the characters
+       it did have, which is why this is four of them rather than a symbol. */
+    .era-early .era-pick-step {
+      width: auto;
+      padding: 0 0.1rem;
+      font-family: inherit;
+      font-size: 0.72rem;
+      letter-spacing: -0.08em;
+    }
+
+    .era-early .era-pick-step[data-step='prev']::before {
+      content: '<---';
+    }
+
+    .era-early .era-pick-step[data-step='next']::before {
+      content: '--->';
+    }
+
+    /* 1994's are the browser's Back and Forward: raised toolbar buttons that
+       press in, not bare marks on the bar. */
+    .era-retro .era-pick-step {
+      width: 1.95rem;
+      background: var(--case);
+      border-top: 2px solid var(--case-hi);
+      border-left: 2px solid var(--case-hi);
+      border-right: 2px solid var(--case-lo);
+      border-bottom: 2px solid var(--case-lo);
+      color: var(--case-ink);
+      font-size: 0.66rem;
+    }
+
+    .era-retro .era-pick-step:active:not(:disabled) {
+      border-color: var(--case-lo) var(--case-hi) var(--case-hi) var(--case-lo);
+    }
+
+    .era-retro .era-pick-step[data-step='prev']::before {
+      content: '◄';
+    }
+
+    .era-retro .era-pick-step[data-step='next']::before {
+      content: '►';
     }
 
     /* Wide enough for the longest of the three names, so stepping through
