@@ -307,8 +307,9 @@ animation off mid-flight.
 ## The site is dated
 
 Every page renders in one of three eras -- 1969 Unix, 1994 Windows, today's
-macOS -- chosen by a switch that lives in the site header from `md` and on the
-bottom edge of a phone. The era is held by `EraProvider` in
+macOS -- chosen by a switch that lives in the site header at every width. A
+phone renders that same instance as a labelled stepper; from `md` upward it is
+a range input with adjacent step buttons. The era is held by `EraProvider` in
 `components/era-provider.tsx`, mounted in `app/layout.tsx` so that it wraps the
 nav and the footer as well as the page: it is the site that is dated, not one
 route.
@@ -406,8 +407,10 @@ height a phone does not have.
 white inset field and a separate arrow well; opening the list is an animation
 of an already-recognisable control, not bare coloured text suddenly acquiring
 a border. Its horizontal padding is outside the measured `--w` content width,
-and the animated list compensates for that padding so its open box does not
-become narrower than the closed field. Teal deliberately delays committing
+which requires `box-sizing: content-box`; leaving the global border-box model
+in place makes the padding and arrow well steal width from the selected text.
+The open list uses the field's resulting width without another padding
+allowance. Teal deliberately delays committing
 the measured target width until 78% of its 900ms clock, the same instant the
 highlighted option is selected, then completes the resize in the remaining
 198ms. Applying `--w` on phone as well as desktop is load-bearing here; an
@@ -720,7 +723,8 @@ Carried over and not yet done:
 - **`/photos` is an empty state.** Drop files in `public/photos` and list them
   in the array in `app/photos/page.tsx`.
 - **Nothing is pushed.** All work lives on the `workers-migration` branch,
-  now 39 commits ahead of `main`, and the GitHub remote has none of it. The
+  89 commits ahead of both local and remote `main` after this update, and the
+  GitHub remote has none of it. The
   Worker is deployed and current, so production and `main` disagree by the
   whole branch. Verified still true at the time of writing.
 - **Spot-check the cached remarks.** Roughly one generation in six violates the

@@ -1,0 +1,736 @@
+# CLAUDE.md
+
+Personal website for Mason Dill. Next.js 15 App Router, deployed to **Cloudflare
+Workers** via `@opennextjs/cloudflare`. Serves `dill.digital` and
+`www.dill.digital`.
+
+Requires **Node 22+** (wrangler enforces this) and pnpm. `nvm use` picks it up
+from `.nvmrc`.
+
+```bash
+pnpm dev        # Next dev server
+pnpm build      # next build
+pnpm start      # serve the production build locally
+pnpm preview    # build + run the real Worker locally via workerd
+pnpm run deploy # build + deploy to Cloudflare
+pnpm lint
+```
+
+## Workers constraints — read before adding a dependency
+
+The runtime is a V8 isolate, not Node. Two limits have already caused rewrites
+here:
+
+- **No raw TCP sockets.** SMTP cannot complete a handshake, so nodemailer and
+  every other SMTP library fails at the transport layer. Mail goes out through
+  Resend's HTTP API in `app/api/contact/route.ts`. Do not reintroduce SMTP.
+- **No filesystem.** `fs` calls fail at runtime. `app/api/slideshow/route.ts`
+  was deleted for calling `fs.readdirSync`. Anything needing to enumerate files
+  must do it at build time or use R2.
+
+Prefer libraries that only need `fetch`.
+
+## Environment variables — the sharp edge
+
+**Anything in `.env.local` is compiled into the deployed Worker.** OpenNext
+reads `.env*` at build time and emits `.open-next/cloudflare/next-env.mjs`,
+which ships inside the bundle. A secret placed there is published, visible in
+the dashboard's Worker source, and cannot be rotated without a rebuild.
+
+| File | Contents | Fate |
+|---|---|---|
+| `.env.local` | `NEXT_PUBLIC_*` only | **bundled into the Worker** |
+| `.dev.vars` | runtime secrets, local `wrangler dev` | never bundled |
+| `wrangler secret put` | runtime secrets, production | encrypted, injected as bindings |
+
+**`next dev` and `next start` cannot see runtime secrets.** They read `.env*`,
+which by design holds none. `/api/projects` and `/api/contact` will fail
+locally under `pnpm dev` or `pnpm start` — that is expected, not a bug. Use
+`pnpm preview`, which runs the real Worker and loads `.dev.vars`.
+
+`.env.example` documents all of them. Non-secret config
+(`CONTACT_FROM_EMAIL`, `CONTACT_TO_EMAIL`) lives in `wrangler.jsonc` under
+`vars`.
+
+`NEXT_PUBLIC_*` is build-time and inlined into client JS. Changing the hCaptcha
+site key needs a rebuild and redeploy; setting it as a Workers secret does
+nothing.
+
+## Secrets in client components
+
+`app/projects/page.tsx` once passed `config/github.json` to Octokit inside a
+`'use client'` component, compiling a GitHub PAT into the public bundle. A
+default JSON import bundles the **whole file**, not just the key you read — so
+never keep a secret in a JSON file that a client component imports.
+
+Anything needing a credential belongs in a route handler under `app/api/`.
+After touching this area, verify:
+
+```bash
+grep -rl "<secret-value>" .open-next/assets .next/static
+```
+
+## Styling
+
+shadcn/ui components depend on the full design-token set. `tailwind.config.ts`
+maps every token to a `hsl(var(--x))` CSS variable defined in
+`app/globals.css` (light, plus a `prefers-color-scheme: dark` block).
+
+Use tokens, not palette colors: `text-muted-foreground`, not `text-gray-600`.
+Hardcoded `gray-*` breaks dark mode. Both were previously undefined no-ops, so
+Cards rendered with no background and Buttons with no fill.
+
+Do not set `font-family` on `body` in `globals.css` — it overrides the Inter
+font loaded in `app/layout.tsx`.
+
+Lint is deliberately not a build gate (`eslint.ignoreDuringBuilds` in
+`next.config.mjs`) so a cosmetic rule cannot take the site down. Run
+`pnpm lint` explicitly.
+
+## Favicon
+
+Ship **both** `app/icon.svg` and `app/favicon.ico`. The SVG alone is not
+enough: browsers request `/favicon.ico` implicitly regardless of the `<link>`
+tag, and Safari has never reliably rendered SVG favicons, so an SVG-only setup
+leaves those clients following a 404.
+
+The `.ico` is generated from the SVG (`qlmanage -t` to rasterize, `sips` to
+resize, then assembled as a multi-size PNG-in-ICO). Note `sharp` is present in
+`node_modules` but unusable — pnpm skipped its build scripts.
+
+Favicons cache extremely aggressively. After changing one, expect to still see
+the old icon; hitting `/favicon.ico` directly and reloading clears it. Verify
+with `curl`, not by eye.
+
+## Prerendered pages need an incremental cache
+
+Statically prerendered HTML is **not** written to `.open-next/assets`. It is
+read back through an incremental cache, configured in `open-next.config.ts`
+(`staticAssetsIncrementalCache`, since this site has no ISR).
+
+Without it every static route 404s in production while API routes keep working
+— and it passes locally, because `wrangler dev` falls back to reading
+`.open-next/cache/` off disk. `pnpm deploy` runs `populateCache` to copy those
+entries into the uploaded assets.
+
+## The "Scry for wisdom" feature
+
+`/api/quote-riff` streams a one-line comic remark about the home page's
+rotating quote, generated by the model named in `lib/riff.ts` (currently
+`claude-haiku-4-5`). That constant is shared with the attribution line rendered
+under the remark (styled like the quote's own attribution), so the label cannot
+drift from what actually generated the text.
+
+The route makes **two** model calls on a cache miss. The first picks a comic
+voice for that quote from a fixed roster — `oracle`, `antiquarian`, `satirist`,
+`pedant`, `sage` — returned as a structured-output enum, so an unexpected
+string cannot reach the second call. The second writes the remark with that
+voice's instructions spliced into the system prompt. A failed pick falls back
+to `sage` rather than failing the request, and the chosen voice comes back on
+the `x-riff-voice` response header (miss path only — a cache hit no longer
+knows which voice wrote it).
+
+One voice for every quote made the remarks sound alike no matter how the prompt
+was tuned; a roster gives the model something to grip that is specific to the
+quote in front of it.
+
+**The riff call is not told who said the quote.** Only the voice picker sees
+the attribution, where an ancient source is a real signal for which voice fits.
+The ban on provenance commentary used to be a prompt rule the model broke every
+so often; withholding the name makes it structural.
+
+The home page's button label is drawn at random from `SCRY_LABELS` in
+`lib/riff.ts` ("Scry for wisdom", "Consult the oracle", "Cast the bones", …),
+re-rolled whenever the quote changes. Arrows either side of the quote step
+through `public/quotes.json`; stepping clears any remark already on screen,
+since it belonged to the previous quote.
+
+Each quote generates **once** into the `QUOTE_RIFFS` KV namespace; every later
+click is served from KV with no model call. Ordinary browsing therefore costs
+~32 generations in total, however much traffic the page gets.
+
+**`?regenerate=1` is the exception, and it is the thing to watch.** The "Ask
+again" control under a remark re-runs the model on demand so a visitor can see
+the joke being written rather than assume the site ships a fixed list. That
+path deliberately skips the cache, so spend is no longer capped by the number
+of quotes — it is capped only by `RIFF_LIMITER` (5/min per IP), which is a
+per-IP limit and not a budget. Anyone determined can hold a tab open and spend
+5 generations a minute indefinitely, and a modest number of visitors doing it
+casually costs more than the entire rest of the feature.
+
+Haiku keeps the blast radius small (a remark is a couple of hundred tokens),
+but if this ever shows up on the bill, the levers in order of bluntness are:
+lower the `RIFF_LIMITER` rate in `wrangler.jsonc`, cap regenerations per
+session client-side, or drop the control. Nothing about the cached path needs
+to change.
+
+A regeneration is **not** written back to KV. The cached remark stays
+canonical, so a visitor rolling the dice cannot pin a worse joke for everyone
+after them, and each quote still only ever costs one generation of its own.
+
+### Rules that are load-bearing
+
+- **Bump the cache prefix on every prompt change.** The key is
+  `riff:v<N>:<sha256 of quote+source>`. Change either prompt — the voice
+  roster counts — without bumping `<N>` and every visitor keeps reading
+  remarks written under the old prompt, indefinitely. This has bitten during
+  development more than once.
+- **Markdown is stripped, not prompted away.** Roughly one generation in ten
+  reaches for backticks or asterisks whatever the prompt says, so `sanitize()`
+  removes them before the text is streamed to KV. Do not delete it in favour
+  of another prompt rule; that was tried and it does not hold.
+- **The key hashes content, not the array index.** An earlier version keyed by
+  index; deleting one quote shifted every later index and silently attached
+  cached remarks to the wrong quotes. Do not "simplify" this back.
+- **Only cache a clean completion.** The route checks
+  `stop_reason === 'end_turn'` before writing to KV, so a truncated or refused
+  reply is not pinned to that quote forever.
+- **An empty stream means failure.** A stream that errors mid-flight still
+  closes cleanly, so the client treats an empty body as an error. Without it
+  the UI sits on "Thinking..." whenever the API call fails.
+
+### Two things that look like bugs and are not
+
+- **KV is eventually consistent.** A write can take up to ~60 seconds to
+  become readable, and reads in a colo that has not caught up return a miss.
+  Requesting the same quote twice in quick succession against production
+  therefore shows `x-riff-cache: miss` both times, which looks exactly like a
+  broken cache. It is not — wait a minute and re-request before investigating.
+  Local `wrangler dev` uses a local KV store with no propagation delay, so this
+  only ever appears in production.
+- **The model does not obey the prompt every time.** At `temperature: 1`,
+  roughly one generation in six ignores a rule outright — usually the ban on
+  attribution commentary. Because the first clean completion is cached, a
+  violating remark becomes that quote's permanent answer. If you spot one on
+  the live site, bump the cache prefix and redeploy to regenerate everything;
+  there is no way to invalidate a single entry through the app.
+
+### Tuning the prompt
+
+Do not iterate by editing `riffSystem`/`SELECT_SYSTEM` and rebuilding the Worker — that is a
+minute per attempt. Write the candidate prompt to a file and run it directly
+against the API over a sample of the real quotes (a throwaway script using the
+installed SDK and the key from `.dev.vars` is enough). Seconds per iteration,
+and you can hold out quotes to check the prompt generalises rather than fits
+the sample.
+
+This prompt has swung between several failure modes across revisions:
+
+- Guard too hard against bad jokes and it retreats into safe provenance trivia
+  ("this is often misattributed"), which is not a joke.
+- Leave the opening unconstrained and it latches onto one construction for
+  every quote — "This explains why...", "This assumes..." — which reads worse
+  than any individual remark.
+- **Each voice collapses the same way, one level down.** Left unconstrained,
+  `oracle` opened "You will spend..." on four generations out of four (two of
+  them near-identical), and `pedant` opened "So..." or "Then..." on most of
+  its. Every voice's instructions therefore name the construction it is not
+  allowed to reuse. Adding a voice means finding its collapse before shipping
+  it.
+- **The model echoes the wording of its own instructions.** A satirist prompt
+  that said "name the gap" produced remarks literally beginning "The gap
+  between this and practice...". Describe the shape you want without handing
+  it a phrase to borrow.
+
+Run over the whole 32-quote corpus before shipping a change, not a sample —
+mode collapse is invisible in five remarks and obvious in thirty, and thirty
+generations cost cents. Prompt length is what tuning costs here: the remarks
+got sharply shorter and funnier when the length rule was made the first and
+most emphatic one, and the sample sizes above are small, so treat any single
+comparison as weak evidence.
+
+## DNS
+
+`dill.digital` and `www` are served by Workers **routes** (`wrangler.jsonc`),
+not custom domains. Both hostnames serve the same Worker: no redirect, no
+separate deployment.
+
+The apex and `www` records are still CNAMEs left over from a since-deleted
+`cloudflared` tunnel. They are harmless because the routes match `/*` and
+intercept before any origin lookup, but they are dangling. Attaching proper
+custom domains requires deleting those records first; Cloudflare otherwise
+rejects it with error `100117`.
+
+## The home page fits one screen
+
+The landing page is tuned so that everything -- hero, quote, footer -- is
+visible on a phone without scrolling, including the worst case: the longest
+quote in `public/quotes.json` plus an expanded remark. That is why the spacing
+there is littered with `[@media(max-height:700px)]` variants; they are not
+decoration, they are the budget.
+
+Two things that eat the budget and must be paid for elsewhere: anything that
+narrows the quote column (the prev/next arrows did), and anything that adds a
+line. After changing that page, re-measure rather than eyeballing it -- drive a
+headless browser at 360x640, 375x667 and 390x844, set the longest quote and a
+two-line remark, and check `document.documentElement.scrollHeight` still equals
+`window.innerHeight`.
+
+The hero region is `flex-1` and centres itself in whatever the quote block
+leaves. That is deliberate and load-bearing: when the reply opens, the quote
+grows, the hero region shrinks by exactly as much, and the headline rises. The
+page accommodates the generated text without getting taller. Pinning the hero
+with a fixed margin instead brings back both the top-heavy phone layout and the
+scrolling.
+
+The reply opens by transitioning a grid row from `0fr` to `1fr`, not by
+mounting the figure. Height is not a transitionable length, so mounting it
+makes the headline jump instead of rise.
+
+### The rotating "passionate about" word
+
+Four separate fixes hold that one line together. Undoing any of them brings
+back a specific bug:
+
+- **It has its own line below `md`.** Inline, the long entries wrapped and the
+  short ones did not, so the page below jumped 28px every three seconds. Keep
+  its height fixed.
+- **The hero block is `w-full`.** As a flex item it would otherwise be
+  shrink-to-fit, so its width would track the widest line inside it -- the
+  rotating word -- and every change of word would resize the block and
+  re-centre it, sliding the headline around.
+- **The reel's width is measured and set in pixels**, then transitioned, so the
+  line re-centres smoothly rather than snapping. An element sized by its
+  content cannot transition its width at all.
+- **The sizer that width is measured from is `inline-block`.** As a block it
+  takes its parent's width, and `scrollWidth` only exceeds that on overflow --
+  so a longer word measured correctly and a shorter one reported the box's
+  current width, and the reel could only ever grow.
+
+The spin is one animation, not a scroll followed by a settle: the rows travel,
+carry past the row they are aiming for, and are pulled back through it twice,
+with squash and stretch on the same clock. `SPIN_MS` in `app/page.tsx` must
+match the duration on `.reel-spin` in `globals.css`, because the reel is
+collapsed back to a single row when it elapses and trimming early cuts the
+animation off mid-flight.
+
+## The site is dated
+
+Every page renders in one of three eras -- 1969 Unix, 1994 Windows, today's
+macOS -- chosen by a switch that lives in the site header at every width. A
+phone renders that same instance as a labelled stepper; from `md` upward it is
+a range input with adjacent step buttons. The era is held by `EraProvider` in
+`components/era-provider.tsx`, mounted in `app/layout.tsx` so that it wraps the
+nav and the footer as well as the page: it is the site that is dated, not one
+route.
+
+The site opens in Phosphor. That is deliberate: it is the most distinctive
+first impression and the version the site should be remembered by. A choice is
+remembered in `localStorage` under `site-era`, so visitors who prefer Teal or
+Glass keep it. The key was renamed from `about-era` when the switch stopped
+being the about page's, and the old key is deliberately not read.
+
+There was an opening animation that walked through the eras and it was removed:
+without knowing what it is, it reads as the page glitching.
+
+Mobile menu links must carry `site-nav-link` and active links `is-active`,
+because the Teal contrast rules target those hooks rather than Tailwind's muted
+text utilities.
+
+`components/era-chrome.tsx` holds the pieces every page builds from -- `Head`
+for a panel's title bar, `CommandLine` for the command that opens a page.
+`CommandLine` resolves the era itself rather than taking it as a prop, because
+`/photos` exports `metadata` and so has to stay a server component.
+
+The switch is one `<input type="range">` in every era -- the arrows either side
+step it, they are not a second control -- drawn as the thing that era gave you
+to drag: a dashed rule with the block cursor sitting on it in 1969, a scrollbar
+with a dithered trough, a bevelled thumb and arrow buttons in 1994, a track and
+a round knob today. It is labelled with the shell (`sh`, `COMMAND.COM`, `zsh`)
+rather than the operating system, because the shell is what prints the prompt
+above it. The years that used to label the ends are gone; the chrome dates
+itself.
+
+The markup never changes between eras, only which class sits on the root, so a
+paragraph cannot say something in one era it does not say in another. The three
+window buttons are the clearest case: chrome in 1994, traffic lights today,
+absent in 1969. `lib/era.ts` holds everything that differs -- prompt, the
+command that opens each page, the extension a script would carry, labels.
+
+That rule is what shapes the pages rather than the styling. `/projects`
+renders one set of elements per repository and lays them out three ways: a
+line in a directory listing in 1969, a row in an Explorer details view in
+1994, an entry in a GitHub-shaped list today. `/contact` renders one form
+whose fields are a ruled line, an inset box or a bordered control. If a change
+means adding an element that only one era shows, check first that it is chrome
+and not something the other eras would then be failing to say.
+
+Each era gets the furniture it actually had, all of it in every era's markup
+and drawn by one: `.win-menu`, `.win-toolbar`, `.win-status`, `.repo-head` and
+the folder glyph are 1994's; `.page-title` is today's; `.meter` is 1969's. The
+`.page` class marks the three pages that change shape between eras --
+`/about` deliberately does not carry it, because its panels and console are
+the thing the whole conceit is built on.
+
+**A directory listing is a wide-screen shape, and so is a details view.**
+Below `md` 1969's listing and 1994's *details* view lay a repository out the
+newest era's way -- name, description, then a line of facts -- while keeping
+their own palette, window and prompt. 1969's mode column ate a third of a
+390px screen and its entries wrapped into ragged blocks of wildly different
+heights (46, 26, 96, 142, 94, 214 for six consecutive rows); 1994's seven
+columns are the same problem wearing different chrome. **The icon grid is not
+touched**: a grid of small tiles is already a phone shape, so it and its
+toolbar stay. All of it is inside a `max-width: 767px` block, so both desktop
+layouts are untouched.
+
+**macOS puts its window buttons at the leading edge.** 1994's go on the right;
+today's go on the left. Same three spans in the same order in the markup --
+only `order` and the head's `justify-content` differ.
+
+**`flex-basis` sets an item's main size, so it overrides `width`.** The folder
+in the icon view is a drawn box with a width; giving it `flex: 1 0 100%` to put
+it on a line of its own stretched it across the whole tile instead -- 143px
+wide where it should have been 32. Only the name asks for a full row now; the
+icon is `flex: 0 0 auto` and ends up alone anyway, because the name after it
+wraps, with auto margins centring it. Worth remembering the shape of this bug:
+it was introduced by a change to a *different* part of the same view (adding
+the star and fork counts) and shipped because that view was not re-checked
+afterwards.
+
+**Size and Modified in the 1994 details view are real fields** carried through
+from the GitHub API (`size`, `updated_at`), not decoration. A column wanting a
+value the API does not return is a reason to drop the column, not invent one.
+
+**1994's desktop is teal `#0b7576`.** It is the background beneath the beige
+windows on every page, with a 6px checker at 18% shadow over it so the era's
+screen-door dither survives high-density displays. The quote uses `#d8f0f0`
+against it; no wallpaper layer or text shadow is needed.
+
+**1994's home page is a desktop with a window standing on it.** The hero was
+the only thing in that era not in a window -- every other page is one -- which
+is exactly why it read as bare teal. The window and the desktop shortcuts are
+drawn only at `min-width: 768px` and `min-height: 700px`, the same gate the
+quote uses to lift itself out of the flow, because a title bar and a frame are
+height a phone does not have.
+
+**1994's rotating passion is always a combo box.** The resting `.reel` has a
+white inset field and a separate arrow well; opening the list is an animation
+of an already-recognisable control, not bare coloured text suddenly acquiring
+a border. Its horizontal padding is outside the measured `--w` content width,
+which requires `box-sizing: content-box`; leaving the global border-box model
+in place makes the padding and arrow well steal width from the selected text.
+The open list uses the field's resulting width without another padding
+allowance. Teal deliberately delays committing
+the measured target width until 78% of its 900ms clock, the same instant the
+highlighted option is selected, then completes the resize in the remaining
+198ms. Applying `--w` on phone as well as desktop is load-bearing here; an
+intrinsic `fit-content` width reveals the incoming word as soon as it is dealt.
+
+**The quote is out of flow at that gate, so the hero region does not know it is
+there.** That was harmless while the hero was three lines of text. A window is
+tall enough to reach it, and the reply grows the quote *upward* from its pinned
+position, so they collided at 768x720 and 1280x760 while both looked fine at
+1440x900. `.era-retro .home-main` reserves the band the quote uses. Anything
+that makes the 1994 hero taller has to be re-measured against it, with the
+reply open, at several heights -- not just a large window.
+
+**1969's home page has a trace running behind it** on a graticule -- the era's
+other half, since everything else in it is a machine that prints characters and
+this is the one that draws a voltage. It is absolutely positioned behind the
+content and costs the one-screen budget nothing. `main` carries `isolate` so
+the trace's negative z-index stays inside it rather than sinking behind the
+era's own background.
+
+**The trace's loop arithmetic is load-bearing.** The path spans 200 units, the
+viewBox spans the same 200, and the element is 200% wide, so one 20-unit period
+is exactly 10% of the element -- which is what the keyframe slides. With the
+viewBox left at 100 units that slide was half a period and the wave visibly
+jumped crest to trough every six seconds. Change any of those numbers and the
+others have to follow; the test is that a screenshot at `currentTime = 0` and
+one at the duration are pixel-identical.
+
+**The quote can be dragged sideways as well as stepped with the arrows, and it
+follows the pointer while you hold it.** Pointer events, so a mouse drag and a
+swipe are one path; `touch-action: pan-y` hands horizontal panning to the page
+while leaving vertical scrolling alone. A drag starting on a button or a link
+is left to that control, and anything under 48px is not a gesture -- otherwise
+a tap on the reply button reads as a swipe.
+
+Three things about it are load-bearing:
+
+- **The transform is written straight to the node, not held in state.** A
+  pointermove fires every frame, and re-rendering the home page that often to
+  move one element is what would make the drag feel worse than not having it.
+  React does not clear inline styles it never set, so it survives the re-render
+  that stepping the quote causes.
+- **It moves `.quote-slide`, a layer that exists only for this.** Every other
+  element in that row already carries a transition of its own, and the inline
+  transition the drag sets would replace rather than join it.
+- **Committing a step writes the entry offset, forces a reflow, then animates
+  to zero.** Without the reflow both writes land in one style pass and the new
+  quote slides in from whichever side the drag ended on, which is the wrong
+  one: dragging left has to pull the next quote in from the right.
+- **The arrows go through the same path as the drag**, so clicking one and
+  swiping produce the same motion rather than a jump and a slide.
+- **The slide is paced to be watched, not to be quick.** 540ms over 170px,
+  which is roughly 430ms of visible motion. At 300ms it was over before the
+  eye had followed it and read as the quote teleporting. If this is ever
+  retuned, measure the offset through the transition rather than trusting the
+  declared duration -- most of a decelerating curve is tail.
+
+**1969 gets an analogue instrument where a machine of the decade would have
+had one** -- `.meter`, a swept needle, standing in for a spinner while
+`/projects` loads and while `/contact` sends. Sparingly: it is a readout that
+something is happening, not decoration, and a digital spinner in 1969 is the
+anachronism it replaces.
+
+**The contact marks differ by era and stay recognisable.** Each link carries
+both its glyph and its name: 1969 prints the name in brackets and hides the
+glyph, since a teletype could not draw a logo; 1994 draws both as a labelled
+toolbar button; today shows the glyph alone.
+
+**A `.page` needs `w-full` as well as `max-w-5xl mx-auto`.** It is a flex item,
+and auto cross-axis margins suppress `align-items: stretch`, so without it the
+element is shrink-to-fit. It looked correct for as long as the content happened
+to be wide enough to reach the max-width, then collapsed the window to 280px
+the moment the 1994 icon view made the content narrow. Same trap as the home
+page's hero block.
+
+**The 1994 projects page keeps both of Explorer's views** -- the details view
+and the icon grid -- and the toolbar switches between them. The choice is
+remembered in `localStorage` under `projects-view`, read after mount so the
+server-rendered markup and the first client render agree, the same way the era
+itself is. The icon grid has nowhere to put a language or a description and
+does not pretend otherwise; that is Explorer's trade, not an omission to fix.
+
+The panel head on `/about` reads `ABOUT.sh | sh` -- the file, then what is
+reading it. The extension tracks the era's shell (`sh`, `bat`, `zsh`), so it
+comes from `SHELL[era].ext` rather than being written into the page.
+
+The nav and footer rules are two classes deep (`.era-early .site-nav`) because
+they have to beat the Tailwind utility already on the element. Tailwind emits
+utilities after components, so specificity, not order, is what decides it.
+
+Rules that are load-bearing here:
+
+- **The era class names are written out in `ERA_CLASS`, and `./lib` is in
+  tailwind's `content`.** Tailwind strips rules in `@layer components` whose
+  class never appears literally in the source, and a template literal like
+  `era-${era}` is invisible to that scan. It silently deleted the standalone
+  `.era-retro` block holding the beige palette while the compound rules
+  survived, so the page came out half-styled rather than unstyled -- which is
+  much harder to spot.
+- **1969's scan lines cross the lit phosphor, not the background.** One fixed
+  `.era-page::after` overlay covers the site: black lines disappear against the
+  near-black glass but interrupt every piece of green text. Consoles do not add
+  a second overlay, and photos sit above it so they remain clean. The overlay
+  and media stay below the sticky nav's `z-50`; otherwise the About portrait
+  paints over the open phone menu. Since the nav is above the page overlay, it
+  and the expanded menu each carry a local copy of the optical layer.
+- **Background colour and image are set separately in every era.** The modern
+  gradient ends translucent, so a `background-color` left over from another era
+  shows through the bottom of the page.
+- **Each era's palette is fixed, not theme-scoped.** They are pictures of
+  machines from particular years, not chrome that follows the site.
+- **The prose is identical in all three.** Verify it after touching that page:
+  strip the tags and diff the text against the previous commit.
+- `claude`, `opencode` and `codex` appear in every era's command deck
+  unchanged. An easter egg that changes with the decade is not the same joke.
+- **The switch's geometry lives in custom properties, not in the pseudo-element
+  rules.** `::-webkit-slider-runnable-track` and `::-moz-range-track` cannot
+  share a selector list -- an engine that does not recognise one of them drops
+  the whole rule -- so each is written out separately and reads `--track-*` /
+  `--thumb-*` set once per era. Adding an era is a block of variables; editing
+  a value in only one of the four rules is the mistake to watch for.
+- **A phone gets a stepper, not the slider**, and the wordmark gets out of
+  its way. `.era-pick` and `.era-switch` are both in the markup and exactly
+  one of them is ever laid out, so the header from `md` up is byte-for-byte
+  what it was. Below `md` the site name is hidden -- every page already says
+  whose site this is, and in a 320px bar it was crowding the two controls that
+  do something -- so the switch takes the leading edge and the menu button
+  keeps the trailing one.
+- **The stepper's arrows point the way each machine did.** Today keeps a
+  chevron. 1994 gets the browser's Back and Forward: raised toolbar buttons
+  that press in. 1969 gets `<---` and `--->`, because a teletype had no glyph
+  for an arrow and drew one out of the characters it did have -- the hyphens
+  close up into a rule in a monospace face, so it reads as a drawn arrow
+  rather than as punctuation.
+- **The eras are named, not dated in the visible control.** `SHELL[era].name`:
+  Phosphor, Teal, Glass. `label` and `year` stay for the screen reader, where
+  the concrete referent is useful -- the slider announces "Phosphor — Unix,
+  1969". The name appears beside the desktop slider and between the phone's
+  arrows. Both name boxes have a fixed width, wide enough for the longest of
+  the three, so stepping does not shunt the header around.
+- **Teal's footer is its taskbar.** It stays one compact row at every width:
+  Start goes home, the existing GitHub and email links become raised taskbar
+  buttons, and the copyright sits in an inset status area at the far edge.
+  Below 430px the link labels hide but their accessible names remain, so the
+  bar fits without adding a line to the home page's height budget.
+- **Phosphor's footer is a terminal status strip.** It shows a glowing
+  `tty0 · online` field, bracketed text links and the copyright on one row.
+  At 430px and below the status contracts to its lit square, the links become
+  `[git]` and `[mail]`, and the owner's repeated name hides so the strip never
+  adds a line to the home page's height budget.
+- **All three footers keep the same compact footprint.** Glass uses a blurred
+  hairline bar rather than the old generously padded footer. That height is
+  part of the home page geometry: a taller footer shrinks the flexible hero
+  region and pulls its buttons closer to the quote even though neither
+  element's own margin changed. Glass hides footer link labels below 430px so
+  its bar stays on one row like the other two.
+- **One instance, in the header, at every width.** It has been three things:
+  a bar fixed to the bottom edge on a phone (which cost 52px of a screen the
+  home page has budgeted to one, and which pinned itself to the bottom of the
+  header rather than the screen, because the header carries `backdrop-blur`
+  and a filtered element is the containing block for its fixed descendants);
+  then a labelled row in the phone menu (hidden behind a tap, and read as a
+  divider once you got there -- reported as "there is no way to change the era
+  on mobile" while it sat there working); and now simply an item in the header
+  on every screen. It fits: measured at 320, 360, 390 and 430 in all three
+  eras, 181px wide with at least 16px clear of both the wordmark and the menu
+  button, and no horizontal overflow.
+- **The arrows show in every era at every width.** They step the same range
+  input rather than acting as a second control. Glass paints them as quiet
+  chevrons, Teal as raised browser buttons, and Phosphor as characters its
+  teletype could draw.
+- **Phosphor's dashed track is made from literal characters.** An overlay
+  behind the transparent range track advances `_` through eight character
+  cells from `_ - - - - - - -` to `- - - - - - - _`; a separate, permanently
+  visible `>` remains the click target at the right endpoint. The real input
+  stays on top so its block cursor and pointer geometry still work. The `>`
+  pulses only during the final eighth of the same 1.6-second clock, exactly
+  while the underscore occupies the last cell; the button box never moves. Do not
+  replace this with a gradient pulse or move the endpoint itself. The fixed
+  theme-name box carries an extra half-rem leading margin in every era, so the
+  endpoint does not look like it points at the word `Phosphor`; keep that margin
+  era-neutral so switching themes cannot change the control's width. The phone
+  does not reproduce the track animation in its cramped stepper: its compact
+  `-->` pulses as one mark instead. Reduced-motion mode leaves both controls
+  still.
+- **Glass's left arrow pulses instead of explaining itself.** It shifts left
+  by 2px and picks up a small glow once every 2.4 seconds, inviting the click
+  without adding copy or changing theme automatically. Reduced-motion mode
+  disables the animation with the rest of the site's motion.
+- **The reel's width transition runs on the same clock as its animation.**
+  `--reel-ms` is set per era and used by both; `SPIN_MS` in `app/page.tsx` has
+  to match it. Left at a fixed 1400ms it outlasted the two 900ms eras by half
+  a second, so the word sat clipped inside a box still on its way to the right
+  width. That is what "the 1994 reel is shotty" turned out to be.
+- **The interval's cleanup settles the reel from the reel, not from
+  `passionCursor`.** The cursor is -1 until the first tick, and this cleanup
+  runs well before that: the era arrives from `localStorage` just after mount,
+  which changes the effect's dependency, so the first thing it did was write
+  `passionOrder[-1]` -- undefined -- into the reel and blank the word for three
+  seconds. It must also still run: without it a change caught in flight by an
+  era switch never settles, and 1994's list hangs open for good.
+- **1994's selection has to land on its row early enough to be read as a
+  choice.** The stepping finishes at 58% of the animation, not at 74%: it used
+  to arrive on the final row barely a frame before the list began to shut, so
+  what a visitor saw selected was whichever row it happened to be passing
+  through, and the word left in the box looked like a different one. The
+  highlight was landing on the right row the whole time -- checked against the
+  settled word over six changes -- which is worth knowing before going looking
+  for an off-by-one that is not there.
+- **1994 chooses a random new row, not always the last one.** The dropdown
+  deals four new options and selects one of those four. `--pick-steps` matches
+  the highlight's stepped animation to the chosen row's actual distance; a
+  fixed four steps produces fractional-row stops whenever the target is nearer.
+- **1994's selection is a second copy of the list.** A Windows highlight is
+  white on navy, and there is no way to recolour one row of a list from
+  outside it, so the bar is a duplicate of the rows clipped to a single row and
+  painted the other way round. Bar and copy move on the same clock in opposite
+  directions by the same amount; break that and the bar shows the wrong word.
+- **The rotating word on the home page re-measures when the era changes.** It
+  is sized in measured pixels and every era sets a different font, so without
+  `era` in that effect's dependencies the word is clipped by the width the
+  previous era's font was measured at. 1969 is monospace and much wider, so it
+  is where this shows.
+- **Nothing in the switch may change size or position between eras.** It is a
+  control that restyles itself from its own value, so any geometry that moves
+  when the era changes feeds back into the value and oscillates. Held at a
+  value boundary, the page flickered between two eras at frame rate. Three
+  things caused it: a thumb that was a different width in each era (the browser
+  maps pointer position to value across `track width - thumb width`, so a
+  wider thumb re-maps the drag), bevels adding to that width for want of
+  `box-sizing: border-box`, and an earlier `display: none` on the modern era's
+  arrows collapsing their boxes and sliding the input sideways. Every thumb is now the
+  same 1rem box painted differently -- 1969 draws its narrower block cursor
+  inside the box with a gradient and takes its glow from `drop-shadow`, which
+  follows the painted shape, rather than `box-shadow`, which follows the border
+  box -- and every era keeps both arrow boxes in the layout.
+- **The shell label has a fixed width**, measured against `COMMAND.COM`, which
+  is far the widest. Left to size itself it resized the bar on every change of
+  era, sliding the control out from under the pointer that had just changed it
+  -- the same bug as the rotating word on the home page, and the same family as
+  the one above.
+
+## Verifying changes
+
+Several bugs here were invisible locally and only appeared once deployed. Two
+traps worth knowing:
+
+- **The dev server's CSS URL is a stub.** `/_next/static/css/app/layout.css`
+  returns ~1 byte in dev because Next injects styles via JS. You cannot check
+  styling by fetching it. Use `pnpm build && pnpm start`, which serves a real
+  stylesheet, or `pnpm preview` for the actual Worker runtime.
+- **After deploying, test the deployed URL**, not localhost. The prerender-404
+  and bundled-secrets bugs both passed every local check.
+- **The HTML can lag a deploy by about a minute.** Immediately after a deploy
+  the edge may still serve the previous build's HTML, referencing the previous
+  stylesheet hash, while the new assets are already up. Compare the `css`
+  filename in the served HTML against `.next/static/css/` before concluding the
+  deploy shipped stale.
+- **A backgrounded tab pauses CSS transitions and throttles timers.** Measuring
+  a transitioned property there returns the value it started from and never
+  advances, which looks exactly like a rule that is not applying. This cost an
+  afternoon chasing a page background that was correct all along. Disable the
+  transition before measuring, or measure a property that is not animated.
+- **Deploy with `pnpm run deploy`, never `pnpm deploy`.** The latter is a
+  built-in pnpm command and does not run the script. And never call
+  `opennextjs-cloudflare deploy` on its own: it does not build, it ships
+  whatever is already in `.open-next`. `pnpm build` only refreshes `.next`, so
+  deploying that way silently publishes a stale bundle. After deploying,
+  confirm a string you just changed is actually present at the deployed URL.
+
+## Versions
+
+`@opennextjs/cloudflare` requires `next >=15.5.21 <16`. Next 14 support was
+dropped at adapter 1.16.0, so the framework and adapter versions move together.
+
+## Writing copy
+
+Site prose is the owner's voice, not marketing copy. Prior feedback, worth
+honoring:
+
+- No keyword lists. "Instrument racks, test fixtures, device drivers" reads as
+  resume filler.
+- Plain declarative sentences. Avoid a punchline at the end of every paragraph,
+  rule-of-three lists, sentence fragments for effect, and heavy em-dash use —
+  these read as AI-generated.
+- Write like an engineer, not a blogger.
+- The paragraph on mastering skills, lifelong learning, and passion surpassing
+  talent is the owner's own writing. Leave it alone.
+- The about page prose is settled and was arrived at slowly. Restyling that
+  page must not reword it: diff the rendered text against the previous commit
+  afterwards, not just the markup.
+- Do not invent detail to fill a layout. A properties row wanting a third field
+  is not a reason to write one.
+
+## Outstanding
+
+Carried over and not yet done:
+
+- **Rotate credentials.** The Anthropic key, the GitHub token, and the hCaptcha
+  secret were all pasted into a chat transcript. The GitHub one is the urgent
+  one: it carries `repo`, `admin:org`, and `workflow` when `/api/projects`
+  needs only `public_repo`. Set replacements with
+  `pnpm run cf-secret <NAME>`.
+- **`RESEND_API_KEY` is unset**, so `/api/contact` returns 500 in production.
+  The contact form cannot send until it is set.
+- **DNS is untidy.** Apex and `www` are still CNAMEs pointing at a deleted
+  cloudflared tunnel. Harmless while the Workers routes match `/*`, but the
+  tidy fix is to delete both records and switch to custom domains (see the DNS
+  section above).
+- **`/photos` is an empty state.** Drop files in `public/photos` and list them
+  in the array in `app/photos/page.tsx`.
+- **Nothing is pushed.** All work lives on the `workers-migration` branch,
+  89 commits ahead of both local and remote `main` after this update, and the
+  GitHub remote has none of it. The
+  Worker is deployed and current, so production and `main` disagree by the
+  whole branch. Verified still true at the time of writing.
+- **Spot-check the cached remarks.** Roughly one generation in six violates the
+  prompt and then gets cached permanently for that quote (see above). Worth
+  clicking through the home page occasionally and bumping the cache prefix if
+  a bad one is pinned. "Ask again" does not fix a bad cached remark -- it does
+  not write back -- so bumping the prefix is still the only way to replace one.
+- **Watch spend on `?regenerate=1`.** It is the only uncapped path in the
+  feature (see the "Scry for wisdom" section). Nothing monitors it today.

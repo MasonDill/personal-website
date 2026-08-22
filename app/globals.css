@@ -2718,6 +2718,7 @@
      one. The measured --w remains the content width; padding reserves the
      field inset and its arrow well without corrupting that measurement. */
   .era-retro .reel {
+    box-sizing: content-box;
     height: calc(var(--row) + 4px);
     padding: 0 1.45rem 0 0.35rem;
     overflow: hidden;
@@ -2779,7 +2780,7 @@
     --rows: 5;
     right: auto;
     width: max-content;
-    min-width: calc(100% + 1.8rem);
+    min-width: 100%;
     overflow: hidden;
     background: #fff;
     /* A real border rather than an inset shadow: the selection bar is
