@@ -1899,6 +1899,20 @@
       0 0 6px rgb(0 0 0 / 0.55);
   }
 
+  /* The arrows were still on the site's muted token, which is a dim slate --
+     fine over flat teal, invisible against a sunlit hill. They take the
+     off-white this era already uses on its own chrome. Three classes deep
+     because Tailwind's hover: utilities are two, are emitted after this, and
+     would otherwise drag the colour back to a token on hover. */
+  .era-retro .quote-drag .quote-arrow {
+    color: #eaf3f3;
+  }
+
+  .era-retro .quote-drag .quote-arrow:hover {
+    background: transparent;
+    color: #fff;
+  }
+
   /* Navy, like the rotating word and everything else this era points at. It
      stands on the wallpaper rather than inside the window, so the shadow under
      it has to run the other way: a light halo holds dark text off a green

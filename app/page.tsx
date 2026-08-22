@@ -536,7 +536,7 @@ export default function Home() {
           onClick={() => stepAndSlide(-1)}
           disabled={quote === null}
           aria-label="Previous quote"
-          className="shrink-0 mt-8 md:mt-0 inline-flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-full text-muted-foreground hover:text-foreground hover:bg-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-0"
+          className="quote-arrow shrink-0 mt-8 md:mt-0 inline-flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-full text-muted-foreground hover:text-foreground hover:bg-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-0"
         >
           <ChevronLeft className="h-5 w-5" />
         </button>
@@ -621,7 +621,7 @@ export default function Home() {
           onClick={() => stepAndSlide(1)}
           disabled={quote === null}
           aria-label="Next quote"
-          className="shrink-0 mt-8 md:mt-0 inline-flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-full text-muted-foreground hover:text-foreground hover:bg-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-0"
+          className="quote-arrow shrink-0 mt-8 md:mt-0 inline-flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-full text-muted-foreground hover:text-foreground hover:bg-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-0"
         >
           <ChevronRight className="h-5 w-5" />
         </button>
