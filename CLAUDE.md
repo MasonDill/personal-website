@@ -360,13 +360,19 @@ the folder glyph are 1994's; `.page-title` is today's; `.meter` is 1969's. The
 `/about` deliberately does not carry it, because its panels and console are
 the thing the whole conceit is built on.
 
-**A directory listing is a wide-screen shape.** Below `md` the 1969 projects
-page borrows the newest era's layout -- name, description, then a line of
-facts -- and keeps its own palette. The mode column ate a third of a 390px
-screen and entries wrapped into ragged blocks of wildly different heights (46,
-26, 96, 142, 94, 214 for six consecutive rows). The prompt above the list
-stays: it is the era's signature and costs one line. All of it is inside a
-`max-width: 767px` block, so the desktop listing is untouched.
+**A directory listing is a wide-screen shape, and so is a details view.**
+Below `md` both older eras lay a repository out the newest one's way -- name,
+description, then a line of facts -- while keeping their own palette, window
+and prompt. 1969's mode column ate a third of a 390px screen and its entries
+wrapped into ragged blocks of wildly different heights (46, 26, 96, 142, 94,
+214 for six consecutive rows); 1994's seven columns are the same problem
+wearing different chrome. The view toggle goes too, since only one layout
+exists down there and a control offering two would be lying. All of it is
+inside a `max-width: 767px` block, so both desktop layouts are untouched.
+
+**macOS puts its window buttons at the leading edge.** 1994's go on the right;
+today's go on the left. Same three spans in the same order in the markup --
+only `order` and the head's `justify-content` differ.
 
 **`flex-basis` sets an item's main size, so it overrides `width`.** The folder
 in the icon view is a drawn box with a width; giving it `flex: 1 0 100%` to put
@@ -520,18 +526,14 @@ Rules that are load-bearing here:
   the whole rule -- so each is written out separately and reads `--track-*` /
   `--thumb-*` set once per era. Adding an era is a block of variables; editing
   a value in only one of the four rules is the mistake to watch for.
-- **1994 is a desktop era.** `COMPACT_ERAS` in `components/era-provider.tsx`
-  offers a phone only 1969 and today. The whole point of 1994 is window
-  chrome -- title bars, bevels, an Explorer with seven columns -- and none of
-  it survives 390px; shipping a flattened version would misrepresent the era
-  rather than adapt it. The provider keeps the *chosen* era in storage and
-  derives the *rendered* one from what the viewport can show, so a phone falls
-  back to today without destroying a choice made on a desktop, and widening
-  the window brings 1994 straight back with no reload.
-- **A phone gets two segments, not the slider.** Choosing between two of
-  anything is a toggle. `.era-pick` and `.era-switch` are both in the markup
-  and exactly one of them is ever laid out, so the header from `md` up is
-  byte-for-byte what it was.
+- **A phone gets a stepper, not the slider.** `.era-pick` and `.era-switch`
+  are both in the markup and exactly one of them is ever laid out, so the
+  header from `md` up is byte-for-byte what it was. The stepper **names** the
+  era rather than dating it -- `SHELL[era].label`, so Unix / Windows / macOS.
+  A year is a fact about the machine, not about what is on the screen, and
+  three unlabelled stops on a track say nothing at all. The name has a fixed
+  width, wide enough for the longest of the three, so stepping does not shunt
+  the wordmark and the menu button around.
 - **One instance, in the header, at every width.** It has been three things:
   a bar fixed to the bottom edge on a phone (which cost 52px of a screen the
   home page has budgeted to one, and which pinned itself to the bottom of the

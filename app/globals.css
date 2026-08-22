@@ -485,6 +485,17 @@
     letter-spacing: 0.12em;
   }
 
+  /* macOS puts them at the leading edge, not the trailing one -- 1994's
+     buttons are the ones that live on the right. Same three spans in the same
+     order in the markup; only which end of the bar they sit at changes. */
+  .era-modern .panel-head {
+    justify-content: flex-start;
+  }
+
+  .era-modern .panel-controls {
+    order: -1;
+  }
+
   /* The same three spans, read as traffic lights. */
   .era-modern .panel-controls span {
     width: 0.6rem;
@@ -790,47 +801,52 @@
     .era-pick {
       display: inline-flex;
       align-items: center;
-      gap: 2px;
+      gap: 0.15rem;
     }
 
-    .era-pick-option {
+    .era-pick-step {
+      display: grid;
+      place-items: center;
+      width: 1.75rem;
       min-height: 2rem;
-      padding: 0.3rem 0.6rem;
-      font-size: 0.78rem;
+      font-size: 1.1rem;
       line-height: 1;
     }
 
-    .era-early .era-pick-option {
-      color: var(--p-dim);
+    .era-pick-step:disabled {
+      opacity: 0.3;
+    }
+
+    .era-pick-step[data-step='prev']::before {
+      content: '‹';
+    }
+
+    .era-pick-step[data-step='next']::before {
+      content: '›';
+    }
+
+    /* Wide enough for the longest of the three names, so stepping through
+       them does not shunt the wordmark and the menu button around. */
+    .era-pick-name {
+      min-width: 4.75rem;
+      font-size: 0.78rem;
+      text-align: center;
+    }
+
+    .era-early .era-pick {
+      color: var(--p);
       font-family: inherit;
     }
 
-    .era-early .era-pick-option[aria-pressed='true'] {
-      color: var(--p);
-    }
-
-    .era-early .era-pick-option[aria-pressed='true']::before {
-      content: '[';
-    }
-
-    .era-early .era-pick-option[aria-pressed='true']::after {
-      content: ']';
+    .era-retro .era-pick {
+      color: var(--case-ink);
     }
 
     .era-modern .era-pick {
-      padding: 2px;
-      background: hsl(var(--secondary) / 0.5);
-      border: 1px solid hsl(var(--border));
-      border-radius: 999px;
-    }
-
-    .era-modern .era-pick-option {
-      border-radius: 999px;
       color: hsl(var(--muted-foreground));
     }
 
-    .era-modern .era-pick-option[aria-pressed='true'] {
-      background: hsl(var(--background));
+    .era-modern .era-pick-name {
       color: hsl(var(--foreground));
       font-weight: 500;
     }
@@ -1030,37 +1046,101 @@
      Nothing here applies from md up, so the listing a desktop sees is
      untouched. */
   @media (max-width: 767px) {
-    .era-early .page .repo-mode {
+    /* Both of the older eras take this shape on a phone, for the same reason
+       and by the same rules -- 1969's listing and 1994's seven-column details
+       view are the same wide-screen form wearing different chrome. Each keeps
+       its own palette and its own window; only the arrangement of a
+       repository changes. */
+    .era-early .page .repo-mode,
+    .era-retro .page .repo-mode,
+    .era-retro .page .repo-icon {
       display: none;
     }
 
-    .era-early .page .repo-list {
+    /* And the view toggle goes with them: there is only one layout down here,
+       so a control offering two would be lying. Named by page rather than
+       bare, which both leaves the photo viewer's toolbar alone and gives this
+       the third class it needs to beat the rule that shows it -- that rule is
+       further down the file, and at equal weight the later one wins. */
+    .era-retro .page-projects .win-toolbar {
+      display: none;
+    }
+
+    .era-early .page .repo-list,
+    .era-retro .page .repo-list,
+    .era-retro .view-icons .repo-list,
+    .era-retro .view-details .repo-list {
+      display: block;
       gap: 0;
+      margin-top: 0.9rem;
+      padding: 0;
+      grid-template-columns: none;
+    }
+
+    .era-early .page .repo,
+    .era-retro .page .repo {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: flex-start;
+      gap: 0.3rem 0.9rem;
+      padding: 0.85rem 0;
+      text-align: left;
+      font-size: 0.85rem;
     }
 
     .era-early .page .repo {
-      gap: 0.3rem 0.9rem;
-      padding: 0.85rem 0;
       border-bottom: 1px dashed var(--p-dim);
     }
 
-    .era-early .page .repo-name {
-      order: 1;
-      flex: 1 0 100%;
+    .era-retro .page .repo {
+      border-bottom: 1px solid #cdc7b6;
     }
 
-    .era-early .page .repo-desc {
+    .era-early .page .repo-name,
+    .era-retro .page .repo-name {
+      order: 1;
+      flex: 1 0 100%;
+      overflow: visible;
+      font-size: 0.95rem;
+      font-weight: 600;
+      white-space: normal;
+      text-overflow: clip;
+    }
+
+    .era-early .page .repo-desc,
+    .era-retro .page .repo-desc {
       order: 2;
       flex: 1 0 100%;
       margin: 0.15rem 0 0.3rem;
+      overflow: visible;
+      white-space: normal;
+      text-overflow: clip;
     }
 
-    .era-early .page .repo-lang {
+    .era-early .page .repo-lang,
+    .era-retro .page .repo-lang {
       order: 3;
+      flex: 0 0 auto;
+      overflow: visible;
     }
 
-    .era-early .page .repo-stat {
+    .era-early .page .repo-stat,
+    .era-retro .page .repo-stat {
       order: 4;
+      display: inline-flex;
+    }
+
+    .era-retro .page .repo-size,
+    .era-retro .page .repo-modified {
+      order: 5;
+      flex: 0 0 auto;
+      overflow: visible;
+      opacity: 0.7;
+    }
+
+    .era-retro .page .repo-open {
+      display: none;
     }
   }
 

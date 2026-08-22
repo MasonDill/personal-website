@@ -28,29 +28,40 @@ import { useEra } from '@/components/era-provider'
  * and an arrow is chrome, not prose.
  */
 export function EraSwitch({ id, className = '' }: { id: string; className?: string }) {
-  const { era, eras, travel } = useEra()
+  const { era, travel } = useEra()
   const index = ERAS.indexOf(era)
 
   return (
     <>
-      {/* A phone gets neither the slider nor the scrollbar 1994 draws it as:
-          both want a pointer and a wide header, and with only two eras to
-          choose from on a small screen a slider is the wrong instrument
-          anyway. Two plain segments, sized for a thumb. Which control shows
-          is decided in CSS, but only one of them is ever laid out, so the
-          header is unchanged from md up. */}
-      <div className="era-pick" role="group" aria-label="Era">
-        {eras.map((option) => (
-          <button
-            key={option}
-            type="button"
-            className="era-pick-option"
-            aria-pressed={option === era}
-            onClick={() => travel(option)}
-          >
-            {SHELL[option].year}
-          </button>
-        ))}
+      {/* A phone gets a stepper rather than the slider, and rather than the
+          scrollbar 1994 draws the slider as: both want a pointer and a wide
+          header. It names the era it is on, because three unlabelled stops on
+          a track say nothing -- and it names it rather than dating it, since
+          a year is a fact about the machine and not about what you are
+          looking at. Which control shows is decided in CSS, and only one of
+          them is ever laid out, so the header is unchanged from md up. */}
+      <div className="era-pick">
+        <button
+          type="button"
+          className="era-pick-step"
+          data-step="prev"
+          disabled={index === 0}
+          onClick={() => travel(ERAS[index - 1])}
+        >
+          <span className="sr-only">Earlier era</span>
+        </button>
+        <span className="era-pick-name" aria-live="polite">
+          {SHELL[era].label}
+        </span>
+        <button
+          type="button"
+          className="era-pick-step"
+          data-step="next"
+          disabled={index === ERAS.length - 1}
+          onClick={() => travel(ERAS[index + 1])}
+        >
+          <span className="sr-only">Later era</span>
+        </button>
       </div>
 
     <div className={`era-switch flex items-center justify-center gap-2 text-xs ${className}`}>
