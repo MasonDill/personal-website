@@ -370,6 +370,12 @@ and page regions meaningful, and it avoids stealing controls or the quote's
 existing horizontal swipe gesture. A shorter movement remains a tactile drag
 that springs back without changing the order.
 
+Parallax draggable objects use `touch-action: none`, and the active pointermove
+handler is non-passive and prevents the browser default. Allowing `pan-y` here
+lets the browser seize a vertical drag for page scrolling and send
+`pointercancel`; cancellation must also clear the drag transforms and class so
+an interrupted gesture can never leave the object frozen.
+
 The switch is one `<input type="range">` in every era -- the arrows either side
 step it, they are not a second control -- drawn as the thing that era gave you
 to drag: a dashed rule with the block cursor sitting on it in 1969, a scrollbar

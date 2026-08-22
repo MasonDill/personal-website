@@ -191,12 +191,14 @@ export function ParallaxWorld({ active }: { active: boolean }) {
       if ((event.target as HTMLElement).closest('a, button, input, textarea, select')) return
       const element = (event.target as HTMLElement).closest<HTMLElement>('.parallax-draggable')
       if (!element) return
+      event.preventDefault()
       drag = { element, id: event.pointerId, x: event.clientX, y: event.clientY, dx: 0, dy: 0, vx: 0, vy: 0, travel: 0 }
       element.setPointerCapture(event.pointerId)
       element.classList.add('is-dragging')
     }
     const onDrag = (event: PointerEvent) => {
       if (!drag || drag.id !== event.pointerId) return
+      event.preventDefault()
       const mx = event.clientX - drag.x
       const my = event.clientY - drag.y
       drag.x = event.clientX
@@ -285,12 +287,23 @@ export function ParallaxWorld({ active }: { active: boolean }) {
       if (!reduce) settleFrame = requestAnimationFrame(settle)
     }
 
+    const onCancel = (event: PointerEvent) => {
+      if (!drag || drag.id !== event.pointerId) return
+      const element = drag.element
+      drag = null
+      element.classList.remove('is-dragging')
+      for (const property of ['--drag-x', '--drag-y', '--drag-vx', '--drag-vy']) {
+        element.style.removeProperty(property)
+      }
+    }
+
     resize()
     window.addEventListener('resize', resize)
     window.addEventListener('pointermove', onPointerMove, { passive: true })
     document.addEventListener('pointerdown', onDown)
-    document.addEventListener('pointermove', onDrag)
+    document.addEventListener('pointermove', onDrag, { passive: false })
     document.addEventListener('pointerup', onUp)
+    document.addEventListener('pointercancel', onCancel)
     draw(performance.now())
 
     return () => {
@@ -301,6 +314,7 @@ export function ParallaxWorld({ active }: { active: boolean }) {
       document.removeEventListener('pointerdown', onDown)
       document.removeEventListener('pointermove', onDrag)
       document.removeEventListener('pointerup', onUp)
+      document.removeEventListener('pointercancel', onCancel)
       depthTargets.forEach((element) => {
         element.classList.remove('parallax-object', 'parallax-draggable', 'is-dragging')
         for (const property of ['--parallax-depth', '--intro-index', '--drag-x', '--drag-y', '--drag-vx', '--drag-vy']) {
