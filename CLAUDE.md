@@ -390,7 +390,7 @@ from the GitHub API (`size`, `updated_at`), not decoration. A column wanting a
 value the API does not return is a reason to drop the column, not invent one.
 
 **1994's desktop is teal `#0b7576`.** It is the background beneath the beige
-windows on every page, with a restrained 4px checker over it so the era's
+windows on every page, with a 6px checker at 18% shadow over it so the era's
 screen-door dither survives high-density displays. The quote uses `#d8f0f0`
 against it; no wallpaper layer or text shadow is needed.
 
