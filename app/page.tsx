@@ -45,6 +45,7 @@ const SPIN_MS: Record<Era, number> = {
   early: 900,
   retro: 900,
   modern: 1400,
+  parallax: 1400,
 }
 
 // How many rows are dealt into the reel for one change. Today's throw wants a
@@ -56,6 +57,7 @@ const REEL_ROWS: Record<Era, () => number> = {
   early: () => 1,
   retro: () => 4,
   modern: () => 8 + Math.floor(Math.random() * 6),
+  parallax: () => 8 + Math.floor(Math.random() * 6),
 }
 
 

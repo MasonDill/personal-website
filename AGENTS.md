@@ -306,8 +306,8 @@ animation off mid-flight.
 
 ## The site is dated
 
-Every page renders in one of three eras -- 1969 Unix, 1994 Windows, today's
-macOS -- chosen by a switch that lives in the site header at every width. A
+Every page renders in one of four eras -- 1969 Unix, 1994 Windows, today's
+macOS, and a spatial Parallax treatment -- chosen by a switch that lives in the site header at every width. A
 phone renders that same instance as a labelled stepper; from `md` upward it is
 a range input with adjacent step buttons. The era is held by `EraProvider` in
 `components/era-provider.tsx`, mounted in `app/layout.tsx` so that it wraps the
@@ -316,8 +316,8 @@ route.
 
 The site opens in Phosphor. That is deliberate: it is the most distinctive
 first impression and the version the site should be remembered by. A choice is
-remembered in `localStorage` under `site-era`, so visitors who prefer Teal or
-Glass keep it. The key was renamed from `about-era` when the switch stopped
+remembered in `localStorage` under `site-era`, so visitors who prefer Teal,
+Modern, or Parallax keep it. The key was renamed from `about-era` when the switch stopped
 being the about page's, and the old key is deliberately not read.
 
 There was an opening animation that walked through the eras and it was removed:
@@ -331,6 +331,29 @@ text utilities.
 for a panel's title bar, `CommandLine` for the command that opens a page.
 `CommandLine` resolves the era itself rather than taking it as a prop, because
 `/photos` exports `metadata` and so has to stay a server component.
+
+### Parallax is a rendering system, not a second site
+
+Parallax carries both `era-modern` and `era-parallax`, so it inherits the
+complete Modern layout and component semantics before adding spatial paint.
+`components/parallax-world.tsx` owns the fixed canvas and pointer physics; it
+must not put animation-frame data in React state. The canvas caps device pixel
+ratio at 1.5 and bounds blade, rain and airborne-grass counts by viewport width.
+It draws a shaded sky and hill, perspective grass, rain and replenishing grass
+fragments. The last five pointer positions form the blower vector. Nearby
+blades bend with that vector, while fragments combine it with a cheap curl
+field so their paths suggest vortices without running a fluid simulation.
+
+The DOM half uses `--parallax-x` / `--parallax-y` for reflections and shallow
+depth. Panels and the home hero are draggable only when a gesture does not
+begin on an interactive control; they keep their layout position, move by a
+visual transform, carry pointer velocity into squash/skew, then spring home
+with inertia. Other major surfaces receive depth and the staggered Disney-style
+entrance but are not draggable where that would steal an existing gesture (the
+home quote is the important case). Route changes rerun decoration through
+`usePathname`; otherwise a page opened while already in Parallax lacks depth.
+Reduced-motion mode draws one static canvas frame, removes the entrance/depth
+motion and hides the moving flare.
 
 The switch is one `<input type="range">` in every era -- the arrows either side
 step it, they are not a second control -- drawn as the thing that era gave you
@@ -415,7 +438,10 @@ live Teal font, and the open list shares it. Do not size it from the current or
 incoming selection: a Windows combo box does not change geometry when its
 value changes, and a longer open option otherwise appears to swallow the arrow
 well. `retro-reel-sizer` renders every option invisibly for this measurement;
-`ch` is not a substitute because the font is proportional.
+`ch` is not a substitute because the font is proportional. The arrow well is
+hidden while `.reel-land` holds the expanded list; leaving the pseudo-element
+visible paints it over the options because pseudo-elements sit above the reel's
+child content.
 
 **The quote is out of flow at that gate, so the hero region does not know it is
 there.** That was harmless while the hero was three lines of text. A window is
@@ -547,11 +573,11 @@ Rules that are load-bearing here:
   close up into a rule in a monospace face, so it reads as a drawn arrow
   rather than as punctuation.
 - **The eras are named, not dated in the visible control.** `SHELL[era].name`:
-  Phosphor, Teal, Glass. `label` and `year` stay for the screen reader, where
+  Phosphor, Teal, Modern, Parallax. `label` and `year` stay for the screen reader, where
   the concrete referent is useful -- the slider announces "Phosphor — Unix,
   1969". The name appears beside the desktop slider and between the phone's
   arrows. Both name boxes have a fixed width, wide enough for the longest of
-  the three, so stepping does not shunt the header around.
+  the four, so stepping does not shunt the header around.
 - **Teal's footer is its taskbar.** It stays one compact row at every width:
   Start goes home, the existing GitHub and email links become raised taskbar
   buttons, and the copyright sits in an inset status area at the far edge.
@@ -562,11 +588,11 @@ Rules that are load-bearing here:
   At 430px and below the status contracts to its lit square, the links become
   `[git]` and `[mail]`, and the owner's repeated name hides so the strip never
   adds a line to the home page's height budget.
-- **All three footers keep the same compact footprint.** Glass uses a blurred
+- **All four footers keep the same compact footprint.** Modern uses a blurred
   hairline bar rather than the old generously padded footer. That height is
   part of the home page geometry: a taller footer shrinks the flexible hero
   region and pulls its buttons closer to the quote even though neither
-  element's own margin changed. Glass hides footer link labels below 430px so
+  element's own margin changed. Modern and Parallax hide footer link labels below 430px so
   its bar stays on one row like the other two.
 - **One instance, in the header, at every width.** It has been three things:
   a bar fixed to the bottom edge on a phone (which cost 52px of a screen the
@@ -580,8 +606,8 @@ Rules that are load-bearing here:
   eras, 181px wide with at least 16px clear of both the wordmark and the menu
   button, and no horizontal overflow.
 - **The arrows show in every era at every width.** They step the same range
-  input rather than acting as a second control. Glass paints them as quiet
-  chevrons, Teal as raised browser buttons, and Phosphor as characters its
+  input rather than acting as a second control. Modern and Parallax paint them
+  as quiet chevrons, Teal as raised browser buttons, and Phosphor as characters its
   teletype could draw.
 - **Phosphor's dashed track is made from literal characters.** An overlay
   behind the transparent range track advances `_` through eight character
@@ -597,7 +623,7 @@ Rules that are load-bearing here:
   does not reproduce the track animation in its cramped stepper: its compact
   `-->` pulses as one mark instead. Reduced-motion mode leaves both controls
   still.
-- **Glass's left arrow pulses instead of explaining itself.** It shifts left
+- **Modern's and Parallax's left arrow pulses instead of explaining itself.** It shifts left
   by 2px and picks up a small glow once every 2.4 seconds, inviting the click
   without adding copy or changing theme automatically. Reduced-motion mode
   disables the animation with the rest of the site's motion.

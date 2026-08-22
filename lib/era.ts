@@ -1,12 +1,12 @@
 // The site is dated, and the switch in the header changes the date. Everything
-// that differs between the three -- the shell at the prompt, the command that
+// that differs between the four -- the shell at the prompt, the command that
 // opens each page, the extension a script would carry -- is collected here so
 // a new era is one entry rather than a search through the app.
 
-export type Era = 'early' | 'retro' | 'modern'
+export type Era = 'early' | 'retro' | 'modern' | 'parallax'
 
 // Switch order: oldest on the left.
-export const ERAS: Era[] = ['early', 'retro', 'modern']
+export const ERAS: Era[] = ['early', 'retro', 'modern', 'parallax']
 
 // Written out in full because Tailwind strips rules in @layer components whose
 // class never appears literally in the source. A template literal such as
@@ -17,6 +17,7 @@ export const ERA_CLASS: Record<Era, string> = {
   early: 'era-early',
   retro: 'era-retro',
   modern: 'era-modern',
+  parallax: 'era-modern era-parallax',
 }
 
 // Everything that differs between the eras.
@@ -68,9 +69,18 @@ export const SHELL: Record<
     read: 'cat',
     shell: 'zsh',
     ext: 'zsh',
-    name: 'Glass',
+    name: 'Modern',
     label: 'macOS',
     year: 'now',
+  },
+  parallax: {
+    prompt: 'mason@dill.digital spatial %',
+    read: 'open',
+    shell: 'spatial',
+    ext: 'glass',
+    name: 'Parallax',
+    label: 'Spatial interface',
+    year: 'beyond',
   },
 }
 
@@ -92,5 +102,10 @@ export const COMMANDS: Record<Era, { projects: string; photos: string; contact: 
     projects: 'ls -l ~/src',
     photos: 'ls -l ~/photos',
     contact: 'mail mason@dill.digital',
+  },
+  parallax: {
+    projects: 'open projects.space',
+    photos: 'open photos.space',
+    contact: 'open contact.space',
   },
 }

@@ -11,6 +11,7 @@ import {
 } from 'react'
 
 import { ERAS, ERA_CLASS, type Era } from '@/lib/era'
+import { ParallaxWorld } from '@/components/parallax-world'
 
 // Renamed from about-era when the switch stopped being the about page's. The
 // old key is deliberately not read; only choices made with the site-wide
@@ -66,6 +67,7 @@ export function EraProvider({ children }: { children: ReactNode }) {
           .era-page, so the class carrying the era cannot be the element
           carrying the surface. */}
       <div className={`era ${ERA_CLASS[era]} flex-1 flex flex-col`}>
+        <ParallaxWorld active={era === 'parallax'} />
         <div className="era-page flex-1 flex flex-col">{children}</div>
       </div>
     </EraContext.Provider>

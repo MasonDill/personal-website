@@ -61,6 +61,16 @@ const DRAFTS: Record<Era, string[]> = {
     'ssh mason@dill.digital',
     'ping -c 3 dill.digital',
   ],
+  parallax: [
+    'open field.space',
+    'trace reflections',
+    'sample turbulence',
+    'render --depth 4',
+    'watch rain',
+    'measure pointer.vec',
+    'curl -sI dill.digital',
+    'git status --short',
+  ],
 }
 
 // Identical in every era on purpose. They are the easter egg, and an easter

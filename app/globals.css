@@ -2759,6 +2759,10 @@
     line-height: 1;
   }
 
+  .era-retro .reel.reel-land::after {
+    visibility: hidden;
+  }
+
   .era-retro .reel-track {
     top: 2px;
     right: 1.45rem;
@@ -2924,6 +2928,142 @@
     .reel-mark {
       display: none;
     }
+  }
+
+  /* ---- Parallax: spatial glass over a shallow simulated landscape ----- */
+  .parallax-world { display: none; }
+
+  .era-parallax {
+    --parallax-x: 0;
+    --parallax-y: 0;
+    position: relative;
+    overflow-x: clip;
+    color: #eef8ff;
+  }
+
+  .era-parallax > .parallax-world {
+    position: fixed;
+    z-index: 0;
+    inset: 0;
+    display: block;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .parallax-world canvas,
+  .parallax-vignette { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+  .parallax-vignette {
+    background: radial-gradient(circle at 50% 30%, transparent 15%, rgb(1 8 18 / 0.16) 70%), linear-gradient(to bottom, rgb(110 190 255 / 0.08), transparent 45%, rgb(0 8 8 / 0.32));
+  }
+
+  .parallax-flare {
+    position: absolute;
+    top: -7rem;
+    left: -7rem;
+    width: 14rem;
+    height: 14rem;
+    border-radius: 50%;
+    opacity: 0.7;
+    background: radial-gradient(circle, rgb(255 255 232 / 0.8) 0 1%, rgb(137 216 255 / 0.36) 4%, transparent 29%), radial-gradient(circle at 72% 72%, rgb(119 255 218 / 0.2), transparent 12%), radial-gradient(circle at 30% 30%, rgb(172 123 255 / 0.2), transparent 18%);
+    filter: blur(1px);
+    mix-blend-mode: screen;
+    will-change: transform;
+  }
+
+  .era-parallax .era-page {
+    z-index: 1;
+    background-color: transparent;
+    background-image: none;
+    perspective: 1100px;
+    perspective-origin: calc(50% + var(--parallax-x) * 18%) calc(45% + var(--parallax-y) * 12%);
+  }
+
+  .era-parallax .site-nav,
+  .era-parallax .site-footer {
+    background: linear-gradient(135deg, rgb(218 242 255 / 0.18), rgb(11 33 58 / 0.48));
+    border-color: rgb(214 242 255 / 0.25);
+    color: #f4fbff;
+    box-shadow: 0 12px 36px rgb(0 8 24 / 0.25), inset 0 1px rgb(255 255 255 / 0.28);
+    backdrop-filter: blur(22px) saturate(145%);
+  }
+
+  .era-parallax :is(.site-brand, .site-nav-link, .era-switch, .site-footer-link, .site-footer-copy) {
+    color: #f4fbff;
+    text-shadow: 0 1px 8px rgb(0 18 42 / 0.75);
+  }
+
+  .era-parallax .era-menu {
+    background: rgb(10 29 51 / 0.82);
+    border-color: rgb(220 244 255 / 0.24);
+    backdrop-filter: blur(24px) saturate(150%);
+  }
+
+  .era-parallax :is(.panel, .hero-window, .console, .quote, .field-input, .repo, .action, .btn) {
+    border-color: rgb(220 245 255 / 0.24);
+    background-image: radial-gradient(circle at calc(24% + var(--parallax-x) * 32%) calc(8% + var(--parallax-y) * 20%), rgb(255 255 255 / 0.23), transparent 28%), linear-gradient(135deg, rgb(226 246 255 / 0.16), rgb(8 27 48 / 0.48));
+    box-shadow: 0 24px 60px rgb(0 8 20 / 0.32), inset 0 1px rgb(255 255 255 / 0.35), inset 1px 0 rgb(255 255 255 / 0.12);
+    backdrop-filter: blur(18px) saturate(150%);
+  }
+
+  .era-parallax .panel { overflow: hidden; background-color: rgb(10 28 48 / 0.28); border-radius: 1.4rem; }
+  .era-parallax .hero-window { padding: clamp(1rem, 3vw, 1.6rem); border: 1px solid rgb(220 245 255 / 0.24); border-radius: 1.5rem; }
+  .era-parallax .quote { padding: 0.85rem; border: 1px solid rgb(220 245 255 / 0.18); border-radius: 1rem; }
+  .era-parallax .panel-head { background: linear-gradient(90deg, rgb(255 255 255 / 0.1), transparent); border-color: rgb(225 246 255 / 0.18); color: rgb(235 248 255 / 0.82); }
+  .era-parallax .console { background-color: rgb(3 15 29 / 0.46); color: #e7f6ff; }
+  .era-parallax .prompt { color: #81e6ff; text-shadow: 0 0 12px rgb(78 211 255 / 0.45); }
+  .era-parallax :is(.page-title, h1, h2, h3) { color: #f5fbff; text-shadow: 0 2px 18px rgb(0 20 50 / 0.7); }
+  .era-parallax :is(.text-muted-foreground, .quote figcaption) { color: rgb(221 240 249 / 0.75); }
+
+  .era-parallax :is(.btn, .action) {
+    color: #f6fcff;
+    border: 1px solid rgb(226 247 255 / 0.3);
+    transition: transform 180ms cubic-bezier(0.2, 1.4, 0.4, 1), background-color 180ms ease;
+  }
+  .era-parallax :is(.btn, .action):hover { transform: translateY(-2px) scale(1.025); background-color: rgb(196 237 255 / 0.2); }
+  .era-parallax :is(.era-step, .era-pick-step) { color: #eaf9ff; filter: drop-shadow(0 0 7px rgb(113 220 255 / 0.5)); }
+
+  .era-parallax .era-switch input[type='range'] {
+    --track-h: 3px;
+    --track-bg: linear-gradient(90deg, rgb(121 220 255 / 0.5), rgb(255 255 255 / 0.75));
+    --track-border: 0;
+    --track-radius: 999px;
+    --thumb-h: 1rem;
+    --thumb-bg: rgb(226 249 255 / 0.72);
+    --thumb-bevel: 1px;
+    --thumb-hi: rgb(255 255 255 / 0.9);
+    --thumb-lo: rgb(92 169 199 / 0.55);
+    --thumb-radius: 999px;
+    --thumb-shadow: 0 0 14px rgb(110 225 255 / 0.75);
+  }
+
+  .era-parallax .parallax-object {
+    --drag-x: 0px;
+    --drag-y: 0px;
+    --drag-vx: 0;
+    --drag-vy: 0;
+    position: relative;
+    transform: translate3d(calc(var(--drag-x) + var(--parallax-x) * var(--parallax-depth) * -14px), calc(var(--drag-y) + var(--parallax-y) * var(--parallax-depth) * -10px), calc(var(--parallax-depth) * 24px)) rotateX(calc(var(--parallax-y) * var(--parallax-depth) * -2.5deg)) rotateY(calc(var(--parallax-x) * var(--parallax-depth) * 3.2deg)) skewX(calc(var(--drag-vx) * 5deg)) scaleX(calc(1 + var(--drag-vx))) scaleY(calc(1 - var(--drag-vy)));
+    transform-origin: 50% 55%;
+    animation: parallax-arrive 620ms calc(var(--intro-index) * 75ms) cubic-bezier(0.2, 1.4, 0.32, 1) backwards;
+    will-change: transform;
+    touch-action: pan-y;
+  }
+
+  .era-parallax .parallax-object.is-dragging { cursor: grabbing; filter: brightness(1.08) saturate(1.12); }
+  .era-parallax .parallax-draggable:not(.is-dragging) { cursor: grab; }
+
+  @keyframes parallax-arrive {
+    0% { opacity: 0; transform: translate3d(0, 28px, -50px) scale(0.78, 1.24); }
+    38% { opacity: 1; transform: translate3d(0, -7px, 12px) scale(1.12, 0.88); }
+    63% { transform: translate3d(0, 3px, 4px) scale(0.96, 1.05); }
+    82% { transform: translate3d(0, -1px, 1px) scale(1.018, 0.986); }
+    100% { transform: translate3d(0, 0, 0) scale(1); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .era-parallax .parallax-object { animation: none; transform: none; }
+    .era-parallax .parallax-flare { display: none; }
   }
 
 }
