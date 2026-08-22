@@ -2939,6 +2939,8 @@
     position: relative;
     overflow-x: clip;
     color: #eef8ff;
+    -webkit-user-select: none;
+    user-select: none;
   }
 
   .era-parallax > .parallax-world {
@@ -3014,6 +3016,59 @@
   .era-parallax .prompt { color: #81e6ff; text-shadow: 0 0 12px rgb(78 211 255 / 0.45); }
   .era-parallax :is(.page-title, h1, h2, h3) { color: #f5fbff; text-shadow: 0 2px 18px rgb(0 20 50 / 0.7); }
   .era-parallax :is(.text-muted-foreground, .quote figcaption) { color: rgb(221 240 249 / 0.75); }
+
+  /* About is a field of spatial objects, not Modern's windows and shell with
+     translucent paint. The headings and prompts are era chrome, so Parallax
+     can remove them without changing a word of the shared biography. */
+  .era-parallax .about-page .panel {
+    overflow: visible;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+
+  .era-parallax .about-page .panel-head,
+  .era-parallax .about-page .prompt {
+    display: none;
+  }
+
+  .era-parallax .about-page .panel-body,
+  .era-parallax .about-page .console {
+    margin: 0;
+    background: transparent;
+    border: 0;
+    color: inherit;
+    font-family: inherit;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+
+  .era-parallax .about-page .console {
+    padding: 0;
+  }
+
+  .era-parallax .about-page .about-fragment,
+  .era-parallax .about-page .panel-body,
+  .era-parallax .about-page .portrait-frame {
+    background: radial-gradient(circle at calc(22% + var(--parallax-x) * 30%) calc(5% + var(--parallax-y) * 18%), rgb(255 255 255 / 0.24), transparent 32%), linear-gradient(140deg, rgb(224 246 255 / 0.15), rgb(7 28 48 / 0.4));
+    border: 1px solid rgb(220 245 255 / 0.22);
+    border-radius: 1.35rem;
+    box-shadow: 0 24px 60px rgb(0 8 20 / 0.28), inset 0 1px rgb(255 255 255 / 0.3);
+    backdrop-filter: blur(18px) saturate(145%);
+  }
+
+  .era-parallax .about-page .about-fragment {
+    padding: clamp(1rem, 2.5vw, 1.45rem);
+  }
+
+  .era-parallax .about-page .mark {
+    padding: 0;
+    background: none;
+    color: #fff;
+    text-shadow: 0 0 16px rgb(117 225 255 / 0.7);
+  }
 
   .era-parallax :is(.btn, .action) {
     color: #f6fcff;

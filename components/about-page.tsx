@@ -14,7 +14,7 @@ import { SHELL, type Era } from '@/lib/era'
 // The filenames are chrome: they name the paragraph without adding prose to it.
 function Listing({ era, file, children }: { era: Era; file: string; children: ReactNode }) {
   return (
-    <div>
+    <div className="about-fragment">
       <p className="prompt mb-2">
         {SHELL[era].prompt} {SHELL[era].read} {file}
       </p>
@@ -27,7 +27,7 @@ export function AboutPage() {
   const { era } = useEra()
 
   return (
-    <div className="w-full max-w-5xl mx-auto px-4 py-8 sm:py-12">
+    <div className="about-page w-full max-w-5xl mx-auto px-4 py-8 sm:py-12">
     {/* Header: the portrait in a viewer, the details in a properties sheet */}
     <div className="flex flex-col md:flex-row gap-4 md:gap-6 mb-8 md:mb-12">
       <div className="panel md:w-[268px] md:shrink-0">

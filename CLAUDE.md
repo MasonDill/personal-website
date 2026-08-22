@@ -355,6 +355,13 @@ home quote is the important case). Route changes rerun decoration through
 Reduced-motion mode draws one static canvas frame, removes the entrance/depth
 motion and hides the moving flare.
 
+Parallax's `/about` page deliberately has no shell or desktop-window analogue.
+Its title bars, prompt lines and prompt typer are chrome and are hidden in that
+era; the unchanged biography is arranged as independent glass fragments in the
+field. Do not restore Modern's terminal styling through the inherited
+`era-modern` class. Text selection is disabled across Parallax so dragging and
+the spatial surface never turn into accidental blue text highlights.
+
 The switch is one `<input type="range">` in every era -- the arrows either side
 step it, they are not a second control -- drawn as the thing that era gave you
 to drag: a dashed rule with the block cursor sitting on it in 1969, a scrollbar
