@@ -105,6 +105,11 @@
    machine from a particular year, not chrome that follows the site. */
 @layer components {
   .era-page {
+    /* The frame the 1994 wallpaper is hung in. isolate keeps that wallpaper's
+       negative z-index inside this element instead of letting it sink behind
+       the era's own background colour -- the trap the 1969 trace hit. */
+    position: relative;
+    isolation: isolate;
     transition:
       background-color 400ms ease,
       color 400ms ease;
@@ -1257,6 +1262,39 @@
 
   /* ---- 1994: a desktop with a window open on it ---- */
 
+  /* The wallpaper. Every other era leaves the element alone. */
+  .wallpaper {
+    display: none;
+  }
+
+  .era-retro .wallpaper {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    display: block;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .era-retro .wallpaper-art {
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Dithered, because a machine of this era could not have shown a gradient
+     any other way. It is also what stops the artwork reading as a modern flat
+     illustration that wandered in: an ordered checker at this size disappears
+     into texture at arm's length and is unmistakable up close. */
+  .era-retro .wallpaper::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      repeating-conic-gradient(rgb(0 0 0 / 0.16) 0% 25%, transparent 0% 50%);
+    background-size: 2px 2px;
+  }
+
+
   /* Both of these are drawn by 1994 alone, and only where there is room for
      them: the home page is budgeted to a single screen, and a title bar plus
      a frame is height it does not have on a phone. The gate is the same one
@@ -1289,8 +1327,12 @@
       line-height: 1.2;
       text-align: center;
       /* A desktop label is white on whatever the wallpaper happens to be, and
-         it is the shadow that keeps it readable rather than a box. */
-      text-shadow: 1px 1px 0 rgb(0 0 0 / 0.55);
+         it is the shadow that keeps it readable rather than a box. Two of
+         them now: the wallpaper is a picture, so the label has to survive a
+         pale sky as well as a dark one. */
+      text-shadow:
+        1px 1px 0 rgb(0 0 0 / 0.75),
+        0 0 4px rgb(0 0 0 / 0.6);
     }
 
     .era-retro .desktop-icon span {
@@ -1838,13 +1880,30 @@
     }
   }
 
+  /* The quote stands on the wallpaper rather than on a surface, so it is lit
+     the way anything written straight onto a desktop is: white, with a shadow
+     doing the work a box would. Flat #d8f0f0 was fine against the old teal and
+     nearly vanished the moment the desktop grew a pale green hill under it. */
   .era-retro .quote,
   .era-retro .quote blockquote,
   .era-retro .quote figcaption {
-    color: #d8f0f0;
+    color: #fff;
+    text-shadow:
+      1px 1px 0 rgb(0 0 0 / 0.6),
+      0 0 6px rgb(0 0 0 / 0.55);
   }
 
-  .era-retro .scry,
+  .era-retro .quote-drag button {
+    text-shadow:
+      1px 1px 0 rgb(0 0 0 / 0.6),
+      0 0 6px rgb(0 0 0 / 0.55);
+  }
+
+  .era-retro .scry {
+    color: #ffe9a8;
+  }
+
+  /* The reel is inside the window, where there is no wallpaper to fight. */
   .era-retro .reel {
     color: #ffe9a8;
   }

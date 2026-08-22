@@ -364,6 +364,23 @@ the thing the whole conceit is built on.
 from the GitHub API (`size`, `updated_at`), not decoration. A column wanting a
 value the API does not return is a reason to drop the column, not invent one.
 
+**1994's wallpaper is drawn, not photographed.** It lives in `EraProvider` so
+every page in that era sits on it, and it is an inline SVG -- sky, clouds,
+three hills -- because the era's real wallpapers are all still someone's
+property and a vector one costs no request. `.era-page` carries `position:
+relative` and `isolation: isolate` so the wallpaper's negative z-index stays
+inside it rather than sinking behind the era's own background colour, which is
+the trap the 1969 trace hit. The ordered checker over the top is not
+decoration: it dithers the gradients the way a 256-colour display would have
+had to, and it is what stops the artwork reading as a modern flat illustration
+that wandered into 1994.
+
+**Anything written straight onto that wallpaper needs a shadow, not a colour.**
+The quote sits on the desktop rather than on a surface. It was `#d8f0f0`, which
+was fine against flat teal and nearly vanished the moment a pale green hill
+appeared under it; it is white with a shadow now, which is how a desktop treats
+its own text. The same applies to anything else put out there.
+
 **1994's home page is a desktop with a window standing on it.** The hero was
 the only thing in that era not in a window -- every other page is one -- which
 is exactly why it read as bare teal. The window and the desktop shortcuts are
