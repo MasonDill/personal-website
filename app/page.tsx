@@ -25,6 +25,7 @@ const initialPassions = [
   "open source",
   "RF",
   "IoT",
+  "AI",
   "distributed systems",
   "decentralization",
   "privacy",
@@ -45,19 +46,27 @@ const SPIN_MS: Record<Era, number> = {
   early: 900,
   retro: 900,
   modern: 1400,
-  parallax: 1400,
+  // Glass wipes one edge across the word rather than throwing a drum. A wipe
+  // that takes as long as a throw reads as a stall, and it has to travel at an
+  // even rate: a decelerating curve finished the motion in the first half and
+  // left the rest of the clock with nothing happening in it.
+  parallax: 800,
 }
 
 // How many rows are dealt into the reel for one change. Today's throw wants a
 // varying number so consecutive spins do not read as the same canned
 // animation; 1969 does not travel at all, so it needs exactly one; and 1994
 // needs the list it drops open to be a fixed length, because the focus
-// rectangle steps down it a row at a time.
+// rectangle steps down it a row at a time. Glass and 1969 do not travel at all
+// and take exactly one.
 const REEL_ROWS: Record<Era, () => number> = {
   early: () => 1,
   retro: () => 4,
   modern: () => 8 + Math.floor(Math.random() * 6),
-  parallax: () => 8 + Math.floor(Math.random() * 6),
+  // Glass does not travel either, and its wipe needs both words in the same
+  // place at once: exactly one outgoing row and one incoming one, the second
+  // lifted out of flow onto the first.
+  parallax: () => 1,
 }
 
 
@@ -178,7 +187,7 @@ export default function Home() {
       }
 
       // A combo box that always chooses its last option gives the game away.
-      // Teal picks any of the four newly dealt rows; the other eras still
+      // Plastic picks any of the four newly dealt rows; the other eras still
       // travel to the end of the reel they animate.
       const targetOffset =
         era === 'retro' && !reduce ? 1 + Math.floor(Math.random() * steps) : steps

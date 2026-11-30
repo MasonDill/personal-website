@@ -844,10 +844,16 @@
     color: hsl(var(--foreground));
   }
 
-  /* A quiet invitation rather than an instruction. Glass opens at the newest
-     stop, so the left arrow is the path into the other two interfaces. */
-  .era-modern .era-step[data-step='prev']:not(:disabled),
-  .era-modern .era-pick-step[data-step='prev']:not(:disabled) {
+  /* A quiet invitation rather than an instruction, and only an end of the
+     switch may make it. At an endpoint one arrow is dead and the other is the
+     whole of what is left, so a nudge tells a visitor the control goes
+     somewhere; in the middle both directions are already obvious and a moving
+     arrow is just noise. Parallax is the far end and pulses left; Phosphor is
+     the near end and pulses its own `>` right. Written against
+     `.era-parallax`, not `.era-modern`, because Parallax carries both -- an
+     unqualified rule here pulses in two eras and only one of them is an end. */
+  .era-parallax .era-step[data-step='prev']:not(:disabled),
+  .era-parallax .era-pick-step[data-step='prev']:not(:disabled) {
     animation: glass-invite 2.4s ease-in-out infinite;
   }
 
@@ -1171,7 +1177,9 @@
     text-shadow: 0 0 6px rgb(67 255 122 / 0.55);
   }
 
-  @media (max-width: 430px) {
+  /* Wider than the other eras' 430px: the bracketed full links and the
+     status field need ~490px on one row before the compact form takes over. */
+  @media (max-width: 520px) {
     .era-early .site-footer-inner {
       padding-inline: 0.55rem;
       gap: 0.55rem;
@@ -2657,6 +2665,113 @@
     display: none;
   }
 
+  /* ---- Glass: the word is wiped through ---------------------------- */
+
+  /* Modern throws a drum, and Glass inherited it wholesale -- the same scroll,
+     in an era whose whole language is panes of glass. It wipes instead: one
+     edge crosses the word from left to right, with the old word still standing
+     to the right of it and the new one already there to its left, and a band
+     of light travelling on the edge as though it were being read through
+     moving glass.
+
+     A wipe needs both words in the same place at once, which the drum's
+     stacked rows cannot give. `REEL_ROWS` deals exactly one, so the track
+     holds precisely two rows and the second can be lifted out of flow onto
+     the first. The track itself does not move at all -- it must be pinned,
+     because the base `.reel-track` rule would otherwise offset it by `--i`
+     and carry both rows out of the box. */
+  .era-parallax .reel {
+    --reel-ms: 800ms;
+  }
+
+  .era-parallax .reel-spin {
+    transform: translateY(0);
+    animation: none;
+  }
+
+  /* Complementary clips on one clock, so there is a single edge rather than
+     two. The short holds at either end give the change a beat to be seen
+     starting and finishing instead of running edge to edge for the whole
+     duration. */
+  .era-parallax .reel-spin > .reel-row:nth-child(1) {
+    animation: glass-wipe-out var(--reel-ms) cubic-bezier(0.65, 0, 0.35, 1) both;
+  }
+
+  .era-parallax .reel-spin > .reel-row:nth-child(2) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    animation: glass-wipe-in var(--reel-ms) cubic-bezier(0.65, 0, 0.35, 1) both;
+  }
+
+  @keyframes glass-wipe-out {
+    0%,
+    5% {
+      clip-path: inset(0 0 0 0);
+    }
+    95%,
+    100% {
+      clip-path: inset(0 0 0 100%);
+    }
+  }
+
+  @keyframes glass-wipe-in {
+    0%,
+    5% {
+      clip-path: inset(0 100% 0 0);
+    }
+    95%,
+    100% {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+
+  /* A wipe wants a still frame to happen in, so the container's own squash and
+     stretch -- which belongs to the drum, and which Glass inherits along with
+     everything else Modern -- has to come off. Only the pseudo-element below
+     moves. */
+  .era-parallax .reel-land {
+    transform: none;
+    animation: none;
+  }
+
+  /* The light on the edge. Its width is a share of the reel, so the same
+     translation carries it across a short word and a long one alike; the
+     endpoints are worked out so its centre sits on the clip edge rather than
+     merely crossing at about the same time. It rides the same curve for the
+     same reason. */
+  .era-parallax .reel-land::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 34%;
+    background: linear-gradient(90deg, transparent, rgb(203 245 255 / 0.85), transparent);
+    pointer-events: none;
+    animation: glass-wipe-edge var(--reel-ms) cubic-bezier(0.65, 0, 0.35, 1) both;
+  }
+
+  @keyframes glass-wipe-edge {
+    0%,
+    5% {
+      transform: translateX(-50%);
+      opacity: 0;
+    }
+    18% {
+      opacity: 1;
+    }
+    82% {
+      opacity: 1;
+    }
+    95%,
+    100% {
+      transform: translateX(244%);
+      opacity: 0;
+    }
+  }
+
   /* ---- 1969: the line is redrawn ----------------------------------- */
 
   /* No travel. The word collapses to a bright scanline, is swapped while it is
@@ -2730,8 +2845,21 @@
     transition: none;
   }
 
+  /* Out of flow, but an absolutely positioned box still contributes to its
+     containing block's scrollable overflow -- and this one is a stack of
+     every passion, ~600px tall. It added ~150px of empty scroll below the
+     footer in every era. Parallax is where that finally showed, because the
+     landscape is fixed and fills the band, so the footer reads as floating in
+     the middle of the page. A zero box that clips its own children measures
+     exactly the same: offsetWidth on a max-content child is decided by the
+     child's own content, not by the parent's width or its clipping. */
   .retro-reel-sizer {
     position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    overflow: hidden;
     visibility: hidden;
     pointer-events: none;
   }
@@ -2988,7 +3116,20 @@
     }
   }
 
-  /* ---- Parallax: spatial glass over a shallow simulated landscape ----- */
+  /* ---- Glass: panes over a quiet wash --------------------------------- */
+
+  /* This era used to run a landscape behind the page: a canvas simulating a
+     field of grain under rain, with a wind wave crossing it and the pointer
+     working as a blower. It was a great deal of machinery to sit behind a page
+     of text, and it competed with the text. All of it is gone -- no canvas, no
+     animation frame, no simulation.
+
+     What is behind the glass now is three soft washes of colour on a near-black
+     ground, painted once by the stylesheet and never repainted. Not nothing:
+     a pane over a flat colour is a grey box, and the whole point of the
+     material is that it picks up what is beneath it. The washes drift a few
+     pixels with the pointer, which is the one thing borrowed from a phone's
+     home screen -- the layers hold their depth as you move past them. */
   .parallax-world { display: none; }
 
   .era-parallax {
@@ -2997,6 +3138,7 @@
     position: relative;
     overflow-x: clip;
     color: #eef8ff;
+    background-color: #05070d;
     -webkit-user-select: none;
     user-select: none;
   }
@@ -3004,39 +3146,31 @@
   .era-parallax > .parallax-world {
     position: fixed;
     z-index: 0;
-    inset: 0;
+    inset: -8%;
     display: block;
     overflow: hidden;
     pointer-events: none;
+    background-color: #05070d;
+    background-image:
+      radial-gradient(58% 48% at 22% 18%, rgb(64 116 214 / 0.5), transparent 70%),
+      radial-gradient(52% 46% at 82% 30%, rgb(150 84 220 / 0.36), transparent 68%),
+      radial-gradient(70% 54% at 56% 96%, rgb(28 150 178 / 0.34), transparent 72%);
+    /* Inset by 8% so there is room to move without ever showing an edge. */
+    transform: translate3d(calc(var(--parallax-x) * -26px), calc(var(--parallax-y) * -20px), 0);
+    transition: transform 700ms cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 
-  .parallax-world canvas,
-  .parallax-vignette { position: absolute; inset: 0; width: 100%; height: 100%; }
-
-  .parallax-vignette {
-    background: radial-gradient(circle at 50% 30%, transparent 15%, rgb(1 8 18 / 0.16) 70%), linear-gradient(to bottom, rgb(110 190 255 / 0.08), transparent 45%, rgb(0 8 8 / 0.32));
-  }
-
-  .parallax-flare {
-    position: absolute;
-    top: -7rem;
-    left: -7rem;
-    width: 14rem;
-    height: 14rem;
-    border-radius: 50%;
-    opacity: 0.7;
-    background: radial-gradient(circle, rgb(255 255 232 / 0.8) 0 1%, rgb(137 216 255 / 0.36) 4%, transparent 29%), radial-gradient(circle at 72% 72%, rgb(119 255 218 / 0.2), transparent 12%), radial-gradient(circle at 30% 30%, rgb(172 123 255 / 0.2), transparent 18%);
-    filter: blur(1px);
-    mix-blend-mode: screen;
-    will-change: transform;
-  }
-
+  /* The page is positioned so its z-index is not the no-op it would be on a
+     static element: the backdrop is fixed, so it paints in the positioned pass
+     and would otherwise sit over any content that does not happen to make a
+     stacking context of its own. */
   .era-parallax .era-page {
+    position: relative;
     z-index: 1;
     background-color: transparent;
     background-image: none;
-    perspective: 1100px;
-    perspective-origin: calc(50% + var(--parallax-x) * 18%) calc(45% + var(--parallax-y) * 12%);
+    perspective: 1400px;
+    perspective-origin: calc(50% + var(--parallax-x) * 14%) calc(45% + var(--parallax-y) * 10%);
   }
 
   .era-parallax .site-nav,
@@ -3062,13 +3196,40 @@
   .era-parallax :is(.panel, .hero-window, .console, .quote, .field-input, .repo, .action, .btn) {
     border-color: rgb(220 245 255 / 0.24);
     background-image: radial-gradient(circle at calc(24% + var(--parallax-x) * 32%) calc(8% + var(--parallax-y) * 20%), rgb(255 255 255 / 0.23), transparent 28%), linear-gradient(135deg, rgb(226 246 255 / 0.16), rgb(8 27 48 / 0.48));
+  }
+
+  /* A backdrop-filter is a full blur of everything behind the element, redone
+     on every frame the canvas paints. It buys the illusion on a card and
+     nothing on a button, so only the card-sized surfaces carry one -- a
+     repository list is six cards and six more buttons, and the buttons were
+     costing the same as the cards. */
+  .era-parallax :is(.panel, .hero-window, .console, .quote, .repo) {
     box-shadow: 0 24px 60px rgb(0 8 20 / 0.32), inset 0 1px rgb(255 255 255 / 0.35), inset 1px 0 rgb(255 255 255 / 0.12);
     backdrop-filter: blur(18px) saturate(150%);
+  }
+
+  .era-parallax :is(.field-input, .action, .btn) {
+    box-shadow: inset 0 1px rgb(255 255 255 / 0.22);
   }
 
   .era-parallax .panel { overflow: hidden; background-color: rgb(10 28 48 / 0.28); border-radius: 1.4rem; }
   .era-parallax .hero-window { padding: clamp(1rem, 3vw, 1.6rem); border: 1px solid rgb(220 245 255 / 0.24); border-radius: 1.5rem; }
   .era-parallax .quote { padding: 0.85rem; border: 1px solid rgb(220 245 255 / 0.18); border-radius: 1rem; }
+
+  /* The home page is budgeted to one screen, and that budget is measured in
+     lines: the era is supposed to take only its colours there. These two
+     boxes took 136px as well -- padding on four sides each, plus a wrapped
+     line, because horizontal padding narrows the quote column. The worst case
+     (longest quote, two-line reply) overflowed by 90px at 360x640 and 120px
+     at 320x690. Under the page's own height gate the glass stays and the box
+     around it goes; halving the padding was measured and is not enough. */
+  @media (max-height: 700px) {
+    .era-parallax :is(.hero-window, .quote) {
+      padding: 0;
+      border: 0;
+      box-shadow: none;
+    }
+  }
   .era-parallax .panel-head { background: linear-gradient(90deg, rgb(255 255 255 / 0.1), transparent); border-color: rgb(225 246 255 / 0.18); color: rgb(235 248 255 / 0.82); }
   .era-parallax .console { background-color: rgb(3 15 29 / 0.46); color: #e7f6ff; }
   .era-parallax .prompt { color: #81e6ff; text-shadow: 0 0 12px rgb(78 211 255 / 0.45); }
@@ -3132,11 +3293,17 @@
     padding: 0;
   }
 
+  /* Every other era gives the highlight a background and inverts or lifts the
+     text off it. Parallax had only a glow, on text that was already white on
+     a dark card, so it did not read as marked at all. Glass takes a lit pane
+     rather than a printed one -- but it is still a pane. */
   .era-parallax .about-page .mark {
-    padding: 0;
-    background: none;
-    color: #fff;
-    text-shadow: 0 0 16px rgb(117 225 255 / 0.7);
+    padding: 0.06em 0.34em;
+    margin: 0 -0.08em;
+    background: rgb(128 226 255 / 0.32);
+    border-radius: 0.35rem;
+    color: #f6feff;
+    text-shadow: 0 0 12px rgb(117 225 255 / 0.5);
   }
 
   .era-parallax .page-projects .repo-list {
@@ -3164,6 +3331,39 @@
 
   .era-parallax .page-projects .repo-name {
     color: #9be7ff;
+  }
+
+  /* Modern strips the window off a .page -- "a heading, a hairline and a lot
+     of air" -- and Parallax inherits that structure. But `.era-modern .page
+     .panel` is a class more specific than the glass rules above, so it won a
+     half of each of them: background, border, radius and shadow went, while
+     the backdrop-filter stayed. What was left was a hard-edged square of
+     blurred landscape behind the content of /projects, /contact and /photos,
+     with no border to explain it. Take the rest of the surface off; the
+     objects on these pages are the repository cards, not the container. */
+  .era-parallax .page :is(.panel, .console) {
+    background: none;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+
+  /* Which leaves the fields as the only glass on /contact. Modern paints them
+     with the opaque page background, so inheriting it here gave black holes
+     punched through the landscape. */
+  .era-parallax .page .field-input {
+    background-color: rgb(9 30 52 / 0.5);
+    border: 1px solid rgb(220 245 255 / 0.26);
+    border-radius: 0.7rem;
+    backdrop-filter: blur(12px) saturate(140%);
+  }
+
+  .era-parallax .page .field-input:focus {
+    background-color: rgb(12 38 64 / 0.6);
+  }
+
+  .era-parallax .page .empty {
+    border-color: rgb(220 245 255 / 0.3);
+    border-radius: 1.15rem;
   }
 
   .era-parallax :is(.btn, .action) {
@@ -3197,18 +3397,25 @@
     transform: translate3d(calc(var(--drag-x) + var(--parallax-x) * var(--parallax-depth) * -14px), calc(var(--drag-y) + var(--parallax-y) * var(--parallax-depth) * -10px), calc(var(--parallax-depth) * 24px)) rotateX(calc(var(--parallax-y) * var(--parallax-depth) * -2.5deg)) rotateY(calc(var(--parallax-x) * var(--parallax-depth) * 3.2deg)) skewX(calc(var(--drag-vx) * 5deg)) scaleX(calc(1 + var(--drag-vx))) scaleY(calc(1 - var(--drag-vy)));
     transform-origin: 50% 55%;
     animation: parallax-arrive 620ms calc(var(--intro-index) * 75ms) cubic-bezier(0.2, 1.4, 0.32, 1) backwards;
-    will-change: transform;
-    touch-action: none;
+    /* A touch pointer never starts an object drag, so the page must keep its
+       scroll. This used to be `none`, with `pan-y` restored only under
+       `pointer: coarse` and only for draggables -- which left the quote
+       unscrollable on a phone (it is an object but not draggable) and every
+       card unscrollable on a touchscreen laptop, whose primary pointer is
+       fine. The 3D translate below already promotes these to layers, so no
+       will-change is needed until one is actually moving. */
+    touch-action: pan-y;
   }
 
-  .era-parallax .parallax-object.is-dragging { cursor: grabbing; filter: brightness(1.08) saturate(1.12); }
+  .era-parallax .parallax-object.is-dragging {
+    cursor: grabbing;
+    filter: brightness(1.08) saturate(1.12);
+    will-change: transform;
+  }
   .era-parallax .parallax-draggable:not(.is-dragging) { cursor: grab; }
 
   @media (pointer: coarse) {
-    .era-parallax .parallax-draggable {
-      cursor: auto;
-      touch-action: pan-y;
-    }
+    .era-parallax .parallax-draggable { cursor: auto; }
   }
 
   @keyframes parallax-arrive {
@@ -3221,7 +3428,7 @@
 
   @media (prefers-reduced-motion: reduce) {
     .era-parallax .parallax-object { animation: none; transform: none; }
-    .era-parallax .parallax-flare { display: none; }
+    .era-parallax > .parallax-world { transform: none; transition: none; }
   }
 
 }

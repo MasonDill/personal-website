@@ -1,8 +1,8 @@
 # CLAUDE.md
 
-Personal website for Mason Dill. Next.js 15 App Router, deployed to **Cloudflare
-Workers** via `@opennextjs/cloudflare`. Serves `dill.digital` and
-`www.dill.digital`.
+Personal website for Mason Dill. Next.js 16 App Router, deployed to **Cloudflare
+Workers** via `@opennextjs/cloudflare`. Serves `masondill.com`,
+`www.masondill.com`, `dill.digital` and `www.dill.digital`.
 
 Requires **Node 22+** (wrangler enforces this) and pnpm. `nvm use` picks it up
 from `.nvmrc`.
@@ -15,6 +15,15 @@ pnpm preview    # build + run the real Worker locally via workerd
 pnpm run deploy # build + deploy to Cloudflare
 pnpm lint
 ```
+
+## Local-first release workflow
+
+Implement, verify, and show features and fixes on localhost by default. Keep
+the development or preview server running long enough for Mason to inspect the
+result, and report the local URL. Do not commit, push, or deploy changes to
+production unless Mason explicitly asks for that release action. Approval to
+implement a change is not approval to publish it, even when earlier changes in
+the same conversation were deployed.
 
 ## Workers constraints — read before adding a dependency
 
@@ -83,9 +92,13 @@ Cards rendered with no background and Buttons with no fill.
 Do not set `font-family` on `body` in `globals.css` — it overrides the Inter
 font loaded in `app/layout.tsx`.
 
-Lint is deliberately not a build gate (`eslint.ignoreDuringBuilds` in
-`next.config.mjs`) so a cosmetic rule cannot take the site down. Run
-`pnpm lint` explicitly.
+Lint is deliberately not a build gate so a cosmetic rule cannot take the site
+down. Next 16 no longer lints during `next build` at all, and `next lint` is
+gone: `pnpm lint` runs the ESLint CLI against the flat config in
+`eslint.config.mjs`. Run it explicitly. The React Compiler rules that arrived
+with `eslint-config-next@16` flag the setState-in-effect calls that read
+`localStorage` after mount; those are deliberate (see the era and
+`projects-view` notes) and were left failing rather than rewritten.
 
 ## Favicon
 
@@ -241,6 +254,10 @@ comparison as weak evidence.
 
 ## DNS
 
+`masondill.com` and `www.masondill.com` are Workers **custom domains**
+(`custom_domain: true` in `wrangler.jsonc`), so Cloudflare owns their DNS
+records and certificates. They attached cleanly on the first deploy.
+
 `dill.digital` and `www` are served by Workers **routes** (`wrangler.jsonc`),
 not custom domains. Both hostnames serve the same Worker: no redirect, no
 separate deployment.
@@ -304,6 +321,26 @@ match the duration on `.reel-spin` in `globals.css`, because the reel is
 collapsed back to a single row when it elapses and trimming early cuts the
 animation off mid-flight.
 
+**Each era changes the word its own way, and Glass turns a pane.** 1969 does
+not travel: the line collapses to a scanline, is cut while it is too thin to
+read, and blooms back. 1994 drops a combo box open and steps a highlight down
+it. Graphite throws a drum. Glass inherited that drum wholesale, which put
+Modern's scroll in the one era whose whole language is panes of glass at
+angles in space; it now rotates a single pane about its own horizontal axis,
+brightening as it goes edge-on and coming back with the next word on it.
+
+Three things about it follow from that and are load-bearing:
+
+- **`REEL_ROWS.parallax` is 1**, like 1969's. There is no travel, so there is
+  one outgoing word and one incoming one and nothing to scroll past.
+- **The word is swapped at exactly 50%, where the pane is edge-on**, by a
+  hard step in `reel-swap` -- the same trick as 1969's `reel-cut`. Move the
+  step off the edge-on frame and you can read the change happening.
+- **The rotation carries its own `perspective()` in the transform.** The
+  `perspective` on `.era-page` cannot reach it: that property only applies to
+  an element's direct children, and the reel is many levels down. Without it
+  `rotateX` is just a vertical squash, which is 1969's move, not this one.
+
 ## The site is dated
 
 Every page renders in one of four eras -- 1969 Unix, 1994 Windows, today's
@@ -316,7 +353,7 @@ route.
 
 The site opens in Phosphor. That is deliberate: it is the most distinctive
 first impression and the version the site should be remembered by. A choice is
-remembered in `localStorage` under `site-era`, so visitors who prefer Teal,
+remembered in `localStorage` under `site-era`, so visitors who prefer Plastic,
 Modern, or Parallax keep it. The key was renamed from `about-era` when the switch stopped
 being the about page's, and the old key is deliberately not read.
 
@@ -324,7 +361,7 @@ There was an opening animation that walked through the eras and it was removed:
 without knowing what it is, it reads as the page glitching.
 
 Mobile menu links must carry `site-nav-link` and active links `is-active`,
-because the Teal contrast rules target those hooks rather than Tailwind's muted
+because the Plastic contrast rules target those hooks rather than Tailwind's muted
 text utilities.
 
 `components/era-chrome.tsx` holds the pieces every page builds from -- `Head`
@@ -338,18 +375,99 @@ Parallax carries both `era-modern` and `era-parallax`, so it inherits the
 complete Modern layout and component semantics before adding spatial paint.
 `components/parallax-world.tsx` owns the fixed canvas and pointer physics; it
 must not put animation-frame data in React state. The canvas caps device pixel
-ratio at 1.5 and bounds blade, rain and airborne-grass counts by viewport width.
-It draws a shaded sky and hill, perspective grass, rain and replenishing grass
-fragments. The last five pointer positions form the blower vector. Nearby
-blades bend with that vector, while fragments combine it with a cheap curl
-field so their paths suggest vortices without running a fluid simulation.
+ratio at 1.5 and bounds stalk, rain and chaff counts by viewport width.
+
+**The horizon is a straight line across the top of the page and the crop fills
+everything under it.** There used to be a hill: a curve wandering between 58%
+and 87% of the viewport, with the grass planted in a flat band from 64% down.
+Up to 111px of it stood in mid-air, and because the curve was normalised to the
+viewport its pixel shape changed with every aspect ratio, so the two could
+never have been brought into register at all sizes at once. A straight horizon
+removes the problem by construction: there is no shape left to keep the crop
+aligned with.
+
+**`--horizon` is declared once, in CSS, and read from there.** The sky gradient
+has to break at exactly the row the stalks are planted from, so
+`parallax-world.tsx` reads `--horizon` off `.era-parallax` through
+`getComputedStyle` rather than keeping its own copy. Two copies of that number
+would drift, and the drift is what the hill was.
+
+**The scenery is not on the canvas and must not go back onto it.** Sky, horizon
+haze and ground are one CSS ramp on `.parallax-world`. It only changes when the
+viewport does, and repainting it cost two full-viewport gradient fills every
+frame.
+
+**A stalk is a stalk and an ear, and the crop is drawn in six depth bands.**
+Everything about a band follows from its depth -- scale, line widths, both
+tints, and how many stalks it holds -- so it is worked out once rather than per
+frame. Each stalk used to set its own `strokeStyle` and `lineWidth` and take
+its own `beginPath`/`stroke`; a band is one of each, twice. The ear is drawn
+with a round cap: a short thick stroke with a butt cap is a brick, and the
+first pass of this looked like a field of lit matchsticks. Rain is one path and
+chaff is four opacity buckets. Chaff is a stroked segment rather than a rotated
+`fillRect` because a stroke can join a batch and a transform cannot. Distance
+falloffs compare squared distances and only take a square root inside the
+radius.
+
+**Cost is very close to linear in stalks -- about 4.6us each -- and density is
+the only lever that matters.** Straightening the stalks was measured and saves
+nothing (4.15ms against 4.32ms at 900 stalks): the cost is the stroke, not the
+curve on it, so the curve is free and worth keeping. Simplifying the far bands
+saves about a fifth but takes the ears off most of the field, which is what
+makes it grain rather than grass. The count is capped at 700, weighted towards
+the bands you can actually see; measured over frames at 1440x900 with the
+rasteriser flushed each frame, the whole scene is **about 3ms, against 10.5ms
+for the hill-and-grass version it replaced**. If it ever needs to be cheaper,
+lower the count -- do not start unpicking the marks.
+
+**There is no blower without a pointer that hovers.** A finger only exists on
+the glass while it is doing something else, so on a phone the wind gusted at
+whatever the last tap was and the whole page tilted to it. Where
+`(hover: hover) and (pointer: fine)` does not match, the pointer listener is
+never attached, the blower is parked far off the field -- otherwise the crop is
+permanently parted down the middle by a finger that is not there -- and the
+flare is hidden in CSS. The field keeps its own wave, which is the half that
+was always doing the work. It is a capability question, not a width one: a
+small window on a laptop still has a mouse.
+
+**Pointer moves are flushed once a frame, not once an event.** Writing
+`--parallax-x/y` invalidates style for every decorated object on the page, and
+a high-rate mouse fires several moves per frame. The draw loop is the flush;
+reduced motion, which has no loop, schedules a one-shot frame. The
+`MutationObserver` that decorates late-arriving repositories is coalesced the
+same way -- a streaming reply to the home page's quote mutates the DOM on every
+token, and each one was re-querying the whole document.
+
+**Resize does not rebuild the field.** A phone hides its URL bar as you scroll,
+which fires resize; regenerating the crop there made the whole field jump
+mid-scroll. A stalk is held in field coordinates -- across, depth, and a length
+as a fraction of the field's height -- so a resize costs it nothing at all;
+rain and chaff are in pixels and are carried across in proportion. Only the
+counts are refitted.
+
+**The wind is one wave crossing the field, not each stalk on its own phase.**
+Incoherent sway reads as a twitching lawn; a wave with a spatial period reads
+as wind, and the ears are what carries it, which is most of the reason the crop
+has ears. The wave is raked in depth so it reaches the near rows fractionally
+after the far ones -- without that the whole field leans at once, like a
+curtain. Everything a stalk does is scaled by its band, so a far stalk barely
+moves, which is what distance does to motion and it comes free.
+
+The last five pointer positions form the blower vector. Nearby
+stalks bend with that vector, while chaff combines it with a cheap curl
+field so its paths suggest vortices without running a fluid simulation.
 
 The DOM half uses `--parallax-x` / `--parallax-y` for reflections and shallow
 depth. Leaf surfaces are draggable only when a gesture does not begin on an
 interactive control; parent panels containing repositories or biography
 fragments are excluded so nested transforms never fight. Objects keep their
 layout position, move by a visual transform, carry pointer velocity into
-squash/skew, then spring home with inertia. The quote is not draggable because
+squash/skew on release, then spring home with inertia. **Nothing squashes
+while it is held.** Position tracks the pointer exactly under a hand;
+distortion belongs to the two moments the object is moving under its own steam,
+arriving and springing back after a throw, and a card that deforms while you
+are holding it reads as the drag lagging. The velocity is still accumulated
+during the drag, because the release needs it. The quote is not draggable because
 it owns an existing horizontal swipe gesture. Route changes rerun decoration,
 and a `MutationObserver` decorates repositories that arrive from the API after
 mount. Reduced-motion mode draws one static canvas frame, removes the
@@ -383,6 +501,55 @@ Parallax projects are a responsive grid, and every repository is its own glass
 card. The more-specific `.era-parallax .page-projects .repo` rules must beat
 the inherited Modern list-row treatment; do not collapse them back into the
 outer Projects panel.
+
+**`.era-modern .page ...` outspecifies every Parallax glass rule, and the half
+that survives is the expensive half.** Parallax's surfaces are written at two
+classes (`.era-parallax .panel`); Modern's `.page` resets are written at three
+(`.era-modern .page .panel`), and Parallax inherits `era-modern`, so on
+/projects, /contact and /photos the background, border, radius and shadow were
+stripped while the `backdrop-filter` stayed. What was left was a hard-edged,
+square, borderless rectangle of blurred landscape behind the content of three
+pages, and opaque black boxes where the form fields should have been glass.
+Anything Parallax wants to say about a `.page` has to be said at three classes
+too. The container on those pages is deliberately *not* a card -- the objects
+there are the repository cards -- so what the rule does is finish taking the
+surface off, not put it back.
+
+**`.era-parallax .era-page` must be positioned.** The world is fixed and
+therefore paints in the positioned pass, so static page content paints
+underneath the sky. `z-index: 1` alone was a no-op on a static element, and the
+pages only looked right because every card happened to carry a
+`backdrop-filter`, which makes a stacking context by accident. Take the filter
+off one -- which the rule above does -- and its text sinks into the landscape.
+
+**Nothing in Parallax may set `touch-action: none`.** A touch pointer never
+starts an object drag (the handler returns early), so it buys nothing and costs
+the page its scroll. It was `none` on every `.parallax-object` with `pan-y`
+restored only under `pointer: coarse` and only for draggables, which left the
+quote unscrollable on a phone -- it is an object but not draggable -- and every
+card unscrollable on a touchscreen laptop, whose primary pointer is fine.
+
+**A `.page .panel` is not decorated.** It has no surface, so dragging it is
+dragging nothing. It also used to be decorated only because the decoration ran
+before `/api/projects` answered: the filter excluded panels containing a
+`.repo`, there were none yet, and the class stayed on for good afterwards --
+so the whole of /projects could be dragged by its background.
+
+**The highlight on /about needs a background, not a glow.** Every other era
+gives `.mark` one and either inverts the text or lifts it off the fill.
+Parallax had only a glow, on text that was already white on a dark card, so it
+did not read as marked at all. It is a lit pane rather than a printed one, but
+it is still a pane. No ring: an inset ring closes on both fragments when the
+highlight wraps a line, so it reads as two chips rather than one stroke.
+
+**The home page's two Parallax surfaces lose their box below the height
+gate.** That page is budgeted to one screen and the budget is measured in
+lines; the hero card and the quote card were spending 136px of it, four sides
+of padding each plus a wrapped line, because horizontal padding narrows the
+quote column. The worst case -- longest quote, reply open -- overflowed by 90px
+at 360x640 and 120px at 320x690. Halving the padding was measured and is not
+enough; only dropping padding and border fits. The glass paint stays, so the
+era still reads.
 
 Modern's page rhythm is consolidated in the
 `.era-modern:not(.era-parallax)` block near the Parallax rules: responsive
@@ -471,11 +638,20 @@ which requires `box-sizing: content-box`; leaving the global border-box model
 in place makes the padding and arrow well steal width from the selected text.
 The open list uses the field's resulting width without another padding
 allowance. The field is a fixed width measured from the widest passion in the
-live Teal font, and the open list shares it. Do not size it from the current or
+live Plastic font, and the open list shares it. Do not size it from the current or
 incoming selection: a Windows combo box does not change geometry when its
 value changes, and a longer open option otherwise appears to swallow the arrow
 well. `retro-reel-sizer` renders every option invisibly for this measurement;
-`ch` is not a substitute because the font is proportional. The arrow well is
+`ch` is not a substitute because the font is proportional. **It has to be a
+zero-sized box that clips its own children**, in every era: absolute
+positioning takes it out of flow but an absolutely positioned box still
+contributes to its containing block's scrollable overflow, and this one is a
+600px stack. It was adding ~150px of empty scroll below the footer on every
+page in every era -- invisible against Modern's flat background, obvious in
+Parallax, where the landscape is fixed and fills the band, so the footer reads
+as floating in the middle of the page. `offsetWidth` on a `max-content` child
+is decided by the child's own content, so neither the zero width nor the
+clipping changes what is measured. The arrow well is
 hidden while `.reel-land` holds the expanded list; leaving the pseudo-element
 visible paints it over the options because pseudo-elements sit above the reel's
 child content.
@@ -609,20 +785,34 @@ Rules that are load-bearing here:
   for an arrow and drew one out of the characters it did have -- the hyphens
   close up into a rule in a monospace face, so it reads as a drawn arrow
   rather than as punctuation.
-- **The eras are named, not dated in the visible control.** `SHELL[era].name`:
-  Phosphor, Teal, Modern, Parallax. `label` and `year` stay for the screen reader, where
+- **The eras are named for surfaces, not dates.** `SHELL[era].name`: Phosphor,
+  Plastic, Graphite, Glass -- the coating that glows, the plastic the beige box
+  was moulded from, the metal the next case was milled from, the material the
+  panes are cut from. Every one of them is something you could hold. "Modern"
+  was a date pretending to be a material, and it dated badly the moment a newer
+  era arrived to its right; "Parallax" named an effect rather than a surface;
+  "Teal" named a colour, and not even the machine's -- it named the desktop
+  behind it. **The teal desktop is still teal** (`#0b7576`, see above): that is
+  a fact about the palette, not the era's name, and the two must not be
+  conflated when reading these notes. `label` and `year` stay for the screen reader, where
   the concrete referent is useful -- the slider announces "Phosphor — Unix,
   1969". The name appears beside the desktop slider and between the phone's
   arrows. Both name boxes have a fixed width, wide enough for the longest of
-  the four, so stepping does not shunt the header around.
-- **Teal's footer is its taskbar.** It stays one compact row at every width:
+  the four, so stepping does not shunt the header around; measured after the
+  rename at 80px desktop and 88px phone, unclipped in all four.
+  **The ids and class names are deliberately not renamed.** `modern`,
+  `parallax`, `.era-modern` and `.era-parallax` stay: the id is the
+  `localStorage` value every returning visitor already holds, and changing it
+  would silently reset all of them to Phosphor.
+- **Plastic's footer is its taskbar.** It stays one compact row at every width:
   Start goes home, the existing GitHub and email links become raised taskbar
   buttons, and the copyright sits in an inset status area at the far edge.
   Below 430px the link labels hide but their accessible names remain, so the
   bar fits without adding a line to the home page's height budget.
 - **Phosphor's footer is a terminal status strip.** It shows a glowing
   `tty0 · online` field, bracketed text links and the copyright on one row.
-  At 430px and below the status contracts to its lit square, the links become
+  At 520px and below (wider than the other eras, because the full bracketed
+  links need about 490px) the status contracts to its lit square, the links become
   `[git]` and `[mail]`, and the owner's repeated name hides so the strip never
   adds a line to the home page's height budget.
 - **All four footers keep the same compact footprint.** Modern uses a blurred
@@ -644,7 +834,7 @@ Rules that are load-bearing here:
   button, and no horizontal overflow.
 - **The arrows show in every era at every width.** They step the same range
   input rather than acting as a second control. Modern and Parallax paint them
-  as quiet chevrons, Teal as raised browser buttons, and Phosphor as characters its
+  as quiet chevrons, Plastic as raised browser buttons, and Phosphor as characters its
   teletype could draw.
 - **Phosphor's dashed track is made from literal characters.** An overlay
   behind the transparent range track advances `_` through eight character
@@ -660,10 +850,18 @@ Rules that are load-bearing here:
   does not reproduce the track animation in its cramped stepper: its compact
   `-->` pulses as one mark instead. Reduced-motion mode leaves both controls
   still.
-- **Modern's and Parallax's left arrow pulses instead of explaining itself.** It shifts left
-  by 2px and picks up a small glow once every 2.4 seconds, inviting the click
-  without adding copy or changing theme automatically. Reduced-motion mode
-  disables the animation with the rest of the site's motion.
+- **Only the two ends of the switch pulse an arrow, and only outward.** At an
+  endpoint one arrow is dead and the other is the whole of what is left, so a
+  nudge tells a visitor the control goes somewhere. In the middle both
+  directions are already available and a moving arrow is only noise. Phosphor
+  is the near end and pulses its own `>` right; Parallax is the far end, and
+  its left arrow shifts left by 2px and picks up a small glow once every 2.4
+  seconds, inviting the click without adding copy or changing theme
+  automatically. Plastic and Graphite do not pulse at all. The Parallax rule has to
+  be written against `.era-parallax`, never `.era-modern` -- Parallax carries
+  both, so an `.era-modern` rule pulses in two eras and only one of them is an
+  end. That is exactly how Modern acquired a pulsing left arrow. Reduced-motion
+  mode disables the animation with the rest of the site's motion.
 - **The reel's width transition runs on the same clock as its animation.**
   `--reel-ms` is set per era and used by both; `SPIN_MS` in `app/page.tsx` has
   to match it. Left at a fixed 1400ms it outlasted the two 900ms eras by half
@@ -747,8 +945,13 @@ traps worth knowing:
 
 ## Versions
 
-`@opennextjs/cloudflare` requires `next >=15.5.21 <16`. Next 14 support was
-dropped at adapter 1.16.0, so the framework and adapter versions move together.
+`@opennextjs/cloudflare` 1.20.17 requires `next >=15.5.29 <16 || >=16.4.5` and
+wrangler `^4.148.0`, so the framework and adapter versions move together.
+
+The adapter refuses to build a Next major that is past its two-year support
+window (`Next.js version ... is not supported by the Next.js team`). That is
+what forced the move off Next 15 in November 2026: nothing in the code changed,
+the calendar did. Expect the same wall for Next 16 in late 2027.
 
 ## Writing copy
 
@@ -773,6 +976,13 @@ honoring:
 
 Carried over and not yet done:
 
+- **`dill.digital` does not resolve.** As of 2026-11-14 it returns NXDOMAIN
+  from public resolvers, the `.digital` WHOIS has no record of it, and the
+  Cloudflare zone shows `pending`: most likely the registration lapsed. The
+  routes still deploy but nothing reaches them. `CONTACT_FROM_EMAIL` and
+  `CONTACT_TO_EMAIL` in `wrangler.jsonc` are on that domain too, so mail sent
+  to `mason@dill.digital` will not arrive until it is renewed or those move to
+  `masondill.com`.
 - **Rotate credentials.** The Anthropic key, the GitHub token, and the hCaptcha
   secret were all pasted into a chat transcript. The GitHub one is the urgent
   one: it carries `repo`, `admin:org`, and `workflow` when `/api/projects`

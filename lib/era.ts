@@ -26,8 +26,13 @@ export const ERA_CLASS: Record<Era, string> = {
 // panel's head is labelled with; `ext` is the extension a script for that
 // shell would carry, so the head can read ABOUT.sh rather than ABOUT.TXT.
 //
-// `name` is what the switch calls the era out loud. `label` and `year` stay for
-// the screen reader, where the concrete referent is useful alongside it.
+// `name` is what the switch calls the era out loud, and every one of them is a
+// surface rather than a period: the coating that glows, the colour of the
+// case plastic, the grey of the next case, the material the panes are cut
+// from. "Modern"
+// was the odd one, a date pretending to be a material, and it dated badly the
+// moment a newer era arrived to its right. `label` and `year` stay for the
+// screen reader, where the concrete referent is useful alongside it.
 export const SHELL: Record<
   Era,
   {
@@ -51,14 +56,16 @@ export const SHELL: Record<
     label: 'Unix',
     year: '1969',
   },
-  // The beige box on its teal desktop. type is DOS's cat, and a script is a
-  // .bat.
+  // The beige box on its teal desktop -- named for what the box was moulded
+  // from, the way Graphite is named for what the next one was milled from.
+  // The desktop behind it stays teal; that is the colour, not the era. type is
+  // DOS's cat, and a script is a .bat.
   retro: {
     prompt: 'C:\\>',
     read: 'type',
     shell: 'COMMAND.COM',
     ext: 'bat',
-    name: 'Teal',
+    name: 'Plastic',
     label: 'Windows',
     year: '1994',
   },
@@ -69,7 +76,7 @@ export const SHELL: Record<
     read: 'cat',
     shell: 'zsh',
     ext: 'zsh',
-    name: 'Modern',
+    name: 'Graphite',
     label: 'macOS',
     year: 'now',
   },
@@ -78,7 +85,7 @@ export const SHELL: Record<
     read: 'open',
     shell: 'spatial',
     ext: 'glass',
-    name: 'Parallax',
+    name: 'Glass',
     label: 'Spatial interface',
     year: 'beyond',
   },
