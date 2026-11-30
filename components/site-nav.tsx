@@ -116,7 +116,7 @@ export function SiteFooter() {
   return (
     <footer className="site-footer border-t mt-4 [@media(max-height:700px)]:mt-3 sm:mt-16">
       <div className="site-footer-inner max-w-5xl mx-auto px-4 py-4 [@media(max-height:700px)]:py-3 sm:py-8 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 text-sm text-muted-foreground">
-        {/* Teal alone draws this as the Start button. It is real navigation,
+        {/* Plastic alone draws this as the Start button. It is real navigation,
             not a painted prop, and goes where Start belongs: home. */}
         <Link href="/" className="retro-start">
           <span className="retro-start-mark" aria-hidden="true">
@@ -145,13 +145,13 @@ export function SiteFooter() {
             <span className="footer-link-label">GitHub</span>
           </a>
           <a
-            href="mailto:mason@dill.digital"
+            href="mailto:contact@masondill.com"
             aria-label="Email Mason Dill"
             data-short="mail"
             className="site-footer-link inline-flex items-center gap-1.5 hover:text-foreground transition-colors"
           >
             <Mail className="h-4 w-4" aria-hidden="true" />
-            <span className="footer-link-label">mason@dill.digital</span>
+            <span className="footer-link-label">contact@masondill.com</span>
           </a>
         </div>
       </div>

@@ -175,7 +175,7 @@ export default function ContactPage() {
               <dt className="field-label">Mail</dt>
               <dd className="break-all">
                 <Mail className="inline h-4 w-4 mr-1.5 -mt-0.5" aria-hidden="true" />
-                mason@dill.digital
+                contact@masondill.com
               </dd>
               <dt className="field-label">Location</dt>
               <dd>
