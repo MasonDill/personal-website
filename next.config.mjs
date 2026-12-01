@@ -1,3 +1,5 @@
+import createMDX from '@next/mdx'
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   // Pin the tracing root to this directory. A stray package-lock.json in the
@@ -7,4 +9,12 @@ const nextConfig = {
   // Run `pnpm lint` deliberately.
 }
 
-export default nextConfig
+// Posts under /writing are MDX, compiled at build time, so nothing new runs in
+// the Worker. Turbopack takes plugins by name, not as imported functions.
+const withMDX = createMDX({
+  options: {
+    remarkPlugins: [['remark-gfm']],
+  },
+})
+
+export default withMDX(nextConfig)
