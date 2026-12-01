@@ -915,6 +915,37 @@ Rules that are load-bearing here:
   -- the same bug as the rotating word on the home page, and the same family as
   the one above.
 
+## Posts under /writing
+
+Posts are MDX under `app/writing/<slug>/post.mdx`, wrapped by a `page.tsx`
+beside it that supplies the window: one `.panel.post` with `Head`, 1994's
+Notepad menu, a one-line `.console` holding the `CommandLine`, and the post in
+`.panel-body.post-body`. MDX is compiled at build time by `@next/mdx`, so
+nothing new runs in the Worker. Turbopack takes remark plugins by name
+(`[['remark-gfm']]` in `next.config.mjs`), not as imported functions.
+
+- **A post is not a Glass object.** `parallax-world.tsx` skips `.post`, so it
+  is never draggable, and `.era-parallax .post` turns text selection back on.
+  A page-long draggable surface fights scrolling, and a post people cannot
+  copy from is not much use.
+- **Diagrams are inline SVG coloured from `--dg-*`,** set per era on `.post`
+  in `globals.css`. Box kinds differ by line style as well as colour (model
+  solid and heavy, human gate dashed) because 1969 has one colour. The box
+  classes are spelled out in `KIND_CLASS` in `components/post-figures.tsx`;
+  a template like `dg-${kind}` would let Tailwind drop the rules.
+- **Figures keep a 640px minimum width** and scroll sideways on a phone; any
+  narrower and their labels are unreadable. Tables are `display: block` with
+  their own overflow for the same reason.
+- **`<Pending>` marks what a post cannot say yet.** A post does not go in the
+  nav with one left in.
+- **Unlisted means no nav link and `robots: { index: false }`** in the page's
+  metadata. Both change when a post is listed.
+
+`/writing/create-component` is the ds2kicad write-up.
+Its results section has the default-model benchmark and the final run; the opening example and
+the by-hand comparison are still `<Pending>`. Every number in it has to come
+from a recorded run.
+
 ## Verifying changes
 
 Several bugs here were invisible locally and only appeared once deployed. Two
