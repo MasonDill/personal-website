@@ -75,6 +75,10 @@ export function ParallaxWorld({ active }: { active: boolean }) {
         // still out: once the repositories arrived the rule below would have
         // excluded it, but the class was already on.
         if (element.closest('.page')) return false
+        // A post is a page-long surface you read and select from. Dragging it
+        // would fight scrolling and selection, so it keeps the glass paint
+        // without becoming an object.
+        if (element.matches('.post')) return false
         return !element.querySelector('.about-fragment')
       })
       candidates.forEach((element) => {

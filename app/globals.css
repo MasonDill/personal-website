@@ -3432,3 +3432,266 @@
   }
 
 }
+
+/* ============ Posts under /writing ============
+   A post is one long `.panel.post` read the way its era read a file: cat on a
+   teletype, Notepad on the beige box, a document window today, one pane of
+   glass. The markup is the same in all four; each era supplies only the
+   colours below. The diagrams read their colours from --dg-*, and tell box
+   kinds apart by line style as well, because 1969 has one colour. */
+@layer components {
+  .post .post-console {
+    padding-top: 0.7rem;
+    padding-bottom: 0.7rem;
+  }
+
+  .post .post-body {
+    padding: clamp(1.25rem, 4vw, 2.5rem);
+    font-size: 1rem;
+    line-height: 1.7;
+  }
+
+  .post-body > * + * {
+    margin-top: 1rem;
+  }
+
+  .post-body :is(p, ul, ol, h1, h2, h3, .post-pending) {
+    max-width: 70ch;
+  }
+
+  .post-body h1 {
+    font-size: clamp(1.5rem, 4vw, 2rem);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .post-body .post-dek {
+    font-size: 1.08rem;
+    color: var(--dg-quiet);
+  }
+
+  .post-body h2 {
+    margin-top: 2.75rem;
+    font-size: 1.35rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .post-body h3 {
+    margin-top: 2rem;
+    font-size: 1.08rem;
+    font-weight: 600;
+  }
+
+  .post-body ul {
+    padding-left: 1.4rem;
+    list-style: disc;
+  }
+
+  .post-body ol {
+    padding-left: 1.4rem;
+    list-style: decimal;
+  }
+
+  .post-body li + li {
+    margin-top: 0.4rem;
+  }
+
+  .post-body code {
+    padding: 0 0.3em;
+    border-radius: 4px;
+    background: var(--post-code-bg);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.9em;
+  }
+
+  .post-body a {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+
+  /* Block, so a wide table scrolls inside the post rather than the page. */
+  .post-body table {
+    display: block;
+    overflow-x: auto;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+
+  .post-body :is(th, td) {
+    min-width: 7rem;
+    padding: 0.45rem 0.65rem;
+    border: 1px solid var(--post-rule);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .post-body th {
+    font-weight: 600;
+  }
+
+  .post-pending {
+    padding: 0.6rem 0.85rem;
+    border: 1px dashed var(--post-accent);
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+
+  .post-figure {
+    margin-top: 1.75rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .post-figure-scroll {
+    overflow-x: auto;
+  }
+
+  .post-figure figcaption {
+    margin-top: 0.5rem;
+    color: var(--dg-quiet);
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+
+  /* Below 640 units the box labels are too small to read, so a phone scrolls
+     the figure sideways instead of shrinking it further. */
+  .dg {
+    display: block;
+    width: 100%;
+    min-width: 640px;
+    height: auto;
+  }
+
+  .dg text {
+    fill: var(--dg-ink);
+  }
+
+  .dg .dg-name {
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .dg .dg-body,
+  .dg .dg-body text {
+    fill: var(--dg-quiet);
+    font-size: 11.5px;
+  }
+
+  .dg-lane-name text {
+    fill: var(--dg-quiet);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .dg-lane line {
+    stroke: var(--dg-line);
+    stroke-opacity: 0.5;
+    stroke-dasharray: 4 4;
+  }
+
+  .dg-line {
+    fill: none;
+    stroke: var(--dg-line);
+    stroke-width: 1.25;
+  }
+
+  .dg-head {
+    fill: var(--dg-line);
+  }
+
+  .dg-box {
+    fill: none;
+    stroke: var(--dg-line);
+    stroke-width: 1.25;
+  }
+
+  .dg-box.dg-model {
+    fill: var(--dg-model-fill);
+    stroke: var(--dg-model);
+    stroke-width: 2;
+  }
+
+  .dg-box.dg-human {
+    fill: var(--dg-human-fill);
+    stroke: var(--dg-human);
+    stroke-width: 2;
+    stroke-dasharray: 6 3;
+  }
+
+  .dg-box.dg-io {
+    fill: var(--dg-io);
+  }
+
+  .era-early .post {
+    --dg-ink: var(--p);
+    --dg-quiet: #34d466;
+    --dg-line: var(--p-dim);
+    --dg-model: var(--p);
+    --dg-model-fill: rgb(67 255 122 / 0.08);
+    --dg-human: var(--p);
+    --dg-human-fill: transparent;
+    --dg-io: rgb(67 255 122 / 0.12);
+    --post-rule: var(--p-dim);
+    --post-code-bg: rgb(67 255 122 / 0.1);
+    --post-accent: var(--p);
+  }
+
+  /* Notepad on the beige case: ink on the case colour, and the figures on a
+     white inset field the way Paint showed a picture. */
+  .era-retro .post {
+    --dg-ink: var(--case-ink);
+    --dg-quiet: #4a443a;
+    --dg-line: #6b6455;
+    --dg-model: var(--accent);
+    --dg-model-fill: rgb(35 48 106 / 0.1);
+    --dg-human: #800000;
+    --dg-human-fill: rgb(128 0 0 / 0.07);
+    --dg-io: #e8e3d6;
+    --post-rule: var(--case-lo);
+    --post-code-bg: #f1ece0;
+    --post-accent: var(--accent);
+  }
+
+  .era-retro .post-figure-scroll {
+    padding: 0.5rem;
+    background: #fff;
+    border-top: 2px solid var(--case-lo);
+    border-left: 2px solid var(--case-lo);
+    border-right: 2px solid var(--case-hi);
+    border-bottom: 2px solid var(--case-hi);
+  }
+
+  .era-modern .post {
+    --dg-ink: hsl(var(--foreground));
+    --dg-quiet: hsl(var(--muted-foreground));
+    --dg-line: hsl(var(--muted-foreground) / 0.6);
+    --dg-model: hsl(var(--primary));
+    --dg-model-fill: hsl(var(--primary) / 0.1);
+    --dg-human: #e8613c;
+    --dg-human-fill: rgb(232 97 60 / 0.1);
+    --dg-io: hsl(var(--muted));
+    --post-rule: hsl(var(--border));
+    --post-code-bg: hsl(var(--muted));
+    --post-accent: hsl(var(--primary));
+  }
+
+  /* Glass inherits era-modern, so it has to restate every colour. The post is
+     not a draggable object (see parallax-world.tsx), which is what lets it
+     give back the text selection the rest of Glass turns off. */
+  .era-parallax .post {
+    --dg-ink: #f5fbff;
+    --dg-quiet: rgb(221 240 249 / 0.8);
+    --dg-line: rgb(220 245 255 / 0.5);
+    --dg-model: #81e6ff;
+    --dg-model-fill: rgb(129 230 255 / 0.12);
+    --dg-human: #ffb38a;
+    --dg-human-fill: rgb(255 179 138 / 0.12);
+    --dg-io: rgb(255 255 255 / 0.08);
+    --post-rule: rgb(220 245 255 / 0.24);
+    --post-code-bg: rgb(3 15 29 / 0.46);
+    --post-accent: #81e6ff;
+    -webkit-user-select: text;
+    user-select: text;
+  }
+}

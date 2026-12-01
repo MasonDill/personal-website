@@ -94,25 +94,32 @@ export const SHELL: Record<
 // The command that opens each page, so a page can announce itself the way its
 // era would have. Kept here rather than in the pages for the same reason the
 // prompts are: an era is one entry, not a search through the app.
-export const COMMANDS: Record<Era, { projects: string; photos: string; contact: string }> = {
+export const COMMANDS: Record<
+  Era,
+  { projects: string; photos: string; contact: string; createComponent: string }
+> = {
   early: {
     projects: 'ls -l ~/src',
     photos: 'ls -l ~/photos',
     contact: 'mail mason@dill.digital',
+    createComponent: 'cat ~/writing/create-component',
   },
   retro: {
     projects: 'dir C:\\SRC',
     photos: 'dir C:\\PHOTOS',
     contact: 'mail mason@dill.digital',
+    createComponent: 'type C:\\WRITING\\CREATE~1.TXT',
   },
   modern: {
     projects: 'ls -l ~/src',
     photos: 'ls -l ~/photos',
     contact: 'mail mason@dill.digital',
+    createComponent: 'cat ~/writing/create-component.md',
   },
   parallax: {
     projects: 'open projects.space',
     photos: 'open photos.space',
     contact: 'open contact.space',
+    createComponent: 'open create-component.space',
   },
 }
