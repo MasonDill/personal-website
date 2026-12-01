@@ -2,161 +2,146 @@ import { Pending, Pipeline, Swimlane } from '@/components/post-figures'
 
 # Building KiCad parts from datasheets with Claude
 
-<p className="post-dek">A tool that reads a datasheet, generates the KiCad symbol and footprint, and shows its evidence for every value. This post covers how it is built and how I check that what it makes is right.</p>
+<p className="post-dek">I built a tool that reads a datasheet and makes the KiCad symbol and footprint, with evidence for every value. This is how it went: the design, the bugs, and what three full benchmark runs taught me.</p>
 
 <Pending>Draft. The opening example and the by-hand comparison still need my input.</Pending>
 
 ## The problem
 
-Every new part on a board starts in the library. Someone reads a datasheet that runs anywhere from 40 to 110 pages, finds the pin table and the package drawing, draws a symbol to the team's conventions, works out a land pattern, names both, and fills in the fields the BOM needs. It is slow, careful work, and its mistakes are expensive ones. A swapped pin or a pad row a fraction of a millimetre off does not show up until a board comes back from assembly.
+Every new part on a board starts in the library. Someone reads a datasheet, anywhere from 40 to 110 pages, finds the pin table and the package drawing, draws a symbol to the team's conventions, works out a land pattern, names both, and fills in the fields the BOM needs. It's slow, careful work, and the mistakes are expensive. A swapped pin or a pad row a fraction of a millimetre off doesn't show up until boards come back from assembly.
 
 <Pending>A library error from your own work, and what it cost to find.</Pending>
 
-Language models read datasheets well, which makes it tempting to ask one for the part. The trouble is that a model's mistakes look exactly like its correct answers. A plausible pitch and a plausible set of pin names read the same whether they are right or wrong. What I wanted was a tool where every value can be traced to the datasheet and checked by ordinary code, and where a person signs off before anything reaches the library.
+Language models are good at reading datasheets, so it's tempting to just ask one for the part. The catch is that a model's wrong answers look exactly like its right ones. A plausible pitch reads the same whether it's correct or not. So the question I cared about wasn't whether a model could make a part. It was how I'd know the part was right.
 
-## What it does
+## Where I started
 
-An engineer runs `/ds2kicad:create-component` in Claude Code or `/create-component` in OpenCode from a checkout of the library repo. The agent takes a datasheet and part number and runs `ds2kicad` against the library's approved rules. A spec change goes through its own pull request. If the part is ready for review, the agent opens a pull request. The description shows the generated footprint and links to the manufacturer's PDF. Each parametric value cites its page. CI builds the review page from the record. A reviewer works through any flags before the part is merged.
+I had a prototype before I had a design. It already did a lot. It picked the useful pages out of a datasheet, had Claude extract the pins and package dimensions into a fixed schema, computed an IPC-7351B land pattern, laid out a symbol, ran some checks plus KiCad's library convention checker, and wrote a review page. It even had a benchmark against parts in KiCad's official library.
+
+The weak spot was the middle. The model's answer went into one flat structure, and the KiCad files came straight out of it. Nothing kept what the datasheet actually printed separate from what the tool had decided, and there was nowhere for a person's correction to live. That's fine for a demo, but it isn't something a team can build a library on.
+
+So before changing any code, I wrote the design down and settled it. The rule I kept coming back to was that the model reads, code decides, and people approve. The model's job is reading documents. Anything that can be computed or checked is ordinary Python. The two decisions that change the library, accepting the team's rules and accepting a part, belong to people.
 
 <Swimlane />
 
-Every run ends in one of three verdicts:
+The biggest decision was where to spend the verification effort. Turning a checked description of a part into KiCad files is geometry and string formatting. That's deterministic code, and I can test it like any other code. Turning a PDF into that description is where the model can be wrong. So the design centres on a part record, a YAML file with four layers: what the datasheet prints, with the page and a quote for every value; the part normalized to SI units, with a pin map for each package; the team's rules applied to it; and the generated KiCad files, which nobody edits by hand.
 
-| Verdict | Means | Next step |
-| --- | --- | --- |
-| PASS | Every check passed and two independent reads agree | The reviewer looks over the previews and the spec checklist, then approves |
-| REVIEW | Something needs a person: the reads disagree, a value has no text to check against, or a spec rule can only be checked by eye | The reviewer resolves each flag on the review page |
-| BLOCKED | The tool cannot make a part it would trust, for example because the datasheet has no drawing for the package | The engineer supplies what is missing and reruns |
+That split pays off in a couple of places. When the team's spec changes, the last two layers rebuild without calling a model. When a person corrects something, the correction is stored as an override with a reason, so re-reading a revised datasheet can't quietly undo it.
 
-The engineer never types a pin table or draws a pad. When the tool is unsure of a value, it says so, gives the reason, and shows the page the value came from.
+Every run ends with one of three verdicts. PASS means every check passed and two independent reads agree. REVIEW means something needs a person: the reads disagree, a value has no text to check it against, or a rule can only be checked by eye. BLOCKED means the tool can't make a part it would trust, usually because something is missing from the datasheet.
 
-In the demo library, one Claude Code command opened a pull request for a TI CAN transceiver in about a minute. The tool's model calls cost $0.17 and the agent's session cost $0.08. KiCad's checker suggested that the reference pin was an input based on its name. The agent pointed the reviewer to the datasheet's pin table, which lists it as an output. CI passed and I merged the part. [Recorded run](https://github.com/MasonDill/Component-Pipeline/tree/main/bench/results/2026-11-30/create-component-demo) · [Pull request](https://github.com/MasonDill/ds2kicad-demo-library/pull/7)
-
-## How it's built
-
-The rule the whole design follows is that the model reads, code decides, and people approve. A model reads documents. Everything that can be computed or checked is ordinary Python, and the two decisions that change the library belong to people.
+An engineer doesn't usually run the tool directly. They type `/ds2kicad:create-component` in Claude Code, or `/create-component` in OpenCode, from a checkout of the library repo, and the agent runs the CLI, explains the verdict and opens a pull request. I kept the agent on a short leash. It doesn't read values out of the datasheet itself. Extraction happens inside the CLI with fixed prompts and configured models, so a part comes out the same whichever agent or model the engineer happens to use. It can't approve or merge either: branch protection needs a person, and CI reruns every check.
 
 <Pipeline />
 
-**Page triage.** Most of a datasheet is electrical characteristics and application notes that say nothing about the part's pins or package. Triage scores pages by their text, keeps the pin tables and package drawings, and sends 5 to 10 pages instead of the whole document. When the package has a drawing code, such as TI's D0008A, triage uses it to find the exact drawing.
+## Building it
 
-**Extraction.** A model, Google's Gemini 4 Argon by default, reads those pages and returns JSON in a fixed schema covering the pins, the package dimensions, the manufacturer's land pattern if there is one, and the parametric fields the library's spec asks for. Every value carries the page it came from and a short quote of the text it was read from.
+I split the design into ten GitHub issues, from the record schema through extraction, generation, checks, the CLI, spec compilation, a library audit, the `/create-component` flow and the benchmark. Claude Code agents wrote most of the code, and the changes went through a separate review pass before they were merged.
 
-**Second read.** A second model reads the same pages with the same instructions and no shared context. A different model makes different mistakes, so where the two disagree is a good place for a person to look. By default it is OpenAI's GPT-6.1 Terra, from a different vendor than the read. Choosing the models, below, explains both choices.
+The first review shows why that pass is worth having. It found that evidence was being stored against the page numbers of the excerpt sent to the model, not the datasheet's own page numbers, so a citation could point at the wrong page. It found that rate units were parsed wrongly, which put mV/µs off by a factor of 10<sup>12</sup>. And it found that a failed repair threw an exception instead of returning BLOCKED.
 
-**Checks and one repair.** Code checks the extraction (see the next section). If something fails, Claude Opus gets one turn to fix it, with the first read and the failures listed. After that the result stands, and anything still wrong is flagged or blocks the part.
+Then I ran the new extraction against the real API for the first time, and it was refused before generating a single token: "The compiled grammar is too large." Structured outputs compile your JSON schema into a grammar that constrains the model, and mine was too big. I couldn't find a documented limit, so I went looking for one. I built variants of the schema, dropping or flattening parts of it, and sent each one with a tiny request. The size in bytes didn't predict which ones compiled, and neither did the number of nullable fields. The number of object properties did: 48 compiled and 49 didn't.
 
-**Generators.** Code builds the footprint from the dimensions in the checked record and the rule set's land-pattern policy. The symbol follows the library's rules for pin placement and grid. Names come from templates and a table of package family aliases. If the library already has the same numbered pads with matching geometry and layers, the symbol links to that footprint under its existing name. Some datasheets are titled for a family, such as MCP2542FD/4FD; then the symbol takes the part number the engineer asked for, which has to begin with one of the listed devices, and the review says so. The rule set picks the land pattern standard. When a design needs the manufacturer's pattern instead, the engineer asks for it on that part, and the pull request flags the exception.
+The fix was to stop asking the model for anything code could work out. Units, column choices, pin maps and the exposed pad's number all moved into normalization, and the schema dropped to 44 properties. A test now fails if it grows past 45. The [probe results](https://github.com/MasonDill/Component-Pipeline/blob/main/docs/notes/structured-outputs-limit.md) are in the repo.
 
-### Library specs become rules once
+## The first benchmark
 
-Every team draws parts its own way: pin length, field names, how a footprint is named, which courtyard clearance it uses. Those conventions live in a symbol spec and a footprint spec. The tool reads both once per version and compiles them into a rule set, which every part is then built and checked against.
+To measure anything I needed parts with known answers. The benchmark is thirteen parts across SOIC, VSSOP, SOT-23, SC-70, WSON, VQFN and DFN packages. Twelve are already in KiCad's library, so I can compare what the tool makes with what people made: pins on number and name, pads within 0.05 mm of position and 0.10 mm of size. The thirteenth is a trap. The INA219 datasheet covers a SOT-23-8 version but has no drawing for it, so the only right answer is BLOCKED.
 
-The model does not write the rule set. It returns a short list: for each rule it finds, the setting it maps to, the value, the section, and the sentence that states it. Code builds the rule set from that list and checks it. Every quote has to appear word for word in the spec, and every number has to appear in a quote, so a value the spec does not state cannot get in. A rule that rests on more than one sentence, such as which side each kind of pin goes on, quotes each of them with its section. Anything the spec says nothing about keeps the KiCad Library Convention default and is marked as a default. Every part already in the library is then rebuilt under the new rules, and the report says what changed for each one, including whether any pin or copper pad moved. A spec should never move copper, so that is the line a reviewer checks first. The library owner approves the rule set by merging the pull request that carries it.
+The [first full run](https://github.com/MasonDill/Component-Pipeline/tree/main/bench/results/2026-11-29), with Claude Opus 5.5 reading and Claude Sonnet 5.5 as the second reader, cost $3.33 for all thirteen. The most useful result was a failure. TLV9001 came back BLOCKED with no pins at all, because triage hadn't sent the pin-configuration page. The model left the pins empty instead of making them up, which is what it should do, but the page should have been there. An offline test now checks that triage includes it.
 
-The demo library uses a short house spec that differs from KiCad's conventions where a reviewer would notice: longer pins, a wider courtyard, manufacturer and part number fields, and footprint names without units. One call to Claude Opus 5.5 compiled it for $0.11. All 45 quotes were found in the spec, and the part already in the library came out with its pins and copper unchanged. Once rules could quote several sentences I compiled it again for $0.13; all 49 quotes were found, and both parts in the library kept every pin and pad. [House spec compile](https://github.com/MasonDill/Component-Pipeline/tree/main/bench/results/2026-11-30/compile-house-A) · [Recompile](https://github.com/MasonDill/Component-Pipeline/tree/main/bench/results/2026-11-30/compile-house-A-several-quotes)
+The other problems were smaller. Two parts lost pin-name matches because the datasheet used an en dash (`IN–`) where KiCad has a hyphen, so names are now compared with dashes normalized. Five footprints didn't match KiCad's, on SOT-23-6, SC-70, VSSOP-8, WSON-6 and a DFN exposed pad. I didn't know yet whether that was my generator's fault or a difference in KiCad's, and I come back to it below.
 
-Specs change rarely and parts are made constantly. Reading the spec once and having a person approve how it was read is cheaper and much easier to trust than letting the model reinterpret it on every part.
+## Picking the models
 
-### The part record
+The first run also showed me where the money goes. The Opus read was $0.162 a part, and about two thirds of that was the PDF pages themselves. Every model that reads the pages pays for them again, so the reader was the obvious place to look.
 
-The KiCad files are build output. What the tool keeps is a part record in YAML, with four layers:
+Google's Gemini 4 Argon scores close to Opus on [ParseBench](https://github.com/run-llama/ParseBench), a public benchmark for turning document pages into structured text, at well under half the price per page. I ran it on the same thirteen parts with the same pages, schema and instructions. It cost $0.089 a part against $0.162, at about the same speed. The two agreed on all 94 pin names, 91 of 94 pin types and 88 of 92 package dimensions. Where they differed, Argon was right about one pin type Opus got wrong and found an output current Opus missed, but it left out the minimum package height on four parts. That was good enough to make Argon the default reader ([comparison](https://github.com/MasonDill/Component-Pipeline/tree/main/bench/results/2026-11-29/argon-primary)). I skipped Claude Fable 5.1, which costs more per page than Opus and scores lower on tables.
 
-1. **Source facts**: what the datasheet prints, as printed, each with its page and quote.
-2. **Part model**: those facts normalized to SI units, with pins described by function and a pin map for each package. This layer is the source of truth.
-3. **Library design**: the rule set applied, which gives the names, the symbol layout and the pad geometry.
-4. **KiCad files**, generated and never edited by hand.
+The second read has a different job. It doesn't need to be right on its own. It needs to be wrong in different places from the first read, so that a disagreement between them is a good place for a person to look. That argues for a different vendor, so the second reader is OpenAI's GPT-6.1 Terra at low effort. Repairing a failed check and supervising the finished result go to the strongest model, Claude Opus 5.5. Spot checks are the one place a cheap model makes sense: Claude Haiku 5.5 gets one page and one question, such as the pitch, without seeing the value the reader returned, and code compares the answers. The models are set in a config file, so swapping one never touches the checks or the verdict rules.
 
-A change to the spec rebuilds layers 3 and 4 without calling the model. A person's correction is stored as an override with a reason, so re-reading a revised datasheet cannot silently undo it.
+I didn't find a public benchmark for reading dimensions off a package drawing, so in the end these choices rest on the thirteen benchmark parts, scored against records I checked by hand.
 
-### Where the agent stops
+## Checking the checks
 
-The coding agent is the interface, not the engineer of record. It runs `ds2kicad`, git on its own branch, and the command that opens a pull request, and nothing else. It never reads values out of the datasheet itself. Extraction happens inside the CLI with fixed prompts and the models set in its configuration, so a part comes out the same whichever agent or model the engineer happens to be using. The agent cannot approve or merge: branch protection requires a person, and CI reruns every check on the pull request.
+The verdicts are only as good as the checks behind them. For every value, code looks for the quoted text on the cited page of the PDF and checks that the number sits in the same table row as its label, using the positions of the words on the page. Pin numbers have to be complete for the package, the pin count has to match, and the dimensions have to be consistent with each other. Values from a drawing with no text layer are marked unverified and always go to review.
 
-### Choosing the models
+To see whether the checks actually catch anything, I broke things on purpose. A test takes the hand-checked records and plants errors: swapped pins, a dropped pin, a wrong pin type, a unit slip, inches read as millimetres, a value from the wrong row or the wrong column. The checks [flagged all 52](https://github.com/MasonDill/Component-Pipeline/tree/main/bench/results/2026-11-29/record-mutations), and every one was caught by a deterministic check without help from the second read.
 
-Each model call does one job, and each job gets the model that suits it rather than one model for the whole tool. Which model fills each role is set in a configuration file, not in the code, so changing one never changes the checks or the verdict rules. Every result records the models it used and what each call cost.
+## Teaching it a team's conventions
 
-The read is the step everything else depends on. If it gets a value wrong and the checks miss it, the error reaches the library. The prototype used Claude Opus 5.5, which leads the overall score on [ParseBench](https://github.com/run-llama/ParseBench), a public benchmark of turning document pages into structured text: 94.2 on tables and 89.2 on visual grounding, which is finding content inside a figure. Google's Gemini 4 Argon scores 92.9 and 89.8 at well under half the price per page, so the comparison used the same 13 benchmark parts, pages, schema and instructions for both models. Its reads cost $0.089 a part against $0.162 for Opus, at about the same speed. The two agreed on all 94 pin names, 91 of 94 pin types and 88 of 92 package dimensions. Where they differed, Argon was right about one pin type Opus got wrong and found an output current Opus missed, but it left out the minimum package height on four parts. Argon is now the default reader. I did not use Claude Fable 5.1: on the first version of ParseBench it costs 16¢ a page against 6¢ for Opus, and scores lower on tables. [Argon comparison](https://github.com/MasonDill/Component-Pipeline/tree/main/bench/results/2026-11-29/argon-primary)
+Every team draws parts a little differently: pin length, field names, how footprints are named, how much courtyard clearance to leave. Those conventions usually live in a symbol spec and a footprint spec. The tool compiles them once per version into a rule set, and every part is built and checked against it.
 
-The second read has a different job. It does not need to be right on its own. It needs to be wrong in different places from the first, so that a disagreement points at a likely mistake. That favours a model from another vendor, trained on different data in a different way. The default is OpenAI's GPT-6.1 Terra at low effort, which scores 92.3 on tables at a quarter of Argon's price per token. Its visual grounding score is much lower, 53.4, so drawings are where it most needs measuring. Models much cheaper than Terra, such as Claude Haiku 5.5, score in the low 80s on tables, and a weaker second read raises more false disagreements for the reviewer to clear.
+I didn't want the model writing the rule set directly. Instead it returns a list: for each rule it finds, the setting, the value, the section, and the sentence that says so. Code builds the rule set from that list. Every quote has to appear word for word in the spec and every number has to appear in a quote, so the model can't slip in a value the spec doesn't state. Then every part already in the library is rebuilt under the new rules, and the report says whether any pin or copper pad moved. A spec change should never move copper, so that's the first thing a reviewer looks at.
 
-Cost follows the pages. On the first benchmark run, with Opus reading and Claude Sonnet as the second read, 13 parts cost $3.33. The Opus read was $0.162 a part, about two thirds of it spent on the PDF pages themselves, and the Sonnet second read was $0.076, most of it the same pages again. Every model that reads the pages pays for them. [First benchmark](https://github.com/MasonDill/Component-Pipeline/tree/main/bench/results/2026-11-29)
+The demo library's house spec [compiled](https://github.com/MasonDill/Component-Pipeline/tree/main/bench/results/2026-11-30/compile-house-A) in one Opus call for $0.11, with all 45 quotes found. The output made it clear that some rules rest on more than one sentence, such as which side of the symbol each kind of pin goes on, but the format only allowed one quote per rule. I changed it to allow several and [recompiled](https://github.com/MasonDill/Component-Pipeline/tree/main/bench/results/2026-11-30/compile-house-A-several-quotes) for $0.13. All 49 quotes were found, and both parts in the library kept every pin and pad.
 
-Repair and supervision act on known problems, so they get the strongest model. When a check fails, Opus gets the one repair turn. Once every check has run, a supervisor, also Opus, reads the part record, every finding and the page text around each cited quote, and looks for what the checks would miss. Code applies what it returns: it can add a finding or raise one's severity, never clear or lower one. It gets text rather than the pages, so it does not pay for them again, and in the demo it cost $0.06.
+That recompile turned up the next bug. It kept the version label `A` even though the rules had changed, and the library check then failed a part built under the old file with "a rule-set change needs a new version". The check was right and the label was wrong. I relabelled the rules `A.1` from the saved output without another model call, and there's an open issue to make the rule check catch an unchanged label.
 
-Spot checks are the one place a cheap model fits. Code picks up to eight values, such as the pitch or the pin count, and Claude Haiku 5.5 gets one page and one question for each, without the value the read returned. Code compares the answers. A disagreement sends the part to review; an agreement is recorded but does not count as verified, since a cheap model agreeing is weaker evidence than finding the printed text. Values on drawings with no text layer are asked about first, because text search cannot check them. Five spot checks cost less than half a cent. [Demo results](https://github.com/MasonDill/Component-Pipeline/tree/main/bench/results/2026-11-30/create-component-demo)
+## The first real run
 
-Public benchmarks only narrow the field. ParseBench measures tables and text in general documents, and no benchmark I found measures reading dimensions off a package drawing. The models are chosen by running them on the 13 benchmark parts and scoring them against records I have checked by hand.
+The first time I ran the whole thing from Claude Code, for a TI CAN transceiver, it got all the way to a pull request and CI passed. It also had two problems. The agent's first call, listing the packages in the datasheet, crashed on the datasheet URL. The agent read `--help` and went straight to the run with the package it had been given, so it recovered, but it was still a bug.
 
-On the full run, Argon's first normalized read matched 98 of 99 pin names and 178 of 179 dimension bounds in the reviewed records. Terra was right on three of the four differing reviewed fields it supplied alongside the final record. The spot checker raised three dimension warnings. In all three cases the final record matched the reviewed dimension. The supervisor found a pin citation that used the wrong package column. [Recorded run](https://github.com/MasonDill/Component-Pipeline/tree/main/bench/results/2026-11-30/default-live)
+The bigger problem was that the second read had failed with an HTTP 400 from OpenAI, so the part went out with only one read. The tool did what it was designed to do and flagged that for review, but the error it recorded was only the status code. So the first fix was to pass the API's own error message through, and with that the cause showed up: OpenAI's strict structured outputs reject a `$ref` with sibling keywords, and the schemas the tool generates have both. The tool now strips them, and a test walks every schema sent to any model.
 
-On the final run, at the last tool commit, the first read matched 90 of 91 pin names and 166 of 167 dimension bounds across the twelve parts it read, and the spot checks agreed with the read on 62 of 63 questions. [Final run](https://github.com/MasonDill/Component-Pipeline/tree/main/bench/results/2026-11-30/final-benchmark)
+[Run again](https://github.com/MasonDill/Component-Pipeline/tree/main/bench/results/2026-11-30/create-component-demo), the same command opened a [pull request](https://github.com/MasonDill/ds2kicad-demo-library/pull/7) in about a minute. The tool's model calls cost $0.17 and the agent's session $0.08. KiCad's checker suggested the reference pin should be an input, going by its name, and the agent pointed the reviewer to the datasheet's pin table, which lists it as an output. CI passed and I merged the part.
 
-## How I know it's right
+## Every part, default models
 
-**Every value has evidence, and code checks it.** For each value the model returns, code searches the PDF's own text for the quote on the cited page, and checks that the number sits in the same table row as the label it was read from, using the positions of the words on the page. A value from the wrong row, or whose quote cannot be found, does not pass. Some datasheets have drawings with no usable text layer; values from those are marked unverified and always go to review.
+With the default models in place I [ran all thirteen parts](https://github.com/MasonDill/Component-Pipeline/tree/main/bench/results/2026-11-30/default-live) again. It cost $3.42. Nine went to review, four were blocked, and none passed, which also means the run couldn't tell me anything about errors getting through on a part that passes. The reads themselves were good: Argon matched 98 of 99 pin names and 178 of 179 dimension bounds in my hand-checked records.
 
-**The checks are deterministic.** Pin numbers have to be complete for the package with no duplicates, the pin count has to match the package, and the dimensions have to be physically consistent with each other. The generated part then goes through the library spec's checkable rules and KiCad's own library convention checker.
+The blocked parts were the interesting ones. INA219 blocked on its missing drawing, as it should. TPS62130 blocked because a pin description that wrapped onto a second line was read as two rows. DRV8837 blocked because the read cited "EXPOSED 9", two bits of drawing text that aren't next to each other on the page, and the row check refused it. The Microchip CAN transceiver blocked because its datasheet is titled for a whole family, "MCP2542FD/4FD, MCP2542WFD/4WFD", which can't be a symbol name. The first two were fixes to how evidence is matched. The family title needed a decision: the symbol now takes the part number the engineer asked for, which has to begin with one of the listed devices, and the review flags it.
 
-**Two models read independently.** Where the two reads disagree on a pin name, a pin type or a dimension, the part goes to review with both readings shown. A value one read left out is noted but does not send the part to review.
+The supervisor caught something I hadn't. On AP2112K, it noticed that the pin 4 citation pointed at a column of the pin table for a different package. That same citation was in my hand-checked record. The value, NC, was right, but the evidence for it wasn't, and the column check now rejects it. The spot checker raised three dimension warnings, and all three were false alarms: the record matched my hand-checked value each time.
 
-**A third model looks at single values, and a fourth reads the whole result.** The spot checks and the supervisor described above can only add to what a reviewer sees. On the demo part all five spot checks agreed with the read, including the pitch, which the text search could not place in a table row. In an earlier run of the same part, the supervisor added the one warning no check had made: the read had taken the orderable part number from a label on the pin diagram rather than from an ordering table.
+## Chasing the footprint differences
 
-**The checks are tested by planting errors.** The offline mutation tests copy reference records reviewed against their datasheets and plant errors. These include swapped pins, a dropped pin, a wrong pin type, a unit slip, inches read as millimetres, a value from the wrong row, the wrong column. The checks flagged all 52 planted errors, and deterministic checks caught each error independently of the second read. [Mutation tests](https://github.com/MasonDill/Component-Pipeline/tree/main/bench/results/2026-11-29/record-mutations)
+The footprint differences from the first run were still open, and I still didn't know whether my land-pattern code was wrong. So I set it up as an experiment. For each of the five parts, I ran the generator four ways: dimensions from either my record or KiCad's own size definition, and IPC offsets from either my rule set or the ones KiCad's generator used for that package. Whichever combination reproduced KiCad's footprint would point at the cause.
 
-**The benchmark compares against parts people already made.** I picked twelve parts that are already in KiCad's official library, across the package families the tool supports: SOIC, VSSOP, SOT-23, SC-70, WSON, VQFN and DFN. Each generated part is compared with KiCad's. Pins have to match on number and name. Pads have to land within 0.05 mm of position and 0.10 mm of size. Pin type mismatches inside groups that KiCad's own library treats inconsistently, such as passive against power input, are counted as judgement calls rather than errors.
+Given KiCad's inputs, the tool reproduced KiCad's four IPC footprints exactly, so every difference came from the inputs. For two parts, KiCad uses generic JEDEC dimensions where TI's own drawings give different tolerances. KiCad's SC-70 footprints use the least-density IPC level, with a comment in its source saying the normal setting makes the pads too large, while the house spec asks for nominal density. KiCad's WSON uses a different pull-back table for no-lead packages.
 
-**One part is a trap.** The INA219 datasheet covers a SOT-23-8 version but has no drawing for that package. The only correct answer is BLOCKED, and the benchmark checks that the tool refuses rather than invents a footprint.
+The fifth difference, on the Microchip DFN, was a labelling mistake in my benchmark. KiCad's footprint for that part is the manufacturer's land pattern, not an IPC one. I relabelled it, and with the datasheet's pattern it matches exactly. No generator changes came out of any of this ([details](https://github.com/MasonDill/Component-Pipeline/tree/main/bench/results/2026-11-30/ipc-root-cause)).
 
-**A person approves every part.** None of the above replaces review. It decides what the reviewer needs to look at.
+## The final run
 
-## Results
-
-The first benchmark exposed a missed pin table. The TLV9001 was blocked after triage left out its pin-configuration page. An offline regression test now checks that triage includes that page. [First benchmark](https://github.com/MasonDill/Component-Pipeline/tree/main/bench/results/2026-11-29) · [Triage test](https://github.com/MasonDill/Component-Pipeline/blob/main/tests/test_triage.py)
-
-An offline generator check used the reviewed records for five package variants. All five matched KiCad's pad geometry at the benchmark tolerances. Two matched KiCad's footprint names. A second check covered the five footprints that differed in the first run. Each reused a footprint installed under another name when the pads matched. Two had the same filename as KiCad's footprint even though their pad sizes differed. The tool checks the numbered pads, their geometry and their properties before reusing a footprint. [Generator check](https://github.com/MasonDill/Component-Pipeline/tree/main/bench/results/2026-11-30/footprint-generation) · [Follow-up comparison](https://github.com/MasonDill/Component-Pipeline/tree/main/bench/results/2026-11-30/footprint-diffs)
-
-The first demo reached a pull request with one read because OpenAI refused the second reader's schema. The tool flagged the failed call for review. After the schema fix, the two readers agreed on all 37 values compared in the rerun. A last run of the command at the final tool commit, for INA226, went to review and opened a pull request whose CI passed. [Demo results](https://github.com/MasonDill/Component-Pipeline/tree/main/bench/results/2026-11-30/create-component-demo) · [Final run](https://github.com/MasonDill/Component-Pipeline/tree/main/bench/results/2026-11-30/create-component-final)
-
-The default models ran on all 13 datasheets. The run cost $3.42, or $0.26 per part. The median part took 56.8 seconds. Six parts needed a repair turn. Nine went to review and four blocked. There were no PASS verdicts, so the run could not measure the silent-error rate on a part that passed.
-
-The table compares generated files with KiCad's library. Some blocked runs still produced files to score.
+After the evidence, triage and naming fixes, I [ran all thirteen](https://github.com/MasonDill/Component-Pipeline/tree/main/bench/results/2026-11-30/final-benchmark) one more time at the final commit. It cost $3.13, with a median of 46.4 seconds a part. Ten went to review, three were blocked, and again nothing passed. The first read matched 90 of 91 pin names and 166 of 167 dimension bounds across the twelve parts it read, and the spot checks agreed with it on 62 of 63 questions.
 
 | Part | Verdict | Pin names vs KiCad | Pads vs KiCad | Time (s) | Cost |
 | --- | --- | ---: | --- | ---: | ---: |
-| SN65HVD230 | REVIEW | 8/8 | Match | 43.9 | $0.179 |
-| TPS62130 | BLOCKED | 10/17 | Match | 83.3 | $0.421 |
-| ADS1115IDGS | REVIEW | 10/10 | Match | 48.2 | $0.209 |
-| INA226 | REVIEW | 8/10 | Match | 50.1 | $0.180 |
-| AP2112K-3.3 | REVIEW | 5/5 | Match | 71.5 | $0.349 |
-| OPA333xxDBV | REVIEW | 5/5 | Match | 48.1 | $0.180 |
-| TPS54202DDC | REVIEW | 6/6 | Diff | 46.2 | $0.179 |
-| TLV9001IDCK | REVIEW | 5/5 | Diff | 86 | $0.347 |
-| ADS7042xDCU | REVIEW | 8/8 | Diff | 63.2 | $0.363 |
-| DRV8837 | BLOCKED | 7/9 | Match | 71.5 | $0.343 |
-| TMP117xxDRV | REVIEW | 6/6 | Diff | 75.7 | $0.363 |
-| MCP2542FDxMF | BLOCKED | — | — | 56.8 | $0.223 |
-| INA219AxDCN | BLOCKED | — | — | 20.8 | $0.082 |
+| SN65HVD230 (retry) | REVIEW | 8/8 | Match | 50.5 | $0.151 |
+| TPS62130 | REVIEW | 10/17 | Match | 80.6 | $0.450 |
+| ADS1115IDGS | REVIEW | 10/10 | Match | 66.9 | $0.424 |
+| INA226 | REVIEW | 8/10 | Match | 48.3 | $0.170 |
+| AP2112K-3.3 | REVIEW | 5/5 | Match | 45.4 | $0.206 |
+| OPA333xxDBV | REVIEW | 5/5 | Match | 39.9 | $0.182 |
+| TPS54202DDC | REVIEW | 6/6 | Diff | 40.3 | $0.196 |
+| TLV9001IDCK | REVIEW | 5/5 | Diff | 44.5 | $0.208 |
+| ADS7042xDCU | REVIEW | 8/8 | Diff | 46.4 | $0.215 |
+| DRV8837 | REVIEW | 7/9 | Match | 63.6 | $0.391 |
+| TMP117xxDRV | BLOCKED | 6/6 | Diff | 69.5 | $0.397 |
+| MCP2542FDxMF | REVIEW | 8/9 | Match | 37.6 | $0.210 |
+| INA219AxDCN | BLOCKED | — | — | 16.3 | $0.083 |
 
-[Per-part data and scoring](https://github.com/MasonDill/Component-Pipeline/tree/main/bench/results/2026-11-30/default-live)
+TPS62130, DRV8837 and the Microchip part all moved from blocked to review. Not everything improved, though. SN65HVD230 was blocked because the Gemini request timed out; run again on its own, it went to review. TMP117, which went to review last time, was blocked this time because the read built its exposed-pad citation from drawing labels on separate lines, and the row check refused it. Model reads vary from run to run, so one run per setup tells you what happened, not how often it happens.
+
+The pin-name column looks worse than it is. Most of those mismatches are naming choices: TPS62130's datasheet calls pins AGND, PVIN and PGND where KiCad uses GND and VIN. Against my hand-checked records, the reader got 90 of 91 names right. The four footprint differences are the ones explained above.
+
+I also ran the command from Claude Code one last time, for INA226. It went to review and opened a [pull request](https://github.com/MasonDill/ds2kicad-demo-library/pull/11) whose CI passed ([run](https://github.com/MasonDill/Component-Pipeline/tree/main/bench/results/2026-11-30/create-component-final)).
 
 <Pending>Time to make one part by hand to the same house spec, with its fields and review.</Pending>
 
-INA219 blocked on the missing package drawing. TPS62130 blocked when a wrapped pin description was parsed as separate lines. The DRV8837 citation joined two pieces of a drawing, and the Microchip datasheet title listed several parts and could not be used as a single symbol name. The follow-up tests check wrapped pin descriptions and pin numbers in the selected package column. Run again after those fixes, TPS62130 and DRV8837 both came back REVIEW. Those reruns are separate from the 13-part run and do not change its numbers. [Failure analysis](https://github.com/MasonDill/Component-Pipeline/tree/main/bench/results/2026-11-30/default-live)
+## Using it on a real library
 
-I ran all 13 again at the final tool commit, after the evidence, triage and naming fixes. That run cost $3.13, with a median of 46.4 seconds a part. Ten parts went to review and three blocked, again with no PASS verdicts. INA219 blocked on the missing drawing. SN65HVD230 blocked because the Gemini request timed out; run again on its own, it went to review. TMP117 blocked because the read built its exposed-pad citation from drawing labels on separate lines, and the row check refused it. The Microchip part now builds: the tool names the symbol from the part number I asked for and flags that for the reviewer. Eight of the twelve footprints built match KiCad's. The other four differ because KiCad built them from different inputs, JEDEC dimensions in place of TI's drawings for two and KiCad's own pad density and pull-back choices for the other two. Given KiCad's inputs, the tool reproduces KiCad's footprints exactly. [Final run](https://github.com/MasonDill/Component-Pipeline/tree/main/bench/results/2026-11-30/final-benchmark) · [Footprint differences](https://github.com/MasonDill/Component-Pipeline/tree/main/bench/results/2026-11-30/ipc-root-cause)
+One part at a time is the demo. The tool is really built around a library repo that holds the specs, the compiled rules, every part's record, and the KiCad files built from those records. New parts arrive as pull requests. CI rebuilds the changed parts from their records and fails if the committed files don't match, so a hand-edited footprint gets caught. CI doesn't call any models, so it doesn't need API keys. Corrections are overrides with a reason and an author, never edits to KiCad files. There's a [demo library](https://github.com/MasonDill/ds2kicad-demo-library) set up this way if you want to look at the pull requests.
 
-## Running a team library with it
+There's also an audit that re-checks the whole library against the current rules, including parts drawn by hand before the tool existed. It looks for drift from the records, duplicate footprints, symbols whose pins don't match their footprint's pads, and parts with no record at all. It can propose fixes, but only the ones a rebuild makes. Anything that would move a pin or a copper pad is left for a person. On a test library with seven planted problems, [it found all seven](https://github.com/MasonDill/Component-Pipeline/tree/main/bench/results/2026-11-30/library-audit).
 
-One part at a time is the demo. The tool is built around a library repo that holds the specs, the compiled rule set, every part's record, and the KiCad files built from the records, committed so the repo works as a KiCad library as it is. Each new part arrives as a pull request. CI rebuilds the changed parts from their records and fails if the committed files differ, so a hand edit to a footprint is caught, and it runs the spec's checks and KiCad's checker again. CI makes no model calls, so it needs no API keys. A correction is an override with a reason and an author, applied to the record and rebuilt, never an edit to a KiCad file. Overrides can also add something the read missed, such as a pin, and a later rerun of the part keeps them. A [demo library](https://github.com/MasonDill/ds2kicad-demo-library) shows the setup, with its pull requests.
+## What it doesn't do yet
 
-An audit re-checks the whole library against the current rule set, including parts drawn by hand before the tool existed. It reports, worst first, drift from the records, duplicate footprints, symbols whose pins do not match their footprint's pads, and parts with no record. It can write fixes to a copy of the library for a pull request, but only the fixes a rebuild makes; anything that would move a pin or a copper pad is left to a person. On a test library with seven planted problems, it found all seven. Each record also holds the hash of the datasheet it was read from, so the audit can fetch the datasheet again and flag one that has been revised. [Audit results](https://github.com/MasonDill/Component-Pipeline/tree/main/bench/results/2026-11-30/library-audit)
+It handles leaded and no-lead packages with two or four rows of pins: SOIC, SSOP and its relatives, SOT-23, SC-70, QFN, DFN and WSON. It doesn't do BGAs, connectors, modules or parts whose datasheets are mostly pictures, and it doesn't make 3D models. Every run calls Google, OpenAI and Anthropic, so the engineer needs keys for all three. If the first read fails or times out, the part is blocked and you rerun it. A failed second read, spot check or supervisor call only adds a warning.
 
-Parametric fields from the records could feed BOM exports and part search, and a whole BOM could be run at once, reusing parts that already exist and queuing only the missing ones. None of that is built yet.
+There's one awkward bit of process. GitHub doesn't let the author of a pull request approve it, so the agent should really open pull requests from a bot account. The demo library doesn't have one, so its pull requests come from my account and I merge them with admin rights.
 
-## Limits
+Next up are the version check the recompile exposed, support for derived variants and internal part numbers, and the by-hand comparison. No run has produced a PASS yet, so none of them says how often an error slips through on a part that passes.
 
-The first version handles leaded and no-lead packages with two or four rows of pins: SOIC, SSOP and its relatives, SOT-23, SC-70, and QFN, DFN and WSON. It does not do BGAs, connectors, modules, or parts whose datasheets are mostly pictures. It does not make 3D models. Every run calls the model providers' APIs, Google, OpenAI and Anthropic with the default models, so it needs their keys on the engineer's machine. CI only checks what is committed and needs none. If the first read fails or times out, the part is blocked and a rerun is the fix; a failed second read, spot check or supervisor call only adds a warning for the reviewer. GitHub does not let the author of a pull request approve it, so the agent should open pull requests from a bot account. The demo library has none, so its pull requests come from my account and I merge them with admin rights.
-
-The code is at [github.com/MasonDill/Component-Pipeline](https://github.com/MasonDill/Component-Pipeline), under the AGPL.
+The code is on [GitHub](https://github.com/MasonDill/Component-Pipeline) under the AGPL.

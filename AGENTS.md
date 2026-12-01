@@ -941,9 +941,11 @@ nothing new runs in the Worker. Turbopack takes remark plugins by name
 - **Unlisted means no nav link and `robots: { index: false }`** in the page's
   metadata. Both change when a post is listed.
 
-`/writing/create-component` is the ds2kicad write-up.
-Its results section waits on the benchmark; every number in it has to come
-from a recorded run.
+`/writing/create-component` is the ds2kicad write-up. It is written as the
+story of the work, in order: prototype, design, build, each live run and what
+it broke, the fixes, the final run. Keep that shape when it changes. The
+opening example and the by-hand comparison are still `<Pending>`. Every number
+in it has to come from a recorded run.
 
 ## Verifying changes
 
